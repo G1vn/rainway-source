@@ -38,7 +38,7 @@
             
             <div class="col d-flex justify-content py-12">
                 <div class="card">
-                    <img class="card-img-top" src="<?php echo Auth::user()->avatar; ?>">
+                    <img class="card-img-top" src="{{ Auth::user()->avatar }}" alt="Avatar">
                     <div class="card-body col d-flex justify-content-center">
                         <a style="height: 38px; position: relative; right: 8px;" href="{{ route('redraw') }}" class="btn btn-info">Redraw</a>
                         <button style="height: 38px;" type="button" class="btn btn-secondary" data-bs-toggle="modal" data-bs-target="#bodycolors" style="position: relative; left: 6.5px;">
@@ -77,9 +77,9 @@
                                 Search
                             </button>
                             </span>
-                            <?php if(isset($_GET['filter'])){ ?>
-                                <input type="hidden" class="form-control" name="filter" id="filter" value="<?php echo $_GET['filter']; ?>">
-                            <?php } ?>
+                            @if(isset($_GET['filter']) && is_string($_GET['filter']))
+                                <input type="hidden" class="form-control" name="filter" id="filter" value="{{ $_GET['filter'] }}">
+                            @endif
                         </div>
                     </form>
  
@@ -139,7 +139,7 @@
                                         $wearing = DB::table('owneditems')->where('user', $userid)->where('itemid', $itemid)->value('wearing');
                                     ?>
 
-                                    <a href="/item?id={{ $data->itemid }}"> <img class="card-img-top" src="<?php echo $thumbnail; ?>"> </a>
+                                    <a href="/item?id={{ $data->itemid }}"> <img class="card-img-top" src="{{ $thumbnail }}" alt="Item"> </a>
                                     <div class="card-body">
                                         <a href="/item?id={{ $data->itemid }}"> <h5 class="card-title font-weight-bold">{{ $data->itemname }}</h5> </a>
                                         <div class="card-text">
@@ -147,8 +147,8 @@
                                                 {{ csrf_field() }}
                                                 <input type="hidden" id="id" name="id" value="{{ $data->itemid }}">
                                                 <input type="hidden" id="robloxid" name="robloxid" value="{{ $data->robloxid }}">
-                                                <input type="hidden" id="filter" name="filter" value="<?php echo $filterset; ?>">
-                                                <input type="hidden" id="filtervalue" name="filtervalue" value="<?php echo $filterquery; ?>">
+                                                <input type="hidden" id="filter" name="filter" value="{{ $filterset ?? '' }}">
+                                                <input type="hidden" id="filtervalue" name="filtervalue" value="{{ $filterquery ?? '' }}">
 
                                                 @if ($wearing == 0)
                                                     <button type="submit" class="btn btn-info btn" role="button" style="padding: 10px;">Wear</button>
