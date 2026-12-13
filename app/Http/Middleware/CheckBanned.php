@@ -1,3 +1,4 @@
+
 <?php
 
 namespace App\Http\Middleware;
@@ -12,22 +13,25 @@ class CheckBanned
      * Handle an incoming request.
      *
      * @param  \Illuminate\Http\Request  $request
-     * @param  \Closure(\Illuminate\Http\Request): (\Illuminate\Http\Response|\Illuminate\Http\RedirectResponse)  $next
-     * @return \Illuminate\Http\Response|\Illuminate\Http\RedirectResponse
+     * @param  \Closure(\Illuminate\Http\Request): mixed  $next
+     * @return mixed
      */
     public function handle(Request $request, Closure $next)
     {
-        if(auth()->check() && (auth()->user()->status == 0)){
+        if (Auth::check() && (int) Auth::user()->status === 0) {
             Auth::guard('web')->logout();
-            
+
             $request->session()->invalidate();
-            
             $request->session()->regenerateToken();
-            
+
             $appname = config('app.name');
-            $errorstring = "You are banned from $appname.";
-            return redirect()->route('login')->with('error', $errorstring);
+            $errorstring = "You are banned from {$appname}.";
+
+            return redirect()
+                ->route('login')
+                ->with('error', $errorstring);
         }
+
         return $next($request);
     }
 }
