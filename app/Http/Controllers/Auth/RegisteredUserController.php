@@ -40,6 +40,10 @@ class RegisteredUserController extends Controller
                 'confirmed',
                 Rules\Password::defaults(),
             ],
+            'g-recaptcha-response' => [
+                'required',
+                'captcha',
+            ],
         ]);
 
         $user = User::create([
