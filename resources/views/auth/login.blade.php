@@ -26,7 +26,7 @@
             @csrf
 
             <div>
-                <x-label for="name" :value="__('Username')" />
+                <x-label for="name" :value="__('Username or Email')" />
 
                 <x-input
                     id="name"
@@ -36,6 +36,7 @@
                     :value="old('name')"
                     required
                     autofocus
+                    autocomplete="username"
                 />
             </div>
 
