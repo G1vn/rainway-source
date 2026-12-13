@@ -10,20 +10,17 @@
 <x-app-layout>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-MrcW6ZMFYlzcLA8Nl+NtUVF0sA7MsXsP1UyJoMp4YLEuNSfAP+JcXn/tWtIaxVXM" crossorigin="anonymous"></script>
     <?php
-        if(isset($_GET['id']))
-            $itemid = $_GET['id'];
-        else
-            $itemid = 0;
+        $itemid = isset($_GET['id']) ? (int) abs((int) $_GET['id']) : 0;
 
-        $name = DB::table('shop')->where('itemid', $itemid)->value('name');
-        $description = DB::table('shop')->where('itemid', $itemid)->value('description');
-        $thumbnail = DB::table('shop')->where('itemid', $itemid)->value('thumbnail');
-        $price = DB::table('shop')->where('itemid', $itemid)->value('price');
-        $type = DB::table('shop')->where('itemid', $itemid)->value('type');
-        $robloxid = DB::table('shop')->where('itemid', $itemid)->value('robloxid');
-        $creatorid = DB::table('shop')->where('itemid', $itemid)->value('creator');
-        $creator = DB::table('users')->where('id', $creatorid)->value('name');
-        $username = Auth::user()->name; 
+        $item = DB::table('shop')->where('itemid', $itemid)->first();
+        $name = $item->name ?? null;
+        $description = $item->description ?? '';
+        $thumbnail = $item->thumbnail ?? '';
+        $price = $item->price ?? 0;
+        $type = $item->type ?? '';
+        $robloxid = $item->robloxid ?? '';
+        $creatorid = $item->creator ?? 0;
+        $creator = $creatorid ? (DB::table('users')->where('id', $creatorid)->value('name') ?? 'Unknown') : 'Unknown';
         $rainbux = Auth::user()->rainbux;
         $id = Auth::user()->id;
         $itemowned = DB::table('owneditems')->where('user', $id)->where('itemid', $itemid)->value('itemid');
@@ -32,29 +29,29 @@
     @if (!empty($name))
     <div class="col d-flex justify-content-center" style="padding:10px;">
         <div class="card">
-            <a> <img src="<?php echo $thumbnail; ?>"> </a>
+            <a> <img src="{{ $thumbnail }}" alt="Item thumbnail"> </a>
         </div>
         <div class="card" style="width:20rem;">
                     <div class="card-body">
-                        <a> <h5 class="card-title font-weight-bold border-bottom" style="font-size: 25px;"><?php echo $name; ?></h5> </a>
-                        <h5 class="card-title font-weight-medium" style="font-size: 18px;">By <a class="card-title" href="/profile?id=<?php echo $creatorid; ?>"> <?php echo $creator; ?> </a> </h5> 
+                        <a> <h5 class="card-title font-weight-bold border-bottom" style="font-size: 25px;">{{ $name }}</h5> </a>
+                        <h5 class="card-title font-weight-medium" style="font-size: 18px;">By <a class="card-title" href="/profile?id={{ $creatorid }}"> {{ $creator }} </a> </h5> 
                         
                         <div class="card-text">
-                            <p class="text-capitalize" style="font-size: 20;"> <a class="font-weight-bold">Type: </a> <?php echo $type; ?></p>
-                            <p style="font-size: 20;"><a class="font-weight-bold"> Description: </a> <?php echo $description; ?></p>
+                            <p class="text-capitalize" style="font-size: 20;"> <a class="font-weight-bold">Type: </a> {{ $type }}</p>
+                            <p style="font-size: 20;"><a class="font-weight-bold"> Description: </a> {{ $description }}</p>
                         
                             <div style="position:relative; left:2px; padding:8px;" class="row sm:items-center">
                                 <p style="font-size: 20; padding:5px;"><a class="font-weight-bold">Price: </a> </p>
                                 <x-moneyicon style="position:relative; left:5px;"></x-moneyicon>    
-                                <p style="position:relative; left:4px;"> <?php echo $price; ?> </p>
+                                <p style="position:relative; left:4px;"> {{ $price }} </p>
                             </div>
                             
-                            <p style="margin-bottom:15px;" ><a class="font-weight-bold"> Sales: </a> <?php echo $sales; ?></p>
+                            <p style="margin-bottom:15px;" ><a class="font-weight-bold"> Sales: </a> {{ $sales }}</p>
                             
                             @if (empty($itemowned) && $rainbux >= $price)
                             <form action="/buyitem" method="POST" enctype="multipart/form-data">
                                 {{ csrf_field() }}
-                                <input type="hidden" id="itemid" name="itemid" value="<?php echo $itemid; ?>">
+                                <input type="hidden" id="itemid" name="itemid" value="{{ $itemid }}">
 
                                 <button type="submit" class="btn btn-success">
                                     Buy
@@ -81,7 +78,7 @@
 
                             <form action="/edititem" method="POST" enctype="multipart/form-data">
                             {{ csrf_field() }}
-                            <input type="hidden" id="itemid" name="itemid" value="<?php echo $itemid; ?>">
+                            <input type="hidden" id="itemid" name="itemid" value="{{ $itemid }}">
                             <!-- Modal -->
                             <div class="modal fade" id="item" tabindex="-1" aria-labelledby="item" aria-hidden="true">
                                 <div class="modal-dialog modal-dialog-centered">
@@ -94,22 +91,22 @@
                                 <div class="modal-body">
                                     <div class="input-group mb-3">
                                         <span class="input-group-text" id="basic-addon1">Name</span>
-                                        <input required="true" type="text" name="name" id="name" class="form-control" value="<?php echo $name; ?>" placeholder="" aria-label="name" aria-describedby="basic-addon1">
+                                        <input required="true" type="text" name="name" id="name" class="form-control" value="{{ $name }}" placeholder="" aria-label="name" aria-describedby="basic-addon1">
                                     </div>
 
                                     <div class="input-group mb-3">
                                         <span class="input-group-text" id="basic-addon1">Description</span>
-                                        <textarea required="true" type="text" name="desc" id="desc" class="form-control" placeholder="" aria-label="desc" aria-describedby="basic-addon1" rows="3"><?php echo $description; ?></textarea>
+                                        <textarea required="true" type="text" name="desc" id="desc" class="form-control" placeholder="" aria-label="desc" aria-describedby="basic-addon1" rows="3">{{ $description }}</textarea>
                                     </div>
 
                                     <div class="input-group mb-3">
                                         <span class="input-group-text" id="basic-addon1">Price</span>
-                                        <input required="true" type="number" name="price" id="price" class="form-control" value="<?php echo $price; ?>" placeholder="" aria-label="price" aria-describedby="basic-addon1">
+                                        <input required="true" type="number" name="price" id="price" class="form-control" value="{{ $price }}" placeholder="" aria-label="price" aria-describedby="basic-addon1">
                                     </div>
         
                                     <div class="input-group mb-3">
                                         <span class="input-group-text" id="basic-addon1">Roblox Asset ID</span>
-                                        <input required="true" type="number" name="id" id="id" class="form-control" value="<?php echo $robloxid; ?>" placeholder="" aria-label="id" aria-describedby="basic-addon1">
+                                        <input required="true" type="number" name="id" id="id" class="form-control" value="{{ $robloxid }}" placeholder="" aria-label="id" aria-describedby="basic-addon1">
                                     </div>
 
                                     <style>
