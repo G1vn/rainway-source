@@ -711,4 +711,39 @@ Route::post('/wearitem', function () {
     return redirect($url);
 })->middleware(['auth', 'verified'])->name('wearitem');
 
+
+Route::get('/builders-club', function () {
+    return view('builders-club');
+})->middleware(['auth', 'verified'])->name('builders-club');
+
+Route::post('/builders-club/join', function (\Illuminate\Http\Request $request) {
+    $validated = $request->validate(['tier' => 'required|in:free,classic,turbo,outrageous']);
+    $alreadyInClub = false;
+    $bonusAwarded = false;
+
+    DB::transaction(function () use ($validated, &$alreadyInClub, &$bonusAwarded) {
+        $user = DB::table('users')->where('id', Auth::id())->lockForUpdate()->first();
+        if (!$user || !empty($user->ronix_builders_club)) {
+            $alreadyInClub = true;
+            return;
+        }
+
+        $changes = ['ronix_builders_club' => $validated['tier']];
+        if ($validated['tier'] !== 'free' && !(bool) $user->ronix_bc_bonus_claimed) {
+            $changes['ronix_robux'] = (int) $user->ronix_robux + 100;
+            $changes['ronix_bc_bonus_claimed'] = true;
+            $bonusAwarded = true;
+        }
+        DB::table('users')->where('id', Auth::id())->update($changes);
+    });
+
+    if ($alreadyInClub) {
+        return redirect()->route('builders-club')->with('status', 'Your already In a club');
+    }
+
+    $message = 'You joined ' . ucfirst($validated['tier']) . ' Builders Club!';
+    if ($bonusAwarded) $message .= ' Your one-time R$100 signing bonus has been added.';
+    return redirect()->route('builders-club')->with('status', $message);
+})->middleware(['auth', 'verified'])->name('builders-club.join');
+
 require __DIR__ . '/auth.php';

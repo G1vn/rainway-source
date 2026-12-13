@@ -1,25 +1,76 @@
-<!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
-    <head>
-        <meta charset="utf-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1">
-        <title>{{ config('app.name'); }} - Home</title>
-    </head>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RONIX | Home</title>
+<style>.admin-link{display:inline-flex;align-items:center;color:#fff;font-size:12px;font-weight:bold;text-decoration:none;white-space:nowrap;margin-right:14px}.admin-link:hover{text-decoration:underline}@media(max-width:760px){.admin-link{font-size:10px;margin-right:7px}}@media(max-width:520px){.admin-link{font-size:9px;margin-right:5px}}.builders-club-link{color:#9a6a24!important;font-weight:bold!important}.builders-club-icon{display:inline-flex;align-items:center;justify-content:center;width:17px;height:17px;margin-right:5px;border-radius:3px;background:linear-gradient(135deg,#f7e4a1,#c99a42);color:#704915;font-size:12px;line-height:1}</style>
+<link rel="stylesheet" href="{{ asset('css/ronix.css') }}">
+<style>.membership-badge{display:inline-flex;align-items:center;justify-content:center;width:23px;height:23px;margin-left:5px;border-radius:3px;color:#fff;font-size:16px;vertical-align:middle;box-shadow:inset 0 1px 0 #ffffff66}.membership-classic{background:#00a3dc}.membership-turbo{background:#ed8a00}.membership-outrageous{background:#dc1717}</style>
+</head>
+<body>
+<header class="topbar">
+ <div class="top-inner">
+  <button class="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="side-menu"><span></span><span></span><span></span></button>
+  <a class="brand" href="{{ route('dashboard') }}"><span class="brand-wordmark">RONIX</span></a>
+  <nav class="top-nav"><a href="#">Games</a><a href="#">Catalog</a><a href="#">Develop</a></nav>
+  <div class="search" role="search"><input type="search" aria-label="Search RONIX" placeholder="Search"><button type="button" aria-label="Submit search">⌕</button></div>
+  <a class="admin-link" href="#" aria-label="Admin">Admin</a>
+  <div class="currency-balances"><a class="currency-link robux-link" href="#"><span class="robux-circle">R$</span><span class="robux-amount">{{ number_format((int) Auth::user()->ronix_robux) }}</span></a></div>
+ </div>
+</header>
+<div class="site-wrap">
+ <div class="left-gutter" aria-hidden="true"></div>
+ <aside class="sidebar" id="side-menu">
+  <div class="side-user"><div class="avatar bacon-avatar"><img class="avatar-svg roblox-bacon-image" src="https://tr.rbxcdn.com/30DAY-Avatar-CD86CE66FD0EE45B119F4F48B405AD9F-Png/720/720/Avatar/Webp/noFilter" alt="Classic Roblox bacon-hair avatar"></div><div><b>{{ Auth::user()->name }}</b><small><span class="online-dot"></span>Online</small></div></div>
+  <nav class="side-nav"><a class="active" href="{{ route('dashboard') }}">⌂　Home</a><a href="#">▣　Profile</a><a href="#">✉　Messages</a><a href="#">♙　Friends</a><a href="#">◉　Avatar</a><a href="#">▤　Inventory</a><a href="#">⇄　Trade</a><a href="#">♧　Groups</a><a href="{{ route('builders-club') }}" class="builders-club-link"><span class="builders-club-icon">♛</span>Builders Club</a><a href="#">▦　Blog</a><a href="#">⚙　Settings</a></nav>
+  <div class="sidebar-bottom"><a href="#">RONIX Premium</a></div>
+ </aside>
+ <main class="content">
+  <section class="welcome">
+   <div class="welcome-avatar-circle"><div class="avatar bacon-avatar welcome-avatar"><img class="avatar-svg roblox-bacon-image" src="https://tr.rbxcdn.com/30DAY-Avatar-CD86CE66FD0EE45B119F4F48B405AD9F-Png/720/720/Avatar/Webp/noFilter" alt="Classic Roblox bacon-hair avatar"></div></div>
+   <div class="welcome-copy"><h1>Hello, {{ Auth::user()->name }}! <span class="user-badges" aria-label="Verified and Star Creator badges">
+<svg class="verified-badge" viewBox="0 0 32 32" role="img" aria-label="Verified" title="Verified" xmlns="http://www.w3.org/2000/svg">
+  <rect width="32" height="32" rx="2" fill="#fff"/>
+  <path d="M7 0 32 6 25 32 0 26Z" fill="#0866f5"/>
+  <path d="m9 15 5.7 5.7L25 9.5" fill="none" stroke="#fff" stroke-width="4.8" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
+<svg class="creator-badge" viewBox="0 0 42 40" role="img" aria-label="Star Creator" title="Star Creator" xmlns="http://www.w3.org/2000/svg">
+  <path d="M3 7h15c-4 4-7 10-10 16-2.5 5-3.5 9.5-3.5 14 5-7 11-13 18-17l2-2c2.5 3 3.5 6.5 3.5 10l4-6c6-2 9-7 9-13C41 3 36-2 30-2 23-2 18 2 17 7Z" fill="#fff"/>
+  <circle cx="30" cy="9" r="10.3" fill="#fff"/>
+  <path d="m30 1.3 2.3 5.2 5.7.4-4.4 3.7 1.4 5.5-5-3-4.9 3 1.3-5.5-4.3-3.7 5.6-.4Z" fill="#1b1b1f"/>
+</svg>
+</span><span id="active-membership-badge" class="active-membership-slot" aria-live="polite">
+@if(in_array(Auth::user()->ronix_builders_club, ['classic', 'turbo', 'outrageous'], true))
+<span class="membership-badge membership-{{ Auth::user()->ronix_builders_club }}" role="img" aria-label="{{ ucfirst(Auth::user()->ronix_builders_club) }} Builders Club" title="{{ ucfirst(Auth::user()->ronix_builders_club) }} Builders Club">♛</span>
+@endif
+</span></h1></div>
+  </section>
+  <section class="section friends">
+   <div class="section-head"><h2>Friends</h2><a href="#">See All</a></div>
+   <div class="friend-row">
+    <div class="friend-tile"><div class="friend-avatar friend-image friend-image-1" role="img" aria-label="Roblox friend avatar"></div></div>
+    <div class="friend-tile"><div class="friend-avatar friend-image friend-image-2" role="img" aria-label="Roblox friend avatar"></div></div>
+    <div class="friend-tile"><div class="friend-avatar friend-image friend-image-3" role="img" aria-label="Roblox friend avatar"></div></div>
+    <div class="friend-tile"><div class="friend-avatar friend-image friend-image-4" role="img" aria-label="Roblox friend avatar"></div></div>
+    <div class="friend-tile"><div class="friend-avatar friend-image friend-image-5" role="img" aria-label="Roblox friend avatar"></div></div>
+    <div class="friend-tile"><div class="friend-avatar friend-image friend-image-6" role="img" aria-label="Roblox friend avatar"></div></div>
+    <div class="friend-tile"><div class="friend-avatar friend-image friend-image-7" role="img" aria-label="Roblox friend avatar"></div></div>
+    <div class="friend-tile"><div class="friend-avatar friend-image friend-image-8" role="img" aria-label="Roblox friend avatar"></div></div>
+    <div class="friend-tile"><div class="friend-avatar friend-image friend-image-9" role="img" aria-label="Roblox friend avatar"></div></div>
+   </div>
+  </section>
+  <section class="section">
+   <div class="section-head"><h2>Recently Played</h2><a href="#">See All</a></div>
+   <div class="game-row"></div>
+  </section>
+  <section class="section favorites">
+   <div class="section-head"><h2>My Favorites</h2><a href="#">See All</a></div>
+   <div class="game-row"></div>
+  </section>
+  <footer>RONIX is a fan-made project and is not affiliated with Roblox Corporation.</footer>
+ </main>
+</div>
+<script src="{{ asset('js/ronix.js') }}"></script>
+</body>
 </html>
-
-<x-app-layout>
-    <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 leading-tight">
-            {{ __('Home') }}
-        </h2>
-    </x-slot>
-    <div class="py-12">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
-            <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
-                <div class="p-6 bg-white border-b border-gray-200">
-                    You're logged in!
-                </div>
-            </div>
-        </div>
-    </div>
-</x-app-layout>

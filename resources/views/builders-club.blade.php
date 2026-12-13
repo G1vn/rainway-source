@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RONIX | Builders Club</title>
+<link rel="stylesheet" href="{{ asset('css/ronix.css') }}">
+<link rel="stylesheet" href="{{ asset('css/ronix-builders-club.css') }}">
+</head>
+<body>
+<header class="topbar">
+ <div class="top-inner">
+  <button class="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="side-menu"><span></span><span></span><span></span></button>
+  <a class="brand" href="{{ route('dashboard') }}"><span class="brand-wordmark">RONIX</span></a>
+  <nav class="top-nav"><a href="{{ route('dashboard') }}">Games</a><a href="#">Catalog</a><a href="#">Develop</a></nav>
+  <div class="search" role="search"><input type="search" aria-label="Search RONIX" placeholder="Search"><button type="button" aria-label="Submit search">⌕</button></div>
+  <a class="admin-link" href="#" aria-label="Admin">Admin</a>
+  <div class="currency-balances"><a class="currency-link robux-link" href="#"><span class="robux-circle">R$</span><span class="robux-amount">{{ number_format((int) Auth::user()->ronix_robux) }}</span></a></div>
+ </div>
+</header>
+<aside class="sidebar" id="side-menu">
+  <div class="side-user"><div class="avatar bacon-avatar"><img class="avatar-svg roblox-bacon-image" src="https://tr.rbxcdn.com/30DAY-Avatar-CD86CE66FD0EE45B119F4F48B405AD9F-Png/720/720/Avatar/Webp/noFilter" alt="Classic Roblox bacon-hair avatar"></div><div><b>{{ Auth::user()->name }}</b><small><span class="online-dot"></span>Online</small></div></div>
+  <nav class="side-nav"><a href="{{ route('dashboard') }}">⌂　Home</a><a href="#">▣　Profile</a><a href="#">✉　Messages</a><a href="#">♙　Friends</a><a href="#">◉　Avatar</a><a href="#">▤　Inventory</a><a href="#">⇄　Trade</a><a href="#">♧　Groups</a><a href="{{ route('builders-club') }}" class="builders-club-link active"><span class="builders-club-icon">♛</span>Builders Club</a><a href="#">▦　Blog</a><a href="#">⚙　Settings</a></nav>
+  <div class="sidebar-bottom"><a href="#">RONIX Premium</a></div>
+ </aside>
+<div class="bc-page-shell">
+ <main class="bc-main">
+  <h1>Upgrade to RONIX Builders Club</h1>
+  <div class="bc-subtitle">Every Builders Club membership is free on RONIX.</div>
+  <div class="bc-tier-head"><div class="bc-tier"><div class="bc-tier-name">Free</div><div class="bc-tier-icon" style="--tier-color:#bcbcbc"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="31" fill="#bcbcbc"/><path d="M13 39h38v5H13zM17 36h30l-3-12H20zM25 23l7-7 7 7M21 22h22v4H21zM26 39V30h4v9M34 39V30h4v9" fill="#fff"/><path d="M11 44h42v3H11z" fill="#fff"/></svg></div></div><div class="bc-tier"><div class="bc-tier-name">Classic</div><div class="bc-tier-icon" style="--tier-color:#00a3dc"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="31" fill="#00a3dc"/><path d="M13 39h38v5H13zM17 36h30l-3-12H20zM25 23l7-7 7 7M21 22h22v4H21zM26 39V30h4v9M34 39V30h4v9" fill="#fff"/><path d="M11 44h42v3H11z" fill="#fff"/></svg></div></div><div class="bc-tier"><div class="bc-tier-name">Turbo</div><div class="bc-tier-icon" style="--tier-color:#ed8a00"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="31" fill="#ed8a00"/><path d="M13 39h38v5H13zM17 36h30l-3-12H20zM25 23l7-7 7 7M21 22h22v4H21zM26 39V30h4v9M34 39V30h4v9" fill="#fff"/><path d="M11 44h42v3H11z" fill="#fff"/></svg></div></div><div class="bc-tier"><div class="bc-tier-name">Outrageous</div><div class="bc-tier-icon" style="--tier-color:#dc1717"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="31" fill="#dc1717"/><path d="M13 39h38v5H13zM17 36h30l-3-12H20zM25 23l7-7 7 7M21 22h22v4H21zM26 39V30h4v9M34 39V30h4v9" fill="#fff"/><path d="M11 44h42v3H11z" fill="#fff"/></svg></div></div></div>
+  <table class="bc-table" aria-label="Builders Club membership comparison">
+   <tbody>
+    <tr><th scope="row">Join Groups</th><td>Unlimited</td><td>Unlimited</td><td>Unlimited</td><td>Unlimited</td></tr>
+    <tr><th scope="row">Create Groups</th><td>No</td><td>10</td><td>20</td><td>100</td></tr>
+    <tr><th scope="row">Signing Bonus*</th><td>No</td><td>R$100</td><td>R$100</td><td>R$100</td></tr>
+    <tr><th scope="row">Paid Access</th><td>10%</td><td>70%</td><td>70%</td><td>70%</td></tr>
+   </tbody>
+  </table>
+  <div class="bc-signing-note">* Signing bonus is for first-time membership purchase only.</div>
+  <div class="bc-prices">
+   <div class="bc-price-column"><div class="bc-price-group"><span>Free</span><strong>FREE</strong><form class="bc-join-form" method="POST" action="{{ route('builders-club.join') }}">@csrf<input type="hidden" name="tier" value="free"><button class="bc-join-btn" type="submit">Select Free</button></form></div></div>
+   <div class="bc-price-column"><div class="bc-price-group"><span>Classic</span><strong>FREE</strong><form class="bc-join-form" method="POST" action="{{ route('builders-club.join') }}">@csrf<input type="hidden" name="tier" value="classic"><button class="bc-join-btn" type="submit">Join Free</button></form></div></div>
+   <div class="bc-price-column"><div class="bc-price-group"><span>Turbo</span><strong>FREE</strong><form class="bc-join-form" method="POST" action="{{ route('builders-club.join') }}">@csrf<input type="hidden" name="tier" value="turbo"><button class="bc-join-btn" type="submit">Join Free</button></form></div></div>
+   <div class="bc-price-column"><div class="bc-price-group"><span>Outrageous</span><strong>FREE</strong><form class="bc-join-form" method="POST" action="{{ route('builders-club.join') }}">@csrf<input type="hidden" name="tier" value="outrageous"><button class="bc-join-btn" type="submit">Join Free</button></form></div></div>
+  </div>
+  <div id="bc-join-status" class="bc-join-status" aria-live="polite">
+@if(session('status'))
+{{ session('status') }}
+@elseif(Auth::user()->ronix_builders_club)
+You are already in {{ ucfirst(Auth::user()->ronix_builders_club) }} Builders Club.
+@else
+Choose a free membership to add its badge beside your name on the homepage.
+@endif
+</div>
+  <table class="bc-table bc-feature-table" aria-label="Builders Club membership features">
+   <tbody><tr><th scope="row">Ad Free</th><td class="bc-no">No</td><td class="bc-yes">✓</td><td class="bc-yes">✓</td><td class="bc-yes">✓</td></tr><tr><th scope="row">Sell Stuff</th><td class="bc-no">No</td><td class="bc-yes">✓</td><td class="bc-yes">✓</td><td class="bc-yes">✓</td></tr><tr><th scope="row">Virtual Hat</th><td class="bc-no">No</td><td class="bc-yes">✓</td><td class="bc-yes">✓</td><td class="bc-yes">✓</td></tr><tr><th scope="row">Bonus Gear</th><td class="bc-no">No</td><td class="bc-yes">✓</td><td class="bc-yes">✓</td><td class="bc-yes">✓</td></tr><tr><th scope="row">Create Badges</th><td class="bc-no">No</td><td class="bc-yes">✓</td><td class="bc-yes">✓</td><td class="bc-yes">✓</td></tr><tr><th scope="row">BC Beta Features</th><td class="bc-no">No</td><td class="bc-yes">✓</td><td class="bc-yes">✓</td><td class="bc-yes">✓</td></tr><tr><th scope="row">Personal Servers</th><td class="bc-no">No</td><td class="bc-yes">✓</td><td class="bc-yes">✓</td><td class="bc-yes">✓</td></tr><tr><th scope="row">Trade System</th><td class="bc-no">No</td><td class="bc-yes">✓</td><td class="bc-yes">✓</td><td class="bc-yes">✓</td></tr></tbody>
+  </table>
+  <div class="bc-footnote">All four membership tiers are free on RONIX. No payment or subscription is required.</div>
+ </main>
+ <aside class="bc-right">
+  <section class="bc-help">
+   <h2>Builders Club</h2>
+   <p>Builders Club was the classic Roblox membership, with extra building, trading, and customization features.</p>
+   <p class="bc-right-small">This page recreates the classic membership comparison for RONIX.</p>
+  </section>
+  <section class="bc-help">
+   <h2>Membership Benefits</h2>
+   <ul><li>Unlimited group access</li><li>Sell clothing</li><li>Exclusive virtual items</li><li>Trading features</li></ul>
+  </section>
+ </aside>
+</div>
+<script src="{{ asset('js/ronix.js') }}"></script>
+</body>
+</html>
