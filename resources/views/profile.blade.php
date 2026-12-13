@@ -9,23 +9,21 @@
 
 <x-app-layout> 
     <?php
-        if(isset($_GET['id']))
-            $profileid = $_GET['id'];
-        else
-            $profileid = 0;
-        $user = DB::table('users')->where('id', $profileid)->whereNotNull('email_verified_at')->value('avatar');
-        $status = DB::table('users')->where('id', $profileid)->whereNotNull('email_verified_at')->value('status');
-        $name = DB::table('users')->where('id', $profileid)->whereNotNull('email_verified_at')->value('name');
-        $description = DB::table('users')->where('id', $profileid)->whereNotNull('email_verified_at')->value('blurb');
+        $profileid = isset($_GET['id']) ? (int) abs((int) $_GET['id']) : 0;
+        $profile = DB::table('users')->where('id', $profileid)->whereNotNull('email_verified_at')->first(['avatar', 'status', 'name', 'blurb']);
+        $user = $profile->avatar ?? null;
+        $status = $profile->status ?? 0;
+        $name = $profile->name ?? '';
+        $description = $profile->blurb ?? '';
     ?>
     @if (!empty($user) && $status == 1)
     <div class="col d-flex justify-content-center" style="padding:10px;">
         <div class="card" style="width:420px;">
             <div class="card-body">
                 <div class="card-block text-center">
-                    <p class="card-title font-weight-bold" style="font-size: 26px;"><?php echo $name; ?></p>
-                    <img width=420 height=420 src="<?php echo $user; ?>">
-                    <p style="font-size: 20;"><?php echo $description; ?></p>
+                    <p class="card-title font-weight-bold" style="font-size: 26px;">{{ $name }}</p>
+                    <img width="420" height="420" src="{{ $user }}" alt="Avatar">
+                    <p style="font-size: 20;">{{ $description }}</p>
                 </div>
             </div>
         </div>
@@ -64,7 +62,7 @@
 
                                     
                                     <div class="card-body">
-                                        <a href="/item?id={{ $data->itemid }}"> <img class="card-img-top" src="<?php echo $thumbnail; ?>"> </a>
+                                        <a href="/item?id={{ $data->itemid }}"> <img class="card-img-top" src="{{ $thumbnail }}" alt="Item"> </a>
                                         <div class="card-text">
                                             <a href="/item?id={{ $data->itemid }}"> <h5 class="card-title font-weight-bold">{{ $data->itemname }}</h5> </a>
                                         </div>
