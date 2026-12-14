@@ -17,13 +17,26 @@
         $status = DB::table('users')->where('id', $profileid)->whereNotNull('email_verified_at')->value('status');
         $name = DB::table('users')->where('id', $profileid)->whereNotNull('email_verified_at')->value('name');
         $description = DB::table('users')->where('id', $profileid)->whereNotNull('email_verified_at')->value('blurb');
+        $profileVerified = DB::table('users')->where('id', $profileid)->value('ronix_verified');
+        $profileStarCreator = DB::table('users')->where('id', $profileid)->value('ronix_star_creator');
     ?>
     @if (!empty($user) && $status == 1)
     <div class="col d-flex justify-content-center" style="padding:10px;">
         <div class="card" style="width:420px;">
             <div class="card-body">
                 <div class="card-block text-center">
-                    <p class="card-title font-weight-bold" style="font-size: 26px;"><?php echo $name; ?></p>
+                    <p class="card-title font-weight-bold" style="font-size: 26px;"><?php echo $name; ?>
+                    @if ($profileVerified || $profileStarCreator)
+                        <span style="display:inline-flex;align-items:center;gap:3px;vertical-align:baseline;position:relative;top:3px">
+                            @if ($profileVerified)
+                                <svg viewBox="0 0 32 32" role="img" aria-label="Verified" title="Verified" style="width:17px;height:17px"><rect width="32" height="32" rx="2" fill="#fff"/><path d="M7 0 32 6 25 32 0 26Z" fill="#0866f5"/><path d="m9 15 5.7 5.7L25 9.5" fill="none" stroke="#fff" stroke-width="4.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                            @endif
+                            @if ($profileStarCreator)
+                                <svg viewBox="0 0 42 40" role="img" aria-label="Star Creator" title="Star Creator" style="width:18px;height:17px"><path d="M3 7h15c-4 4-7 10-10 16-2.5 5-3.5 9.5-3.5 14 5-7 11-13 18-17l2-2c2.5 3 3.5 6.5 3.5 10l4-6c6-2 9-7 9-13C41 3 36-2 30-2 23-2 18 2 17 7Z" fill="#fff"/><circle cx="30" cy="9" r="10.3" fill="#fff"/><path d="m30 1.3 2.3 5.2 5.7.4-4.4 3.7 1.4 5.5-5-3-4.9 3 1.3-5.5-4.3-3.7 5.6-.4Z" fill="#1b1b1f"/></svg>
+                            @endif
+                        </span>
+                    @endif
+                </p>
                     <img width=420 height=420 src="<?php echo $user; ?>">
                     <p style="font-size: 20;"><?php echo $description; ?></p>
                 </div>
