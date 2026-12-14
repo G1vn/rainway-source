@@ -195,10 +195,13 @@
                     <a href="/item?id={{ $data->itemid }}"> <img class="card-img-top" src="{{ $data->thumbnail }}"> </a>
                     <div class="card-body">
                         <a href="/item?id={{ $data->itemid }}"> <h5 class="card-title font-weight-bold">{{ $data->name }}</h5> </a>
+                        @if (!empty($data->category))<small class="text-muted">{{ ucfirst($data->category) }}</small>@endif
+                        @if (!empty($data->limited))<small class="text-danger font-weight-bold">Limited</small>@endif
                         <div class="card-text">
                             <div style="position:relative; right:19.5%;" class="sm:flex sm:items-center sm:ml-6">
-                                <x-moneyicon></x-moneyicon>
-                                <p style="position:relative; left:4px;"> {{ $data->price }}</p>
+                                @if (($data->currency ?? 'rainbux') === 'robux')<strong style="color:#0875ad">R$</strong>@else<x-moneyicon></x-moneyicon>@endif
+                                <p style="position:relative; left:4px;"> {{ number_format((int) $data->price) }}</p>
+                                @if (!empty($data->old_price))<small style="text-decoration:line-through;color:#888;margin-left:8px">Was {{ number_format((int) $data->old_price) }}</small>@endif
                             </div>
                         </div>
                      </div>
