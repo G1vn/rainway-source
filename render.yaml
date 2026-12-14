@@ -23,3 +23,5 @@ services:
         value: stderr
       - key: SESSION_DRIVER
         value: file
+      - key: RONIX_ADMIN_KEY
+        sync: false

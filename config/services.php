@@ -30,4 +30,6 @@ return [
         'region' => env('AWS_DEFAULT_REGION', 'us-east-1'),
     ],
 
+    'ronix_admin_key' => env('RONIX_ADMIN_KEY'),
+
 ];
