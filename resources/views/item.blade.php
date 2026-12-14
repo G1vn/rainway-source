@@ -28,6 +28,10 @@
         $id = Auth::user()->id;
         $itemowned = DB::table('owneditems')->where('user', $id)->where('itemid', $itemid)->value('itemid');
         $sales = DB::table('owneditems')->where('itemid', $itemid)->count();
+        $currency = DB::table('shop')->where('itemid', $itemid)->value('currency') ?? 'rainbux';
+        $balance = $currency === 'robux' ? (int) Auth::user()->ronix_robux : (int) $rainbux;
+        $oldPrice = DB::table('shop')->where('itemid', $itemid)->value('old_price');
+        $limited = DB::table('shop')->where('itemid', $itemid)->value('limited');
     ?>
     @if (!empty($name))
     <div class="col d-flex justify-content-center" style="padding:10px;">
@@ -45,13 +49,15 @@
                         
                             <div style="position:relative; left:2px; padding:8px;" class="row sm:items-center">
                                 <p style="font-size: 20; padding:5px;"><a class="font-weight-bold">Price: </a> </p>
-                                <x-moneyicon style="position:relative; left:5px;"></x-moneyicon>    
-                                <p style="position:relative; left:4px;"> <?php echo $price; ?> </p>
+                                @if ($currency === 'robux')<strong style="position:relative;left:5px;color:#0875ad">R$</strong>@else<x-moneyicon style="position:relative; left:5px;"></x-moneyicon>@endif
+                                <p style="position:relative; left:4px;"> <?php echo number_format((int) $price); ?> </p>
+                                @if (!empty($oldPrice))<small style="text-decoration:line-through;color:#888;margin-left:8px">Was {{ number_format((int) $oldPrice) }}</small>@endif
+                                @if ($limited)<span class="badge badge-danger ml-2">Limited</span>@endif
                             </div>
                             
                             <p style="margin-bottom:15px;" ><a class="font-weight-bold"> Sales: </a> <?php echo $sales; ?></p>
                             
-                            @if (empty($itemowned) && $rainbux >= $price)
+                            @if (empty($itemowned) && $balance >= $price)
                             <form action="/buyitem" method="POST" enctype="multipart/form-data">
                                 {{ csrf_field() }}
                                 <input type="hidden" id="itemid" name="itemid" value="<?php echo $itemid; ?>">
@@ -60,10 +66,10 @@
                                     Buy
                                 </button>
                             </form>
-                            @elseif ($rainbux < $price)
+                            @elseif ($balance < $price)
                             <form>
                                 <button type="button" class="btn btn-danger disabled">
-                                    Not enough Rainbux
+                                    Not enough {{ $currency === 'robux' ? 'Robux' : 'Rainbux' }}
                                 </button>
                             </form>
                             @else
