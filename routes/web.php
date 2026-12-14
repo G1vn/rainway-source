@@ -607,40 +607,25 @@ Route::post('/edititem', function () {
 Route::post('/buyitem', function () {
     $userid = Auth::user()->id;
     $id = abs((int) rainwayInput($_POST['itemid'] ?? '0'));
+    $itemowned = DB::table('owneditems')->where('user', $userid)->where('itemid', $id)->value('itemid');
+    $item = DB::table('shop')->where('itemid', $id)->first();
+    if (!$item) return redirect('/shop');
 
-    $itemowned = DB::table('owneditems')
-        ->where('user', $userid)
-        ->where('itemid', $id)
-        ->value('itemid');
+    $currency = ($item->currency ?? 'rainbux') === 'robux' ? 'robux' : 'rainbux';
+    $balanceColumn = $currency === 'robux' ? 'ronix_robux' : 'rainbux';
+    $balance = (int) (Auth::user()->{$balanceColumn} ?? 0);
+    $price = max(0, (int) $item->price);
 
-    $rainbux = Auth::user()->rainbux;
-
-    $type = DB::table('shop')->where('itemid', $id)->value('type');
-    $assetid = DB::table('shop')->where('itemid', $id)->value('robloxid');
-    $price = DB::table('shop')->where('itemid', $id)->value('price');
-    $itemname = DB::table('shop')->where('itemid', $id)->value('name');
-
-    if (
-        empty($itemowned) &&
-        $price !== null &&
-        $rainbux >= $price &&
-        !empty($itemname)
-    ) {
-        $rainbux = $rainbux - $price;
-
-        DB::table('users')
-            ->where('id', $userid)
-            ->update(['rainbux' => $rainbux]);
-
+    if (empty($itemowned) && $balance >= $price) {
+        DB::table('users')->where('id', $userid)->decrement($balanceColumn, $price);
         DB::table('owneditems')->insert([
             'user' => $userid,
             'itemid' => $id,
-            'robloxid' => $assetid,
-            'itemname' => $itemname,
-            'type' => $type
+            'robloxid' => $item->robloxid,
+            'itemname' => $item->name,
+            'type' => $item->type
         ]);
     }
-
     return redirect('/item?id=' . $id);
 })->middleware(['auth', 'verified'])->name('buyitem');
 
@@ -649,6 +634,78 @@ Route::any('/adminpanel', function () {
 
     return view('adminpanel');
 })->middleware(['auth', 'verified'])->name('adminpanel');
+
+Route::post('/admin/announcement', function (\Illuminate\Http\Request $request) {
+    abort_unless((int) Auth::user()->admin === 1, 403);
+    $validated = $request->validate(['message' => 'required|string|max:240']);
+    $message = trim($validated['message']);
+    if ($message === '') return back()->withErrors(['message' => 'Please enter an announcement.'])->withInput();
+    DB::transaction(function () use ($message) {
+        DB::table('site_announcements')->delete();
+        DB::table('site_announcements')->insert(['message' => $message, 'created_at' => now(), 'updated_at' => now()]);
+    });
+    return redirect('/adminpanel')->with('admin_notice', 'Announcement posted for everyone.');
+})->middleware(['auth', 'verified'])->name('admin.announcement.store');
+
+Route::post('/admin/announcement/delete', function () {
+    abort_unless((int) Auth::user()->admin === 1, 403);
+    DB::table('site_announcements')->delete();
+    return redirect('/adminpanel')->with('admin_notice', 'Announcement deleted for everyone.');
+})->middleware(['auth', 'verified'])->name('admin.announcement.delete');
+
+Route::post('/admin/users/{user}/badge', function (\Illuminate\Http\Request $request, $user) {
+    abort_unless((int) Auth::user()->admin === 1, 403);
+    $validated = $request->validate(['badge' => 'required|in:verified,star_creator', 'enabled' => 'required|boolean']);
+    $column = $validated['badge'] === 'verified' ? 'ronix_verified' : 'ronix_star_creator';
+    abort_unless(DB::table('users')->where('id', $user)->exists(), 404);
+    DB::table('users')->where('id', $user)->update([$column => (bool) $validated['enabled']]);
+    return back()->with('admin_notice', 'User badge updated.');
+})->middleware(['auth', 'verified'])->name('admin.users.badge');
+
+Route::post('/admin/users/{user}/robux', function ($user) {
+    abort_unless((int) Auth::user()->admin === 1, 403);
+    abort_unless(DB::table('users')->where('id', $user)->exists(), 404);
+    DB::table('users')->where('id', $user)->increment('ronix_robux', 100);
+    return back()->with('admin_notice', 'Added 100 Robux to the selected user.');
+})->middleware(['auth', 'verified'])->name('admin.users.robux');
+
+Route::post('/admin/catalog-items', function (\Illuminate\Http\Request $request) {
+    abort_unless((int) Auth::user()->admin === 1, 403);
+    $validated = $request->validate([
+        'name' => 'required|string|max:60',
+        'type' => 'required|in:hat,face,shirt,t-shirt,pants',
+        'category' => 'required|in:wizard,classic,adventure,funny,other',
+        'price' => 'required|integer|min:0|max:2147483647',
+        'old_price' => 'nullable|integer|min:0|max:2147483647',
+        'limited' => 'nullable|boolean',
+        'description' => 'nullable|string|max:220',
+        'asset_id' => 'required|integer|min:1|max:2147483647',
+    ]);
+    $assetId = (int) $validated['asset_id'];
+    if (DB::table('shop')->where('robloxid', (string) $assetId)->exists()) {
+        return back()->withErrors(['asset_id' => 'That Roblox asset ID is already in the catalog.'])->withInput();
+    }
+    $thumbnail = @file_get_contents('https://renderservice.rainway.xyz/thumbnail.php?id=' . $assetId);
+    if ($thumbnail === false || $thumbnail === '') {
+        return back()->withErrors(['asset_id' => 'Rainway could not load a thumbnail for that asset ID. Check it and try again.'])->withInput();
+    }
+    DB::table('shop')->insert([
+        'name' => trim($validated['name']),
+        'price' => (int) $validated['price'],
+        'thumbnail' => $thumbnail,
+        'type' => $validated['type'],
+        'description' => trim($validated['description'] ?? ''),
+        'creator' => Auth::id(),
+        'robloxid' => (string) $assetId,
+        'onsale' => 1,
+        'category' => $validated['category'],
+        'old_price' => isset($validated['old_price']) && $validated['old_price'] !== '' ? (int) $validated['old_price'] : null,
+        'limited' => (bool) ($validated['limited'] ?? false),
+        'currency' => 'robux',
+    ]);
+    return redirect('/adminpanel')->with('admin_notice', 'Catalog item added and listed for Robux.');
+})->middleware(['auth', 'verified'])->name('admin.catalog-items.store');
+
 
 Route::post('/wearitem', function () {
     $itemid = abs((int) rainwayInput($_POST['id'] ?? '0'));
