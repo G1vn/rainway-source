@@ -438,3 +438,9 @@ da6lNXYUrsmaBNzft4//9oAC
   .friend-image-8 { background-position: -315px 0; }
   .friend-image-9 { background-position: -360px 0; }
 }
+
+
+/* Account badges: compact, aligned to the username, and slightly lowered. */
+.welcome-copy h1 .user-badges{display:inline-flex!important;align-items:center!important;gap:3px!important;margin-left:4px!important;vertical-align:baseline!important;white-space:nowrap!important}
+.welcome-copy h1 .verified-badge{display:inline-block!important;width:17px!important;height:17px!important;max-width:17px!important;max-height:17px!important;position:relative!important;top:3px!important;flex:0 0 17px!important}
+.welcome-copy h1 .creator-badge{display:inline-block!important;width:18px!important;height:17px!important;max-width:18px!important;max-height:17px!important;position:relative!important;top:3px!important;flex:0 0 18px!important}
