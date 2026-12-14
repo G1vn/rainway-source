@@ -15,32 +15,32 @@
   <a class="brand" href="{{ route('dashboard') }}"><span class="brand-wordmark">RONIX</span></a>
   <nav class="top-nav"><a href="#">Games</a><a href="#">Catalog</a><a href="#">Develop</a></nav>
   <div class="search" role="search"><input type="search" aria-label="Search RONIX" placeholder="Search"><button type="button" aria-label="Submit search">⌕</button></div>
-  <a class="admin-link" href="#" aria-label="Admin">Admin</a>
+  <a class="admin-link" href="{{ route('adminpanel') }}" aria-label="Admin">Admin</a>
   <div class="currency-balances"><a class="currency-link robux-link" href="#"><span class="robux-circle">R$</span><span class="robux-amount">{{ number_format((int) Auth::user()->ronix_robux) }}</span></a></div>
  </div>
 </header>
+@include('partials.site-announcement')
 <div class="site-wrap">
  <div class="left-gutter" aria-hidden="true"></div>
  <aside class="sidebar" id="side-menu">
   <div class="side-user"><div class="avatar bacon-avatar"><img class="avatar-svg roblox-bacon-image" src="https://tr.rbxcdn.com/30DAY-Avatar-CD86CE66FD0EE45B119F4F48B405AD9F-Png/720/720/Avatar/Webp/noFilter" alt="Classic Roblox bacon-hair avatar"></div><div><b>{{ Auth::user()->name }}</b><small><span class="online-dot"></span>Online</small></div></div>
-  <nav class="side-nav"><a class="active" href="{{ route('dashboard') }}">⌂　Home</a><a href="#">▣　Profile</a><a href="#">✉　Messages</a><a href="#">♙　Friends</a><a href="#">◉　Avatar</a><a href="#">▤　Inventory</a><a href="#">⇄　Trade</a><a href="#">♧　Groups</a><a href="{{ route('builders-club') }}" class="builders-club-link"><span class="builders-club-icon">♛</span>Builders Club</a><a href="#">▦　Blog</a><a href="#">⚙　Settings</a></nav>
+  <nav class="side-nav"><a class="active" href="{{ route('dashboard') }}">⌂　Home</a><a href="#">▣　Profile</a><a href="#">✉　Messages</a><a href="#">♙　Friends</a><a href="#">◉　Avatar</a><a href="#">▤　Inventory</a><a href="#">⇄　Trade</a><a href="#">♧　Groups</a><a href="{{ route('builders-club') }}" class="builders-club-link"><span class="builders-club-icon">♛</span>Builders Club</a><a href="#">▦　Blog</a><a href="#">⚙　Settings</a>@if ((int) Auth::user()->admin === 1)<a href="{{ route('adminpanel') }}">▣　Admin Panel</a>@endif</nav>
   <div class="sidebar-bottom"><a href="#">RONIX Premium</a></div>
  </aside>
  <main class="content">
   <section class="welcome">
    <div class="welcome-avatar-circle"><div class="avatar bacon-avatar welcome-avatar"><img class="avatar-svg roblox-bacon-image" src="https://tr.rbxcdn.com/30DAY-Avatar-CD86CE66FD0EE45B119F4F48B405AD9F-Png/720/720/Avatar/Webp/noFilter" alt="Classic Roblox bacon-hair avatar"></div></div>
-   <div class="welcome-copy"><h1>Hello, {{ Auth::user()->name }}! <span class="user-badges" aria-label="Verified and Star Creator badges">
-<svg class="verified-badge" viewBox="0 0 32 32" role="img" aria-label="Verified" title="Verified" xmlns="http://www.w3.org/2000/svg">
-  <rect width="32" height="32" rx="2" fill="#fff"/>
-  <path d="M7 0 32 6 25 32 0 26Z" fill="#0866f5"/>
-  <path d="m9 15 5.7 5.7L25 9.5" fill="none" stroke="#fff" stroke-width="4.8" stroke-linecap="round" stroke-linejoin="round"/>
-</svg>
-<svg class="creator-badge" viewBox="0 0 42 40" role="img" aria-label="Star Creator" title="Star Creator" xmlns="http://www.w3.org/2000/svg">
-  <path d="M3 7h15c-4 4-7 10-10 16-2.5 5-3.5 9.5-3.5 14 5-7 11-13 18-17l2-2c2.5 3 3.5 6.5 3.5 10l4-6c6-2 9-7 9-13C41 3 36-2 30-2 23-2 18 2 17 7Z" fill="#fff"/>
-  <circle cx="30" cy="9" r="10.3" fill="#fff"/>
-  <path d="m30 1.3 2.3 5.2 5.7.4-4.4 3.7 1.4 5.5-5-3-4.9 3 1.3-5.5-4.3-3.7 5.6-.4Z" fill="#1b1b1f"/>
-</svg>
-</span><span id="active-membership-badge" class="active-membership-slot" aria-live="polite">
+   <div class="welcome-copy"><h1>Hello, {{ Auth::user()->name }}! @if (Auth::user()->ronix_verified || Auth::user()->ronix_star_creator)
+<span class="user-badges" aria-label="Account badges">
+@if (Auth::user()->ronix_verified)
+<svg class="verified-badge" viewBox="0 0 32 32" role="img" aria-label="Verified" title="Verified" xmlns="http://www.w3.org/2000/svg"><rect width="32" height="32" rx="2" fill="#fff"/><path d="M7 0 32 6 25 32 0 26Z" fill="#0866f5"/><path d="m9 15 5.7 5.7L25 9.5" fill="none" stroke="#fff" stroke-width="4.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+@endif
+@if (Auth::user()->ronix_star_creator)
+<svg class="creator-badge" viewBox="0 0 42 40" role="img" aria-label="Star Creator" title="Star Creator" xmlns="http://www.w3.org/2000/svg"><path d="M3 7h15c-4 4-7 10-10 16-2.5 5-3.5 9.5-3.5 14 5-7 11-13 18-17l2-2c2.5 3 3.5 6.5 3.5 10l4-6c6-2 9-7 9-13C41 3 36-2 30-2 23-2 18 2 17 7Z" fill="#fff"/><circle cx="30" cy="9" r="10.3" fill="#fff"/><path d="m30 1.3 2.3 5.2 5.7.4-4.4 3.7 1.4 5.5-5-3-4.9 3 1.3-5.5-4.3-3.7 5.6-.4Z" fill="#1b1b1f"/></svg>
+@endif
+</span>
+@endif
+<span id="active-membership-badge" class="active-membership-slot" aria-live="polite">
 @if(in_array(Auth::user()->ronix_builders_club, ['classic', 'turbo', 'outrageous'], true))
 <span class="membership-badge membership-{{ Auth::user()->ronix_builders_club }}" role="img" aria-label="{{ ucfirst(Auth::user()->ronix_builders_club) }} Builders Club" title="{{ ucfirst(Auth::user()->ronix_builders_club) }} Builders Club">♛</span>
 @endif
