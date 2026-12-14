@@ -309,3 +309,132 @@ da6lNXYUrsmaBNzft4//9oAC
 .membership-outrageous{background:#dc1717}
 
 .membership-badge{display:inline-flex;align-items:center;justify-content:center;width:23px;height:23px;margin-left:5px;border-radius:3px;color:#fff;font-size:16px;vertical-align:middle;box-shadow:inset 0 1px 0 #ffffff66}.membership-classic{background:#00a3dc}.membership-turbo{background:#ed8a00}.membership-outrageous{background:#dc1717}
+
+
+/* Mobile layout adjustments */
+@media (max-width: 640px) {
+  html, body {
+    width: 100%;
+    min-width: 320px;
+    overflow-x: hidden;
+    -webkit-text-size-adjust: 100%;
+  }
+  body { zoom: 1; }
+  .topbar { height: auto; min-height: 46px; }
+  .top-inner {
+    min-height: 46px;
+    height: auto;
+    padding: 6px 9px;
+    gap: 5px;
+    flex-wrap: nowrap;
+  }
+  .menu-toggle { flex: 0 0 25px; margin-right: 2px; }
+  .brand { flex: 0 0 auto; margin-right: 5px; }
+  .brand-wordmark { font-size: 17px; }
+  .top-nav, .admin-link { display: none !important; }
+  .search {
+    flex: 1 1 auto;
+    width: auto;
+    min-width: 70px;
+    max-width: none;
+    height: 25px;
+    margin: 0 3px;
+  }
+  .search input { min-width: 0; height: 23px; font-size: 12px; }
+  .search button { height: 23px; width: 25px; }
+  .currency-balances { flex: 0 0 auto; margin-left: 0; gap: 4px; height: auto; }
+  .currency-link { font-size: 11px; }
+  .robux-circle { width: 18px; height: 18px; font-size: 9px; }
+
+  .site-wrap {
+    display: block;
+    width: 100%;
+    max-width: none;
+    margin: 5px auto 0;
+    padding: 0 9px;
+  }
+  .left-gutter { display: none !important; }
+  .content { width: 100%; min-width: 0; overflow: visible; }
+  .sidebar {
+    top: 46px;
+    left: 0;
+    width: min(86vw, 285px);
+    max-width: 285px;
+    max-height: calc(100dvh - 46px);
+    overflow-y: auto;
+    border-top: 0;
+  }
+  .welcome {
+    min-height: 78px;
+    height: auto;
+    padding: 7px 0;
+    gap: 9px;
+  }
+  .welcome-avatar-circle {
+    width: 58px;
+    height: 58px;
+    flex: 0 0 58px;
+    margin-right: 0;
+  }
+  .welcome-copy { min-width: 0; }
+  .welcome-copy h1 {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 4px;
+    font-size: clamp(16px, 4.7vw, 20px);
+    line-height: 1.25;
+  }
+  .user-badges { display: inline-flex; align-items: center; gap: 2px; }
+  .verified-badge { width: 18px; height: 18px; }
+  .creator-badge { width: 23px; height: 22px; }
+  .membership-badge { width: 20px; height: 20px; font-size: 14px; }
+
+  .friends { margin-top: 5px; }
+  .friends .friend-row {
+    height: 62px;
+    gap: 7px;
+    padding: 5px 7px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+  }
+  .friend-tile, .friend-avatar.friend-image {
+    width: 44px;
+    min-width: 44px;
+    height: 44px;
+  }
+  .friend-avatar.friend-image { background-size: 447px 44px; }
+  .friend-image-1 { background-position: 0 0; }
+  .friend-image-2 { background-position: -50px 0; }
+  .friend-image-3 { background-position: -100px 0; }
+  .friend-image-4 { background-position: -150px 0; }
+  .friend-image-5 { background-position: -200px 0; }
+  .friend-image-6 { background-position: -250px 0; }
+  .friend-image-7 { background-position: -300px 0; }
+  .friend-image-8 { background-position: -350px 0; }
+  .friend-image-9 { background-position: -400px 0; }
+
+  .section:not(.friends) { margin: 7px 0 10px; }
+  .game-row { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+  footer { padding: 12px 4px 20px; line-height: 1.4; }
+}
+@media (max-width: 380px) {
+  .top-inner { padding-left: 6px; padding-right: 6px; gap: 3px; }
+  .brand-wordmark { font-size: 15px; }
+  .search { min-width: 58px; }
+  .currency-link { font-size: 10px; }
+  .welcome-avatar-circle { width: 52px; height: 52px; flex-basis: 52px; }
+  .friend-tile, .friend-avatar.friend-image { width: 40px; min-width: 40px; height: 40px; }
+  .friend-avatar.friend-image { background-size: 407px 40px; }
+  .friend-image-1 { background-position: 0 0; }
+  .friend-image-2 { background-position: -45px 0; }
+  .friend-image-3 { background-position: -90px 0; }
+  .friend-image-4 { background-position: -135px 0; }
+  .friend-image-5 { background-position: -180px 0; }
+  .friend-image-6 { background-position: -225px 0; }
+  .friend-image-7 { background-position: -270px 0; }
+  .friend-image-8 { background-position: -315px 0; }
+  .friend-image-9 { background-position: -360px 0; }
+}
