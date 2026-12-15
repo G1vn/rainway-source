@@ -2,9 +2,11 @@
 
 namespace App\Http\Requests\Auth;
 
+use App\Models\User;
 use Illuminate\Auth\Events\Lockout;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -25,7 +27,7 @@ class LoginRequest extends FormRequest
     }
 
     /**
-     * Sign in using either the account username or email address.
+     * Sign in with username or email. Usernames and emails ignore capital letters.
      *
      * @throws \Illuminate\Validation\ValidationException
      */
@@ -34,20 +36,23 @@ class LoginRequest extends FormRequest
         $this->ensureIsNotRateLimited();
 
         $identifier = trim((string) $this->input('name'));
-        $field = filter_var($identifier, FILTER_VALIDATE_EMAIL) ? 'email' : 'name';
+        $lower = Str::lower($identifier);
 
-        $credentials = [
-            $field => $identifier,
-            'password' => $this->input('password'),
-        ];
+        if (filter_var($identifier, FILTER_VALIDATE_EMAIL)) {
+            $user = User::whereRaw('LOWER(email) = ?', [$lower])->first();
+        } else {
+            $user = User::whereRaw('LOWER(name) = ?', [$lower])->first();
+        }
 
-        if (! Auth::attempt($credentials, $this->boolean('remember'))) {
+        if (! $user || ! Hash::check((string) $this->input('password'), $user->password)) {
             RateLimiter::hit($this->throttleKey());
 
             throw ValidationException::withMessages([
-                'name' => __('auth.failed'),
+                'name' => 'That username/email and password do not match. Check your capitals and password.',
             ]);
         }
+
+        Auth::login($user, $this->boolean('remember'));
 
         RateLimiter::clear($this->throttleKey());
     }
