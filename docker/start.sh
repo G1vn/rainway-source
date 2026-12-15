@@ -8,6 +8,6 @@ sed -i "s/<VirtualHost \*:80>/<VirtualHost *:${PORT}>/" /etc/apache2/sites-avail
 php artisan package:discover --ansi || true
 php artisan storage:link || true
 php artisan config:cache || true
-php artisan migrate --force || echo "MIGRATION FAILED"
+php artisan migrate --force
 
 exec apache2-foreground
