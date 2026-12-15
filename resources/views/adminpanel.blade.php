@@ -254,7 +254,12 @@
                         <div class="rw-admin-field">
                             <label for="rw-item-asset">Roblox asset ID</label>
                             <input id="rw-item-asset" type="number" name="asset_id" min="1" step="1" required value="{{ old('asset_id') }}" placeholder="123456789">
-                            <span class="rw-admin-field-hint">Used to load the item's thumbnail.</span>
+                            <span class="rw-admin-field-hint">Enter the official Roblox asset ID. The avatar renderer uses this ID when the item is equipped.</span>
+                        </div>
+                        <div class="rw-admin-field">
+                            <label for="rw-item-copies">Limited copies</label>
+                            <input id="rw-item-copies" type="number" name="copies" min="1" max="1000000" step="1" value="{{ old('copies', 1) }}" placeholder="100">
+                            <span class="rw-admin-field-hint">Only used when Limited is checked.</span>
                         </div>
                         <div class="rw-admin-field full">
                             <label for="rw-item-description">Description <span class="rw-admin-muted">(optional)</span></label>
@@ -275,7 +280,16 @@
                         <div class="rw-admin-recent-title">Recently added Robux items</div>
                         @foreach ($catalogItems as $item)
                             <div class="rw-admin-item">
-                                <div><strong>{{ $item->name }}</strong><small>{{ ucfirst($item->type) }} · {{ $item->category ?? 'Other' }}@if ($item->limited) · Limited @endif</small></div>
+                                <div>
+                                    <strong>{{ $item->name }}</strong>
+                                    <small>{{ ucfirst($item->type) }} · {{ $item->category ?? 'Other' }}@if ($item->limited) · Limited ({{ (int) ($item->copies_remaining ?? 0) }} left) @endif</small>
+                                    <form action="{{ route('admin.catalog-items.price') }}" method="POST" style="display:flex;gap:6px;margin-top:7px;align-items:center;">
+                                        @csrf
+                                        <input type="hidden" name="item_id" value="{{ $item->itemid }}">
+                                        <input type="number" name="price" min="0" max="2147483647" step="1" value="{{ (int) $item->price }}" aria-label="New Robux price" style="width:100px;">
+                                        <button type="submit" class="rw-admin-button soft">Update price</button>
+                                    </form>
+                                </div>
                                 <span class="rw-admin-item-price">R$ {{ number_format((int) $item->price) }}</span>
                             </div>
                         @endforeach
