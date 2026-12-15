@@ -362,4 +362,32 @@
             <span>Protected by the private admin key</span>
         </footer>
     </div>
+
+    <script>
+        (() => {
+            const storageKey = 'rw-admin-panel-scroll';
+            const panel = document.querySelector('.rw-admin-page');
+            if (!panel) return;
+
+            // Restore the previous position after an admin action redirects back here.
+            const savedPosition = sessionStorage.getItem(storageKey);
+            if (savedPosition !== null) {
+                sessionStorage.removeItem(storageKey);
+                const scrollY = Number(savedPosition);
+                if (Number.isFinite(scrollY)) {
+                    requestAnimationFrame(() => {
+                        requestAnimationFrame(() => window.scrollTo(0, scrollY));
+                    });
+                }
+            }
+
+            // Keep the current position when a panel form submits and the page reloads.
+            panel.addEventListener('submit', (event) => {
+                const form = event.target;
+                if (!(form instanceof HTMLFormElement)) return;
+                if (form.action.includes('/adminpanel/lock')) return;
+                sessionStorage.setItem(storageKey, String(window.scrollY));
+            }, true);
+        })();
+    </script>
 </x-app-layout>
