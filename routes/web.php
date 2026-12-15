@@ -216,7 +216,8 @@ Route::post('/banuser', function () {
     $id = DB::table('users')->where('name', $username)->value('id');
     $page = max(1, (int) ceil(($id ?? 1) / 10));
 
-    if ($id != 1 && $id != 2 && $id !== null) {
+    // The signed-in administrator cannot ban themselves or protected system accounts.
+    if ($id !== null && (int) $id !== (int) Auth::id() && !in_array((int) $id, [1, 2], true)) {
         DB::table('users')
             ->where('name', $username)
             ->update([
@@ -236,7 +237,7 @@ Route::post('/unbanuser', function () {
     $id = DB::table('users')->where('name', $username)->value('id');
     $page = max(1, (int) ceil(($id ?? 1) / 10));
 
-    if ($id !== null) {
+    if ($id !== null && !in_array((int) $id, [1, 2], true)) {
         DB::table('users')
             ->where('name', $username)
             ->update(['status' => 1]);
@@ -253,7 +254,7 @@ Route::post('/adminpromote', function () {
     $id = DB::table('users')->where('name', $username)->value('id');
     $page = max(1, (int) ceil(($id ?? 1) / 10));
 
-    if ($id !== null) {
+    if ($id !== null && !in_array((int) $id, [1, 2], true) && (int) $id !== (int) Auth::id()) {
         DB::table('users')
             ->where('name', $username)
             ->update(['admin' => 1]);
@@ -270,7 +271,7 @@ Route::post('/admindemote', function () {
     $id = DB::table('users')->where('name', $username)->value('id');
     $page = max(1, (int) ceil(($id ?? 1) / 10));
 
-    if ($id != 1 && $id != 2 && $id !== null) {
+    if ($id !== null && !in_array((int) $id, [1, 2], true) && (int) $id !== (int) Auth::id()) {
         DB::table('users')
             ->where('name', $username)
             ->update(['admin' => 0]);
