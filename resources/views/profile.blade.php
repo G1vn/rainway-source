@@ -25,7 +25,7 @@
         <div class="card" style="width:420px;">
             <div class="card-body">
                 <div class="card-block text-center">
-                    <p class="card-title font-weight-bold" style="font-size: 26px;"><?php echo $name; ?>
+                    <p class="card-title font-weight-bold" style="font-size: 26px;">{{ $name }}
                     @if ($profileVerified || $profileStarCreator)
                         <span style="display:inline-flex;align-items:center;gap:3px;vertical-align:baseline;position:relative;top:3px">
                             @if ($profileVerified)
@@ -37,8 +37,8 @@
                         </span>
                     @endif
                 </p>
-                    <img width=420 height=420 src="<?php echo $user; ?>">
-                    <p style="font-size: 20;"><?php echo $description; ?></p>
+                    <img width=420 height=420 src="{{ $user }}">
+                    <p style="font-size: 20;">{{ $description }}</p>
                 </div>
             </div>
         </div>
@@ -77,7 +77,7 @@
 
                                     
                                     <div class="card-body">
-                                        <a href="/item?id={{ $data->itemid }}"> <img class="card-img-top" src="<?php echo $thumbnail; ?>"> </a>
+                                        <a href="/item?id={{ $data->itemid }}"> <img class="card-img-top" src="{{ $thumbnail }}"> </a>
                                         <div class="card-text">
                                             <a href="/item?id={{ $data->itemid }}"> <h5 class="card-title font-weight-bold">{{ $data->itemname }}</h5> </a>
                                         </div>
