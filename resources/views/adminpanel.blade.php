@@ -62,6 +62,10 @@
         <div class="rw-admin-intro">
             <h1>Rainway Admin</h1>
             <p>Signed in as {{ $adminName }}. These controls update the live Rainway database.</p>
+            <form action="{{ route('adminpanel.lock') }}" method="POST" style="margin-top:10px">
+                @csrf
+                <button class="rw-admin-button gray" type="submit">Lock Admin Panel</button>
+            </form>
         </div>
 
         <section class="rw-admin-section">
