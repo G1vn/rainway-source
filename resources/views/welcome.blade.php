@@ -60,6 +60,7 @@
             @if (Route::has('login'))
                     @auth
                         <a href="{{ url('/dashboard') }}" class="text-sm text-gray-700 underline">Home</a>
+                        <a href="{{ route('shop') }}" class="ml-4 text-sm text-gray-700 underline">Catalog</a>
                     @else
                         <a href="{{ route('login') }}" class="text-sm text-gray-700 underline">Log in</a>
 
