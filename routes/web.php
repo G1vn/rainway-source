@@ -607,16 +607,34 @@ Route::post('/edititem', function () {
 Route::post('/buyitem', function () {
     $userid = Auth::user()->id;
     $id = abs((int) rainwayInput($_POST['itemid'] ?? '0'));
-    $itemowned = DB::table('owneditems')->where('user', $userid)->where('itemid', $id)->value('itemid');
-    $item = DB::table('shop')->where('itemid', $id)->first();
-    if (!$item) return redirect('/shop');
 
-    $currency = ($item->currency ?? 'rainbux') === 'robux' ? 'robux' : 'rainbux';
-    $balanceColumn = $currency === 'robux' ? 'ronix_robux' : 'rainbux';
-    $balance = (int) (Auth::user()->{$balanceColumn} ?? 0);
-    $price = max(0, (int) $item->price);
+    DB::transaction(function () use ($userid, $id) {
+        // Lock the buyer's wallet row so simultaneous purchases are processed one at a time.
+        $buyer = DB::table('users')->where('id', $userid)->lockForUpdate()->first();
+        $item = DB::table('shop')->where('itemid', $id)->where('onsale', 1)->first();
 
-    if (empty($itemowned) && $balance >= $price) {
+        if (!$buyer || !$item) {
+            return;
+        }
+
+        $alreadyOwned = DB::table('owneditems')
+            ->where('user', $userid)
+            ->where('itemid', $id)
+            ->exists();
+
+        if ($alreadyOwned) {
+            return;
+        }
+
+        $currency = ($item->currency ?? 'rainbux') === 'robux' ? 'robux' : 'rainbux';
+        $balanceColumn = $currency === 'robux' ? 'ronix_robux' : 'rainbux';
+        $balance = (int) ($buyer->{$balanceColumn} ?? 0);
+        $price = max(0, (int) $item->price);
+
+        if ($balance < $price) {
+            return;
+        }
+
         DB::table('users')->where('id', $userid)->decrement($balanceColumn, $price);
         DB::table('owneditems')->insert([
             'user' => $userid,
@@ -625,7 +643,8 @@ Route::post('/buyitem', function () {
             'itemname' => $item->name,
             'type' => $item->type
         ]);
-    }
+    });
+
     return redirect('/item?id=' . $id);
 })->middleware(['auth', 'verified'])->name('buyitem');
 
