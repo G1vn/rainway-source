@@ -24,41 +24,43 @@
         $creatorid = DB::table('shop')->where('itemid', $itemid)->value('creator');
         $creator = DB::table('users')->where('id', $creatorid)->value('name');
         $username = Auth::user()->name; 
+        $rainbux = Auth::user()->rainbux;
         $id = Auth::user()->id;
         $itemowned = DB::table('owneditems')->where('user', $id)->where('itemid', $itemid)->value('itemid');
         $sales = DB::table('owneditems')->where('itemid', $itemid)->count();
-        $balance = (int) Auth::user()->ronix_robux;
+        $currency = DB::table('shop')->where('itemid', $itemid)->value('currency') ?? 'rainbux';
+        $balance = $currency === 'robux' ? (int) Auth::user()->ronix_robux : (int) $rainbux;
         $oldPrice = DB::table('shop')->where('itemid', $itemid)->value('old_price');
         $limited = DB::table('shop')->where('itemid', $itemid)->value('limited');
     ?>
     @if (!empty($name))
     <div class="col d-flex justify-content-center" style="padding:10px;">
         <div class="card">
-            <a> <img src="<?php echo $thumbnail; ?>"> </a>
+            <a> <img src="{{ $thumbnail }}"> </a>
         </div>
         <div class="card" style="width:20rem;">
                     <div class="card-body">
-                        <a> <h5 class="card-title font-weight-bold border-bottom" style="font-size: 25px;"><?php echo $name; ?></h5> </a>
-                        <h5 class="card-title font-weight-medium" style="font-size: 18px;">By <a class="card-title" href="/profile?id=<?php echo $creatorid; ?>"> <?php echo $creator; ?> </a> </h5> 
+                        <a> <h5 class="card-title font-weight-bold border-bottom" style="font-size: 25px;">{{ $name }}</h5> </a>
+                        <h5 class="card-title font-weight-medium" style="font-size: 18px;">By <a class="card-title" href="/profile?id={{ $creatorid }}"> {{ $creator }} </a> </h5> 
                         
                         <div class="card-text">
-                            <p class="text-capitalize" style="font-size: 20;"> <a class="font-weight-bold">Type: </a> <?php echo $type; ?></p>
-                            <p style="font-size: 20;"><a class="font-weight-bold"> Description: </a> <?php echo $description; ?></p>
+                            <p class="text-capitalize" style="font-size: 20;"> <a class="font-weight-bold">Type: </a> {{ $type }}</p>
+                            <p style="font-size: 20;"><a class="font-weight-bold"> Description: </a> {{ $description }}</p>
                         
                             <div style="position:relative; left:2px; padding:8px;" class="row sm:items-center">
                                 <p style="font-size: 20; padding:5px;"><a class="font-weight-bold">Price: </a> </p>
-                                <strong style="position:relative;left:5px;color:#0875ad">R$</strong>
+                                @if ($currency === 'robux')<strong style="position:relative;left:5px;color:#0875ad">R$</strong>@else<x-moneyicon style="position:relative; left:5px;"></x-moneyicon>@endif
                                 <p style="position:relative; left:4px;"> <?php echo number_format((int) $price); ?> </p>
                                 @if (!empty($oldPrice))<small style="text-decoration:line-through;color:#888;margin-left:8px">Was {{ number_format((int) $oldPrice) }}</small>@endif
                                 @if ($limited)<span class="badge badge-danger ml-2">Limited</span>@endif
                             </div>
                             
-                            <p style="margin-bottom:15px;" ><a class="font-weight-bold"> Sales: </a> <?php echo $sales; ?></p>
+                            <p style="margin-bottom:15px;" ><a class="font-weight-bold"> Sales: </a> {{ $sales }}</p>
                             
                             @if (empty($itemowned) && $balance >= $price)
                             <form action="/buyitem" method="POST" enctype="multipart/form-data">
                                 {{ csrf_field() }}
-                                <input type="hidden" id="itemid" name="itemid" value="<?php echo $itemid; ?>">
+                                <input type="hidden" id="itemid" name="itemid" value="{{ $itemid }}">
 
                                 <button type="submit" class="btn btn-success">
                                     Buy
@@ -67,7 +69,7 @@
                             @elseif ($balance < $price)
                             <form>
                                 <button type="button" class="btn btn-danger disabled">
-                                    Not enough Robux
+                                    Not enough {{ $currency === 'robux' ? 'Robux' : 'Rainbux' }}
                                 </button>
                             </form>
                             @else
@@ -85,7 +87,7 @@
 
                             <form action="/edititem" method="POST" enctype="multipart/form-data">
                             {{ csrf_field() }}
-                            <input type="hidden" id="itemid" name="itemid" value="<?php echo $itemid; ?>">
+                            <input type="hidden" id="itemid" name="itemid" value="{{ $itemid }}">
                             <!-- Modal -->
                             <div class="modal fade" id="item" tabindex="-1" aria-labelledby="item" aria-hidden="true">
                                 <div class="modal-dialog modal-dialog-centered">
@@ -98,22 +100,22 @@
                                 <div class="modal-body">
                                     <div class="input-group mb-3">
                                         <span class="input-group-text" id="basic-addon1">Name</span>
-                                        <input required="true" type="text" name="name" id="name" class="form-control" value="<?php echo $name; ?>" placeholder="" aria-label="name" aria-describedby="basic-addon1">
+                                        <input required="true" type="text" name="name" id="name" class="form-control" value="{{ $name }}" placeholder="" aria-label="name" aria-describedby="basic-addon1">
                                     </div>
 
                                     <div class="input-group mb-3">
                                         <span class="input-group-text" id="basic-addon1">Description</span>
-                                        <textarea required="true" type="text" name="desc" id="desc" class="form-control" placeholder="" aria-label="desc" aria-describedby="basic-addon1" rows="3"><?php echo $description; ?></textarea>
+                                        <textarea required="true" type="text" name="desc" id="desc" class="form-control" placeholder="" aria-label="desc" aria-describedby="basic-addon1" rows="3">{{ $description }}</textarea>
                                     </div>
 
                                     <div class="input-group mb-3">
                                         <span class="input-group-text" id="basic-addon1">Price</span>
-                                        <input required="true" type="number" name="price" id="price" class="form-control" value="<?php echo $price; ?>" placeholder="" aria-label="price" aria-describedby="basic-addon1">
+                                        <input required="true" type="number" name="price" id="price" class="form-control" value="{{ $price }}" placeholder="" aria-label="price" aria-describedby="basic-addon1">
                                     </div>
         
                                     <div class="input-group mb-3">
                                         <span class="input-group-text" id="basic-addon1">Roblox Asset ID</span>
-                                        <input required="true" type="number" name="id" id="id" class="form-control" value="<?php echo $robloxid; ?>" placeholder="" aria-label="id" aria-describedby="basic-addon1">
+                                        <input required="true" type="number" name="id" id="id" class="form-control" value="{{ $robloxid }}" placeholder="" aria-label="id" aria-describedby="basic-addon1">
                                     </div>
 
                                     <style>
