@@ -21,6 +21,26 @@ function rainwayInput($data)
     return trim((string) $data);
 }
 
+/**
+ * Check whether this browser session has unlocked the RONIX Admin Panel.
+ * The hash is tied to the currently configured server-side key, so rotating
+ * RONIX_ADMIN_KEY invalidates existing unlock sessions.
+ */
+function ronixAdminKeyIsValid()
+{
+    $expectedKey = (string) config('services.ronix_admin_key', '');
+    $sessionHash = (string) session('ronix_admin_key_hash', '');
+
+    return $expectedKey !== ''
+        && $sessionHash !== ''
+        && hash_equals(hash('sha256', $expectedKey), $sessionHash);
+}
+
+function ronixRequireAdminKey()
+{
+    abort_unless(ronixAdminKeyIsValid(), 403, 'RONIX Admin key required.');
+}
+
 Route::any('/', function () {
     return view('welcome');
 });
@@ -185,7 +205,7 @@ Route::any('/avatarsearch', function () {
 })->middleware(['auth', 'verified'])->name('avatarsearch');
 
 Route::any('/adminsearch', function () {
-    abort_unless((int) Auth::user()->admin === 1, 403);
+    ronixRequireAdminKey();
 
     session(['adminsearched' => 'true']);
 
@@ -209,7 +229,7 @@ Route::any('/adminsearch', function () {
 })->middleware(['auth', 'verified'])->name('adminsearch');
 
 Route::post('/banuser', function () {
-    abort_unless((int) Auth::user()->admin === 1, 403);
+    ronixRequireAdminKey();
 
     $username = rainwayInput($_POST['username_ban'] ?? '');
 
@@ -230,7 +250,7 @@ Route::post('/banuser', function () {
 })->middleware(['auth', 'verified'])->name('banuser');
 
 Route::post('/unbanuser', function () {
-    abort_unless((int) Auth::user()->admin === 1, 403);
+    ronixRequireAdminKey();
 
     $username = rainwayInput($_POST['username_unban'] ?? '');
 
@@ -371,7 +391,7 @@ Route::post('/changeblurb', function () {
 })->middleware(['auth', 'verified'])->name('changeblurb');
 
 Route::post('/createitem', function () {
-    abort_unless((int) Auth::user()->admin === 1, 403);
+    ronixRequireAdminKey();
 
     $name = rainwayInput($_POST['name'] ?? '');
     $description = rainwayInput($_POST['desc'] ?? '');
@@ -470,7 +490,7 @@ Route::post('/createitem', function () {
 })->middleware(['auth', 'verified'])->name('createitem');
 
 Route::post('/edititem', function () {
-    abort_unless((int) Auth::user()->admin === 1, 403);
+    ronixRequireAdminKey();
 
     $itemid = abs((int) rainwayInput($_POST['itemid'] ?? '0'));
     $name = rainwayInput($_POST['name'] ?? '');
@@ -615,14 +635,40 @@ Route::post('/buyitem', function () {
     return redirect('/item?id=' . $id);
 })->middleware(['auth', 'verified'])->name('buyitem');
 
-Route::any('/adminpanel', function () {
-    abort_unless((int) Auth::user()->admin === 1, 403);
+Route::get('/adminpanel', function () {
+    if (!ronixAdminKeyIsValid()) {
+        return view('admin-key', [
+            'keyConfigured' => (string) config('services.ronix_admin_key', '') !== '',
+        ]);
+    }
 
     return view('adminpanel');
 })->middleware(['auth', 'verified'])->name('adminpanel');
 
+Route::post('/adminpanel/unlock', function (\\Illuminate\\Http\\Request $request) {
+    $expectedKey = (string) config('services.ronix_admin_key', '');
+    abort_unless($expectedKey !== '', 503, 'RONIX_ADMIN_KEY is not configured on the server.');
+
+    $providedKey = (string) $request->input('key', '');
+    if ($providedKey === '' || !hash_equals($expectedKey, $providedKey)) {
+        return back()->withErrors(['key' => 'Incorrect admin key.']);
+    }
+
+    $request->session()->regenerate();
+    $request->session()->put('ronix_admin_key_hash', hash('sha256', $expectedKey));
+
+    return redirect()->route('adminpanel');
+})->middleware(['auth', 'verified', 'throttle:5,1'])->name('adminpanel.unlock');
+
+Route::post('/adminpanel/lock', function (\\Illuminate\\Http\\Request $request) {
+    $request->session()->forget('ronix_admin_key_hash');
+    $request->session()->regenerateToken();
+
+    return redirect()->route('adminpanel');
+})->middleware(['auth', 'verified'])->name('adminpanel.lock');
+
 Route::post('/admin/announcement', function (\Illuminate\Http\Request $request) {
-    abort_unless((int) Auth::user()->admin === 1, 403);
+    ronixRequireAdminKey();
     $validated = $request->validate(['message' => 'required|string|max:240']);
     $message = trim($validated['message']);
     if ($message === '') return back()->withErrors(['message' => 'Please enter an announcement.'])->withInput();
@@ -634,13 +680,13 @@ Route::post('/admin/announcement', function (\Illuminate\Http\Request $request) 
 })->middleware(['auth', 'verified'])->name('admin.announcement.store');
 
 Route::post('/admin/announcement/delete', function () {
-    abort_unless((int) Auth::user()->admin === 1, 403);
+    ronixRequireAdminKey();
     DB::table('site_announcements')->delete();
     return redirect('/adminpanel')->with('admin_notice', 'Announcement deleted for everyone.');
 })->middleware(['auth', 'verified'])->name('admin.announcement.delete');
 
 Route::post('/admin/users/{user}/badge', function (\Illuminate\Http\Request $request, $user) {
-    abort_unless((int) Auth::user()->admin === 1, 403);
+    ronixRequireAdminKey();
     $validated = $request->validate(['badge' => 'required|in:verified,star_creator', 'enabled' => 'required|boolean']);
     $column = $validated['badge'] === 'verified' ? 'ronix_verified' : 'ronix_star_creator';
     abort_unless(DB::table('users')->where('id', $user)->exists(), 404);
@@ -649,14 +695,14 @@ Route::post('/admin/users/{user}/badge', function (\Illuminate\Http\Request $req
 })->middleware(['auth', 'verified'])->name('admin.users.badge');
 
 Route::post('/admin/users/{user}/robux', function ($user) {
-    abort_unless((int) Auth::user()->admin === 1, 403);
+    ronixRequireAdminKey();
     abort_unless(DB::table('users')->where('id', $user)->exists(), 404);
     DB::table('users')->where('id', $user)->increment('ronix_robux', 100);
     return back()->with('admin_notice', 'Added 100 Robux to the selected user.');
 })->middleware(['auth', 'verified'])->name('admin.users.robux');
 
 Route::post('/admin/catalog-items', function (\Illuminate\Http\Request $request) {
-    abort_unless((int) Auth::user()->admin === 1, 403);
+    ronixRequireAdminKey();
     $validated = $request->validate([
         'name' => 'required|string|max:60',
         'type' => 'required|in:hat,face,shirt,t-shirt,pants',
