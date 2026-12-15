@@ -1,20 +1,3 @@
-<?php
-$time = time();
-$dbtime = Auth::user()->timestamp;
-$userid = Auth::user()->id;
-$rainbux = Auth::user()->rainbux;
-if($time > $dbtime)
-{
-    $rainbux = $rainbux + 25;
-    DB::table('users')
-        ->where('id', $userid)
-        ->update(['timestamp' => $time + 86400]);
-
-    DB::table('users')
-        ->where('id', $userid)
-        ->update(['rainbux' => $rainbux]);
-}
-?>
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <style>
