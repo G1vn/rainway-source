@@ -7,47 +7,120 @@
     }
     $currentAnnouncement = DB::table('site_announcements')->orderByDesc('id')->value('message');
     $catalogItems = DB::table('shop')->where('currency', 'robux')->orderByDesc('itemid')->limit(6)->get();
+    $totalUsers = DB::table('users')->count();
+    $totalCatalogItems = DB::table('shop')->count();
+    $totalBannedUsers = DB::table('users')->where('status', 0)->count();
+    $totalRobuxItems = DB::table('shop')->where('currency', 'robux')->count();
 @endphp
 
 <x-app-layout>
     <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 leading-tight">Admin Panel</h2>
+        <div class="rw-admin-page-heading">
+            <span class="rw-admin-heading-mark">R</span>
+            <div>
+                <span class="rw-admin-eyebrow">CONTROL CENTER</span>
+                <h2>Administration</h2>
+            </div>
+        </div>
     </x-slot>
 
     <div class="rw-admin-page">
         <style>
-            .rw-admin-page{max-width:1120px;margin:24px auto;padding:0 18px 40px;color:#333}
+            .rw-admin-page{--rw-ink:#172033;--rw-muted:#718096;--rw-line:#e5e9f0;--rw-red:#e3484d;--rw-red-dark:#c9363d;--rw-bg:#f4f6fa;max-width:1360px;margin:0 auto;padding:24px 22px 54px;color:var(--rw-ink)}
             .rw-admin-page *{box-sizing:border-box}
-            .rw-admin-intro{background:#fff;border:1px solid #ddd;border-radius:8px;padding:18px 20px;margin-bottom:18px}
-            .rw-admin-intro h1{font-size:24px;font-weight:700;margin:0 0 5px;color:#222}
-            .rw-admin-intro p{margin:0;color:#666}
-            .rw-admin-section{background:#fff;border:1px solid #ddd;border-radius:8px;padding:18px 20px;margin:0 0 16px;box-shadow:0 1px 2px #00000008}
-            .rw-admin-section h3{font-size:18px;font-weight:700;margin:0 0 12px;color:#333}
-            .rw-admin-muted{font-size:13px;color:#777}
-            .rw-admin-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-            .rw-admin-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-            .rw-admin-page input[type=text],.rw-admin-page input[type=number],.rw-admin-page textarea,.rw-admin-page select{width:100%;min-height:40px;border:1px solid #cfd4da;border-radius:5px;padding:8px 10px;background:#fff;color:#222;font-size:14px}
-            .rw-admin-page textarea{min-height:78px;resize:vertical}
-            .rw-admin-button{display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:7px 12px;border:1px solid #0874ae;border-radius:5px;background:#087bb6;color:#fff;font-size:13px;font-weight:600;cursor:pointer;text-decoration:none;white-space:nowrap}
-            .rw-admin-button:hover{background:#06689c;color:#fff}
-            .rw-admin-button.green{background:#208b48;border-color:#19763d}
-            .rw-admin-button.red{background:#c83b3b;border-color:#ae2929}
-            .rw-admin-button.gray{background:#f4f5f6;border-color:#c8cdd2;color:#333}
-            .rw-admin-checkbox{display:flex;align-items:center;gap:8px;font-size:14px;padding:6px 0}
-            .rw-admin-alert{padding:10px 12px;border-radius:5px;background:#eaf6ed;color:#176b32;margin-bottom:14px}
-            .rw-admin-error{padding:9px 12px;border-radius:5px;background:#fff0f0;color:#a32727;margin:7px 0;font-size:13px}
-            .rw-admin-table-wrap{overflow-x:auto}
-            .rw-admin-table{width:100%;border-collapse:collapse;font-size:13px}
-            .rw-admin-table th,.rw-admin-table td{padding:11px 9px;border-bottom:1px solid #e5e5e5;text-align:left;vertical-align:middle}
-            .rw-admin-table th{background:#f4f6f8;color:#555;font-weight:700}
-            .rw-admin-actions{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
-            .rw-admin-actions form{display:inline-flex;margin:0}
-            .rw-admin-status{display:inline-block;padding:3px 7px;border-radius:12px;background:#eef2f5;color:#555;font-size:11px;margin:2px 3px 2px 0}
-            .rw-admin-status.good{background:#e5f5e9;color:#18783b}
-            .rw-admin-item{padding:9px 0;border-bottom:1px solid #eee;font-size:13px}
+            .rw-admin-page-heading{display:flex;align-items:center;gap:11px}
+            .rw-admin-page-heading .rw-admin-heading-mark{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:#e3484d;color:#fff;font-size:18px;font-weight:900;box-shadow:0 4px 10px #e3484d35}
+            .rw-admin-page-heading .rw-admin-eyebrow{display:block;color:#8993a5;font-size:9px;font-weight:800;letter-spacing:1.6px;line-height:1.2}
+            .rw-admin-page-heading h2{margin:2px 0 0;font-size:17px;font-weight:800;color:#1d2638;line-height:1.2}
+            .rw-admin-hero{position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;justify-content:space-between;gap:22px;min-height:168px;padding:28px 30px;margin-bottom:20px;border-radius:18px;background:linear-gradient(115deg,#171d2b 0%,#202a3d 62%,#313144 100%);color:#fff;box-shadow:0 12px 28px #1c26371a}
+            .rw-admin-hero:after{content:"";position:absolute;z-index:-1;right:-65px;top:-145px;width:360px;height:360px;border:52px solid #ffffff09;border-radius:50%;box-shadow:0 0 0 38px #ffffff05,0 0 0 82px #ffffff03}
+            .rw-admin-hero-copy{min-width:0}
+            .rw-admin-kicker{display:inline-flex;align-items:center;gap:7px;margin-bottom:11px;padding:5px 9px;border:1px solid #ffffff24;border-radius:999px;background:#ffffff0d;color:#ffd2d3;font-size:10px;font-weight:800;letter-spacing:1px;text-transform:uppercase}
+            .rw-admin-kicker:before{content:"";width:6px;height:6px;border-radius:50%;background:#f06b70;box-shadow:0 0 0 4px #f06b7025}
+            .rw-admin-hero h1{margin:0 0 7px;font-size:clamp(25px,3vw,34px);line-height:1.1;font-weight:850;letter-spacing:-.7px;color:#fff}
+            .rw-admin-hero p{margin:0;color:#b7c1d1;font-size:13px;line-height:1.6}
+            .rw-admin-hero p strong{color:#fff;font-weight:700}
+            .rw-admin-hero-actions{display:flex;align-items:center;gap:9px;flex:0 0 auto;position:relative;z-index:1}
+            .rw-admin-button{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:38px;padding:9px 14px;border:1px solid #dce2eb;border-radius:8px;background:#fff;color:#344054;font-size:12px;font-weight:750;cursor:pointer;text-decoration:none;white-space:nowrap;transition:transform .15s ease,box-shadow .15s ease,background .15s ease}
+            .rw-admin-button:hover{transform:translateY(-1px);box-shadow:0 5px 12px #17203314}
+            .rw-admin-button.primary{background:var(--rw-red);border-color:var(--rw-red);color:#fff}
+            .rw-admin-button.primary:hover{background:var(--rw-red-dark);border-color:var(--rw-red-dark)}
+            .rw-admin-button.danger{background:#fff5f5;border-color:#ffd5d7;color:#bf3038}
+            .rw-admin-button.success{background:#eaf8f0;border-color:#ccebd8;color:#187744}
+            .rw-admin-button.soft{background:#f7f8fb;border-color:#e6eaf0;color:#425066}
+            .rw-admin-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin-bottom:23px}
+            .rw-admin-stat{display:flex;align-items:center;gap:13px;min-width:0;padding:16px 17px;border:1px solid var(--rw-line);border-radius:13px;background:#fff;box-shadow:0 3px 10px #17203308}
+            .rw-admin-stat-icon{display:grid;place-items:center;width:41px;height:41px;flex:0 0 41px;border-radius:11px;background:#fff0f0;color:#db454b;font-size:17px;font-weight:900}
+            .rw-admin-stat:nth-child(2) .rw-admin-stat-icon{background:#eef4ff;color:#4778d8}
+            .rw-admin-stat:nth-child(3) .rw-admin-stat-icon{background:#fff6e8;color:#c9892d}
+            .rw-admin-stat:nth-child(4) .rw-admin-stat-icon{background:#edf8f2;color:#268553}
+            .rw-admin-stat-label{display:block;color:#8490a2;font-size:10px;font-weight:800;letter-spacing:.7px;text-transform:uppercase}
+            .rw-admin-stat-value{display:block;margin-top:3px;color:#1d2939;font-size:23px;font-weight:850;line-height:1.05;font-variant-numeric:tabular-nums}
+            .rw-admin-content{display:grid;grid-template-columns:minmax(0,1fr);gap:17px}
+            .rw-admin-section{min-width:0;padding:22px 23px;border:1px solid var(--rw-line);border-radius:14px;background:#fff;box-shadow:0 4px 13px #17203308}
+            .rw-admin-section-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:17px}
+            .rw-admin-section-title{display:flex;align-items:center;gap:11px}
+            .rw-admin-section-icon{display:grid;place-items:center;width:35px;height:35px;flex:0 0 35px;border-radius:10px;background:#fff0f0;color:#d8464c;font-size:16px;font-weight:900}
+            .rw-admin-section-title h3{margin:0;color:#202b3e;font-size:16px;font-weight:850;line-height:1.3}
+            .rw-admin-section-title p{margin:3px 0 0;color:#8a94a5;font-size:11px;line-height:1.5}
+            .rw-admin-section-tag{padding:5px 8px;border-radius:999px;background:#f3f5f8;color:#718096;font-size:10px;font-weight:800;white-space:nowrap}
+            .rw-admin-alert{display:flex;align-items:center;gap:10px;margin-bottom:15px;padding:12px 15px;border:1px solid #ccebd8;border-radius:10px;background:#effaf3;color:#176b3b;font-size:13px;font-weight:650}
+            .rw-admin-alert:before{content:"✓";display:grid;place-items:center;width:22px;height:22px;flex:0 0 22px;border-radius:50%;background:#d5f2df;font-weight:900}
+            .rw-admin-error{margin:0 0 15px;padding:12px 15px;border:1px solid #ffd1d3;border-radius:10px;background:#fff3f3;color:#aa292f;font-size:12px;line-height:1.6}
+            .rw-admin-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+            .rw-admin-field{display:flex;flex-direction:column;gap:6px;min-width:0}
+            .rw-admin-field.full{grid-column:1/-1}
+            .rw-admin-field label{color:#566276;font-size:11px;font-weight:800}
+            .rw-admin-page input[type=text],.rw-admin-page input[type=number],.rw-admin-page textarea,.rw-admin-page select{display:block;width:100%;min-height:42px;padding:10px 12px;border:1px solid #dce2eb;border-radius:8px;outline:none;background:#fff;color:#202b3e;font:inherit;font-size:13px;transition:border-color .15s ease,box-shadow .15s ease}
+            .rw-admin-page input:focus,.rw-admin-page textarea:focus,.rw-admin-page select:focus{border-color:#e36a70;box-shadow:0 0 0 3px #e3484d18}
+            .rw-admin-page input::placeholder,.rw-admin-page textarea::placeholder{color:#a0a9b7}
+            .rw-admin-page textarea{min-height:86px;resize:vertical}
+            .rw-admin-field-hint{color:#929cac;font-size:10px;line-height:1.5}
+            .rw-admin-inline-actions{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:14px}
+            .rw-admin-checkbox{display:flex;align-items:center;gap:9px;min-height:42px;color:#596579;font-size:12px;font-weight:650}
+            .rw-admin-checkbox input{width:16px;height:16px;accent-color:var(--rw-red)}
+            .rw-admin-note{margin-top:12px;padding:10px 12px;border-radius:8px;background:#f7f8fb;color:#7c8798;font-size:11px;line-height:1.6}
+            .rw-admin-note strong{color:#536074}
+            .rw-admin-empty{display:flex;align-items:center;gap:12px;padding:16px;border:1px dashed #d9e0e9;border-radius:10px;background:#fafbfd;color:#8792a3;font-size:12px}
+            .rw-admin-empty-icon{display:grid;place-items:center;width:32px;height:32px;flex:0 0 32px;border-radius:9px;background:#edf8f2;color:#23824d;font-weight:900}
+            .rw-admin-recent{margin-top:18px;border-top:1px solid #edf0f4;padding-top:15px}
+            .rw-admin-recent-title{margin-bottom:8px;color:#5a6679;font-size:11px;font-weight:850;text-transform:uppercase;letter-spacing:.7px}
+            .rw-admin-item{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #eef1f5;font-size:12px}
             .rw-admin-item:last-child{border-bottom:0}
-            .rw-admin-help{margin-top:6px;font-size:12px;color:#777}
-            @media(max-width:650px){.rw-admin-form-grid{grid-template-columns:1fr}.rw-admin-page{padding:0 10px 30px}.rw-admin-section{padding:14px}.rw-admin-table{min-width:760px}}
+            .rw-admin-item strong{display:block;color:#344054;font-weight:800}
+            .rw-admin-item small{display:block;margin-top:2px;color:#929cac;font-size:10px}
+            .rw-admin-item-price{color:#187744;font-size:12px;font-weight:850;white-space:nowrap}
+            .rw-admin-users-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:15px}
+            .rw-admin-search{display:flex;align-items:center;gap:8px;width:min(100%,520px)}
+            .rw-admin-search input{flex:1;min-width:0}
+            .rw-admin-table-wrap{width:100%;overflow-x:auto;border:1px solid #e8ecf2;border-radius:10px}
+            .rw-admin-table{width:100%;border-collapse:separate;border-spacing:0;font-size:12px;min-width:820px}
+            .rw-admin-table th{padding:12px 13px;background:#f7f8fb;color:#7a8698;font-size:9px;font-weight:850;letter-spacing:.8px;text-align:left;text-transform:uppercase;border-bottom:1px solid #e7ebf1;white-space:nowrap}
+            .rw-admin-table td{padding:13px;border-bottom:1px solid #eef1f5;text-align:left;vertical-align:middle;color:#526074}
+            .rw-admin-table tr:last-child td{border-bottom:0}
+            .rw-admin-table tbody tr:hover{background:#fcfcfe}
+            .rw-admin-user{display:flex;align-items:center;gap:9px;min-width:160px}
+            .rw-admin-avatar{display:grid;place-items:center;width:31px;height:31px;flex:0 0 31px;border-radius:9px;background:#fce8e9;color:#c63a42;font-size:11px;font-weight:900;text-transform:uppercase}
+            .rw-admin-user a{color:#273449;font-weight:800;text-decoration:none}
+            .rw-admin-user a:hover{color:#d83e46;text-decoration:underline}
+            .rw-admin-user-id{display:block;margin-top:2px;color:#9ba5b3;font-size:9px}
+            .rw-admin-status{display:inline-flex;align-items:center;gap:5px;margin:2px 3px 2px 0;padding:5px 8px;border-radius:999px;background:#f1f3f6;color:#687487;font-size:9px;font-weight:800;white-space:nowrap}
+            .rw-admin-status.good{background:#eaf8ef;color:#1d7a46}
+            .rw-admin-status.good:before{content:"✓";font-size:10px}
+            .rw-admin-muted{color:#9aa4b3;font-size:11px}
+            .rw-admin-balance{color:#197746;font-size:12px;font-weight:850;font-variant-numeric:tabular-nums;white-space:nowrap}
+            .rw-admin-actions{display:flex;gap:5px;align-items:center;flex-wrap:wrap;max-width:330px}
+            .rw-admin-actions form{display:inline-flex;margin:0}
+            .rw-admin-actions .rw-admin-button{min-height:30px;padding:6px 8px;font-size:10px}
+            .rw-admin-pagination{margin-top:16px}
+            .rw-admin-pagination nav{display:flex;justify-content:space-between;align-items:center;gap:10px}
+            .rw-admin-pagination svg{width:16px;height:16px}
+            .rw-admin-pagination a,.rw-admin-pagination span{font-size:11px}
+            .rw-admin-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:17px;color:#a1aab8;font-size:10px}
+            .rw-admin-footer strong{color:#657184}
+            @media(max-width:900px){.rw-admin-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.rw-admin-hero{align-items:flex-start;flex-direction:column}.rw-admin-hero-actions{width:100%}}
+            @media(max-width:620px){.rw-admin-page{padding:15px 12px 35px}.rw-admin-hero{min-height:0;padding:22px 19px;border-radius:13px}.rw-admin-hero h1{font-size:26px}.rw-admin-hero-actions{flex-wrap:wrap}.rw-admin-stats{gap:8px}.rw-admin-stat{gap:9px;padding:12px 10px}.rw-admin-stat-icon{width:34px;height:34px;flex-basis:34px}.rw-admin-stat-value{font-size:20px}.rw-admin-section{padding:16px 13px;border-radius:11px}.rw-admin-section-head,.rw-admin-users-head{align-items:flex-start;flex-direction:column}.rw-admin-form-grid{grid-template-columns:1fr}.rw-admin-field.full{grid-column:auto}.rw-admin-search{width:100%}.rw-admin-search .rw-admin-button{padding:8px 10px}}
+            @media(max-width:380px){.rw-admin-stats{grid-template-columns:1fr 1fr}.rw-admin-stat{align-items:flex-start;flex-direction:column}.rw-admin-stat-value{font-size:19px}}
         </style>
 
         @if (session('admin_notice'))
@@ -59,119 +132,237 @@
             </div>
         @endif
 
-        <div class="rw-admin-intro">
-            <h1>Rainway Admin</h1>
-            <p>Signed in as {{ $adminName }}. These controls update the live Rainway database.</p>
-            <form action="{{ route('adminpanel.lock') }}" method="POST" style="margin-top:10px">
-                @csrf
-                <button class="rw-admin-button gray" type="submit">Lock Admin Panel</button>
-            </form>
+        <header class="rw-admin-hero">
+            <div class="rw-admin-hero-copy">
+                <span class="rw-admin-kicker">Secure control center · Key unlocked</span>
+                <h1>Welcome back, {{ $adminName }}.</h1>
+                <p>Manage the Rainway community, catalog, and site announcements from one place.</p>
+            </div>
+            <div class="rw-admin-hero-actions">
+                <a href="#rw-admin-users" class="rw-admin-button primary">Manage users <span aria-hidden="true">→</span></a>
+                <form action="{{ route('adminpanel.lock') }}" method="POST">
+                    @csrf
+                    <button class="rw-admin-button soft" type="submit"><span aria-hidden="true">⌑</span> Lock panel</button>
+                </form>
+            </div>
+        </header>
+
+        <section class="rw-admin-stats" aria-label="Rainway overview">
+            <article class="rw-admin-stat">
+                <span class="rw-admin-stat-icon" aria-hidden="true">♙</span>
+                <div><span class="rw-admin-stat-label">Total users</span><strong class="rw-admin-stat-value">{{ number_format($totalUsers) }}</strong></div>
+            </article>
+            <article class="rw-admin-stat">
+                <span class="rw-admin-stat-icon" aria-hidden="true">▦</span>
+                <div><span class="rw-admin-stat-label">Catalog items</span><strong class="rw-admin-stat-value">{{ number_format($totalCatalogItems) }}</strong></div>
+            </article>
+            <article class="rw-admin-stat">
+                <span class="rw-admin-stat-icon" aria-hidden="true">⛔</span>
+                <div><span class="rw-admin-stat-label">Banned users</span><strong class="rw-admin-stat-value">{{ number_format($totalBannedUsers) }}</strong></div>
+            </article>
+            <article class="rw-admin-stat">
+                <span class="rw-admin-stat-icon" aria-hidden="true">R$</span>
+                <div><span class="rw-admin-stat-label">Robux items</span><strong class="rw-admin-stat-value">{{ number_format($totalRobuxItems) }}</strong></div>
+            </article>
+        </section>
+
+        <div class="rw-admin-content">
+            <section class="rw-admin-section" id="rw-admin-review">
+                <div class="rw-admin-section-head">
+                    <div class="rw-admin-section-title">
+                        <span class="rw-admin-section-icon" aria-hidden="true">✓</span>
+                        <div><h3>Pending review</h3><p>Items or reports waiting for administrator attention.</p></div>
+                    </div>
+                    <span class="rw-admin-section-tag">Review queue</span>
+                </div>
+                <div class="rw-admin-empty">
+                    <span class="rw-admin-empty-icon" aria-hidden="true">✓</span>
+                    <span><strong>You're all caught up.</strong><br>No items are waiting for review right now.</span>
+                </div>
+            </section>
+
+            <section class="rw-admin-section" id="rw-admin-announcements">
+                <div class="rw-admin-section-head">
+                    <div class="rw-admin-section-title">
+                        <span class="rw-admin-section-icon" aria-hidden="true">◉</span>
+                        <div><h3>Site announcement</h3><p>Publish a message that visitors can see across Rainway.</p></div>
+                    </div>
+                    <span class="rw-admin-section-tag">{{ $currentAnnouncement ? 'Announcement active' : 'No active notice' }}</span>
+                </div>
+                <form action="{{ route('admin.announcement.store') }}" method="POST">
+                    @csrf
+                    <div class="rw-admin-field">
+                        <label for="rw-announcement-message">Announcement message</label>
+                        <input id="rw-announcement-message" type="text" name="message" maxlength="240" required value="{{ old('message', $currentAnnouncement) }}" placeholder="Write an update for the Rainway community">
+                        <span class="rw-admin-field-hint">Up to 240 characters. A new message replaces the current announcement.</span>
+                    </div>
+                    <div class="rw-admin-inline-actions">
+                        <button class="rw-admin-button primary" type="submit">Publish announcement <span aria-hidden="true">→</span></button>
+                        @if ($currentAnnouncement)
+                            <form></form>
+                        @endif
+                    </div>
+                </form>
+                @if ($currentAnnouncement)
+                    <form action="{{ route('admin.announcement.delete') }}" method="POST" style="margin-top:9px" onsubmit="return confirm('Delete the announcement for everyone?')">
+                        @csrf
+                        <button class="rw-admin-button danger" type="submit">Delete current announcement</button>
+                    </form>
+                @endif
+            </section>
+
+            <section class="rw-admin-section" id="rw-admin-catalog">
+                <div class="rw-admin-section-head">
+                    <div class="rw-admin-section-title">
+                        <span class="rw-admin-section-icon" aria-hidden="true">◇</span>
+                        <div><h3>Add catalog item</h3><p>Create a new item listing and set its Robux price.</p></div>
+                    </div>
+                    <span class="rw-admin-section-tag">Catalog tools</span>
+                </div>
+                <form action="{{ route('admin.catalog-items.store') }}" method="POST">
+                    @csrf
+                    <div class="rw-admin-form-grid">
+                        <div class="rw-admin-field">
+                            <label for="rw-item-name">Item name</label>
+                            <input id="rw-item-name" type="text" name="name" maxlength="60" required value="{{ old('name') }}" placeholder="Example: Crimson Crown">
+                        </div>
+                        <div class="rw-admin-field">
+                            <label for="rw-item-type">Item type</label>
+                            <select id="rw-item-type" name="type" required>
+                                <option value="hat" {{ old('type') === 'hat' ? 'selected' : '' }}>Hat</option>
+                                <option value="face" {{ old('type') === 'face' ? 'selected' : '' }}>Face</option>
+                                <option value="shirt" {{ old('type') === 'shirt' ? 'selected' : '' }}>Shirt</option>
+                                <option value="t-shirt" {{ old('type') === 't-shirt' ? 'selected' : '' }}>T-shirt</option>
+                                <option value="pants" {{ old('type') === 'pants' ? 'selected' : '' }}>Pants</option>
+                            </select>
+                        </div>
+                        <div class="rw-admin-field">
+                            <label for="rw-item-category">Category</label>
+                            <select id="rw-item-category" name="category" required>
+                                <option value="wizard" {{ old('category') === 'wizard' ? 'selected' : '' }}>Wizard</option>
+                                <option value="classic" {{ old('category') === 'classic' ? 'selected' : '' }}>Classic</option>
+                                <option value="adventure" {{ old('category') === 'adventure' ? 'selected' : '' }}>Adventure</option>
+                                <option value="funny" {{ old('category') === 'funny' ? 'selected' : '' }}>Funny</option>
+                                <option value="other" {{ old('category') === 'other' ? 'selected' : '' }}>Other</option>
+                            </select>
+                        </div>
+                        <div class="rw-admin-field">
+                            <label for="rw-item-price">Robux price</label>
+                            <input id="rw-item-price" type="number" name="price" min="0" step="1" required value="{{ old('price') }}" placeholder="250">
+                        </div>
+                        <div class="rw-admin-field">
+                            <label for="rw-item-old-price">Previous price <span class="rw-admin-muted">(optional)</span></label>
+                            <input id="rw-item-old-price" type="number" name="old_price" min="0" step="1" value="{{ old('old_price') }}" placeholder="300">
+                        </div>
+                        <div class="rw-admin-field">
+                            <label for="rw-item-asset">Roblox asset ID</label>
+                            <input id="rw-item-asset" type="number" name="asset_id" min="1" step="1" required value="{{ old('asset_id') }}" placeholder="123456789">
+                            <span class="rw-admin-field-hint">Used to load the item's thumbnail.</span>
+                        </div>
+                        <div class="rw-admin-field full">
+                            <label for="rw-item-description">Description <span class="rw-admin-muted">(optional)</span></label>
+                            <textarea id="rw-item-description" name="description" maxlength="220" placeholder="Add a short description for this item">{{ old('description') }}</textarea>
+                        </div>
+                        <div class="rw-admin-field full">
+                            <label class="rw-admin-checkbox"><input type="checkbox" name="limited" value="1" {{ old('limited') ? 'checked' : '' }}> Mark this item as limited edition</label>
+                        </div>
+                    </div>
+                    <div class="rw-admin-inline-actions">
+                        <span class="rw-admin-field-hint">Check the asset ID before publishing.</span>
+                        <button class="rw-admin-button primary" type="submit">Add item to catalog <span aria-hidden="true">→</span></button>
+                    </div>
+                </form>
+
+                @if ($catalogItems->isNotEmpty())
+                    <div class="rw-admin-recent">
+                        <div class="rw-admin-recent-title">Recently added Robux items</div>
+                        @foreach ($catalogItems as $item)
+                            <div class="rw-admin-item">
+                                <div><strong>{{ $item->name }}</strong><small>{{ ucfirst($item->type) }} · {{ $item->category ?? 'Other' }}@if ($item->limited) · Limited @endif</small></div>
+                                <span class="rw-admin-item-price">R$ {{ number_format((int) $item->price) }}</span>
+                            </div>
+                        @endforeach
+                    </div>
+                @endif
+            </section>
+
+            <section class="rw-admin-section" id="rw-admin-users">
+                <div class="rw-admin-users-head">
+                    <div class="rw-admin-section-title">
+                        <span class="rw-admin-section-icon" aria-hidden="true">♙</span>
+                        <div><h3>User management</h3><p>Search accounts, manage badges, adjust Robux, and moderate users.</p></div>
+                    </div>
+                    <form action="/adminsearch" method="GET" class="rw-admin-search" role="search">
+                        <input type="text" name="q" placeholder="Search by username" value="{{ request('q') }}" aria-label="Search by username">
+                        <button type="submit" class="rw-admin-button primary">Search</button>
+                        <a href="/adminpanel#rw-admin-users" class="rw-admin-button soft">Reset</a>
+                    </form>
+                </div>
+
+                @if ($users && method_exists($users, 'links') && $users->count())
+                    <div class="rw-admin-table-wrap">
+                        <table class="rw-admin-table">
+                            <thead><tr><th>Account</th><th>Badges</th><th>Robux balance</th><th>Account status</th><th>Actions</th></tr></thead>
+                            <tbody>
+                            @foreach ($users as $data)
+                                <tr>
+                                    <td>
+                                        <div class="rw-admin-user">
+                                            <span class="rw-admin-avatar">{{ mb_substr($data->name, 0, 1) }}</span>
+                                            <div><a href="/profile?id={{ $data->id }}">{{ $data->name }}</a><span class="rw-admin-user-id">User #{{ $data->id }}</span></div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        @if ($data->ronix_verified)<span class="rw-admin-status good">Verified</span>@endif
+                                        @if ($data->ronix_star_creator)<span class="rw-admin-status good">Star Creator</span>@endif
+                                        @if (!$data->ronix_verified && !$data->ronix_star_creator)<span class="rw-admin-muted">No badges</span>@endif
+                                    </td>
+                                    <td><span class="rw-admin-balance">R$ {{ number_format((int) $data->ronix_robux) }}</span></td>
+                                    <td>
+                                        @if ($data->status == 1)
+                                            <span class="rw-admin-status good">Active</span>
+                                        @else
+                                            <span class="rw-admin-status">Banned</span>
+                                        @endif
+                                    </td>
+                                    <td>
+                                        <div class="rw-admin-actions">
+                                            <form action="{{ route('admin.users.badge', ['user' => $data->id]) }}" method="POST">
+                                                @csrf<input type="hidden" name="badge" value="verified"><input type="hidden" name="enabled" value="{{ $data->ronix_verified ? 0 : 1 }}">
+                                                <button class="rw-admin-button soft" type="submit">{{ $data->ronix_verified ? 'Remove Verified' : 'Give Verified' }}</button>
+                                            </form>
+                                            <form action="{{ route('admin.users.badge', ['user' => $data->id]) }}" method="POST">
+                                                @csrf<input type="hidden" name="badge" value="star_creator"><input type="hidden" name="enabled" value="{{ $data->ronix_star_creator ? 0 : 1 }}">
+                                                <button class="rw-admin-button soft" type="submit">{{ $data->ronix_star_creator ? 'Remove Star Creator' : 'Give Star Creator' }}</button>
+                                            </form>
+                                            <form action="{{ route('admin.users.robux', ['user' => $data->id]) }}" method="POST">
+                                                @csrf<button class="rw-admin-button success" type="submit">+100 Robux</button>
+                                            </form>
+                                            @if ($data->status == 1 && $data->name != $adminName && $data->id != 1 && $data->id != 2)
+                                                <form action="/banuser" method="POST">@csrf<input type="hidden" name="username_ban" value="{{ $data->name }}"><button class="rw-admin-button danger" type="submit">Ban user</button></form>
+                                            @elseif ($data->name != $adminName && $data->id != 1 && $data->id != 2)
+                                                <form action="/unbanuser" method="POST">@csrf<input type="hidden" name="username_unban" value="{{ $data->name }}"><button class="rw-admin-button success" type="submit">Unban user</button></form>
+                                            @endif
+                                        </div>
+                                    </td>
+                                </tr>
+                            @endforeach
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="rw-admin-pagination">{{ $users->links() }}</div>
+                @else
+                    <div class="rw-admin-empty">
+                        <span class="rw-admin-empty-icon" aria-hidden="true">⌕</span>
+                        <span><strong>No accounts found.</strong><br>Try another username or reset the search.</span>
+                    </div>
+                @endif
+            </section>
         </div>
 
-        <section class="rw-admin-section">
-            <h3>Pending review</h3>
-            <div class="rw-admin-muted">Nothing waiting for review.</div>
-        </section>
-
-        <section class="rw-admin-section">
-            <h3>Announcement</h3>
-            <form action="{{ route('admin.announcement.store') }}" method="POST">
-                @csrf
-                <div class="rw-admin-row">
-                    <input type="text" name="message" maxlength="240" required value="{{ old('message', $currentAnnouncement) }}" placeholder="Announcement for everyone" style="flex:1 1 320px">
-                    <button class="rw-admin-button green" type="submit">Post announcement</button>
-                </div>
-            </form>
-            <form action="{{ route('admin.announcement.delete') }}" method="POST" style="margin-top:9px" onsubmit="return confirm('Delete the announcement for everyone?')">
-                @csrf
-                <button class="rw-admin-button red" type="submit">Delete Announcement</button>
-            </form>
-            <p class="rw-admin-help">A new post replaces the previous announcement. The banner appears on the site for visitors.</p>
-        </section>
-
-        <section class="rw-admin-section">
-            <h3>Add catalog item</h3>
-            <form action="{{ route('admin.catalog-items.store') }}" method="POST">
-                @csrf
-                <div class="rw-admin-form-grid">
-                    <input type="text" name="name" maxlength="60" required value="{{ old('name') }}" placeholder="Item name">
-                    <select name="type" required>
-                        <option value="hat">Hat</option><option value="face">Face</option><option value="shirt">Shirt</option><option value="t-shirt">T-shirt</option><option value="pants">Pants</option>
-                    </select>
-                    <select name="category" required>
-                        <option value="wizard">wizard</option><option value="classic">classic</option><option value="adventure">adventure</option><option value="funny">funny</option><option value="other">other</option>
-                    </select>
-                    <input type="number" name="price" min="0" step="1" required value="{{ old('price') }}" placeholder="Price in Robux">
-                    <input type="number" name="old_price" min="0" step="1" value="{{ old('old_price') }}" placeholder="Old price (optional)">
-                    <input type="number" name="asset_id" min="1" step="1" required value="{{ old('asset_id') }}" placeholder="Roblox asset ID (required)">
-                    <input type="text" name="description" maxlength="220" value="{{ old('description') }}" placeholder="Description">
-                    <label class="rw-admin-checkbox"><input type="checkbox" name="limited" value="1" {{ old('limited') ? 'checked' : '' }}> Limited edition</label>
-                </div>
-                <p class="rw-admin-help">Rainway needs the Roblox asset ID to load the item's thumbnail and add it to the existing catalog.</p>
-                <button class="rw-admin-button green" type="submit" style="margin-top:12px">Add item</button>
-            </form>
-            @if ($catalogItems->isNotEmpty())
-                <div style="margin-top:16px"><strong>Recently added Robux items</strong>
-                    @foreach ($catalogItems as $item)
-                        <div class="rw-admin-item"><strong>{{ $item->name }}</strong> · {{ ucfirst($item->type) }} · {{ $item->category ?? 'other' }} · R$ {{ number_format((int) $item->price) }}@if ($item->limited) · Limited @endif</div>
-                    @endforeach
-                </div>
-            @endif
-        </section>
-
-        <section class="rw-admin-section">
-            <h3>Users</h3>
-            <form action="/adminsearch" method="GET" class="rw-admin-row" role="search" style="margin-bottom:12px">
-                <input type="text" name="q" placeholder="Search username" value="{{ request('q') }}" style="flex:1 1 250px">
-                <button type="submit" class="rw-admin-button">Search users</button>
-                <a href="/adminpanel" class="rw-admin-button gray">Show all</a>
-            </form>
-
-            @if ($users && method_exists($users, 'links') && $users->count())
-                <div class="rw-admin-table-wrap">
-                    <table class="rw-admin-table">
-                        <thead><tr><th>ID</th><th>User</th><th>Badges</th><th>Robux</th><th>Actions</th></tr></thead>
-                        <tbody>
-                        @foreach ($users as $data)
-                            <tr>
-                                <td>{{ $data->id }}</td>
-                                <td><a href="/profile?id={{ $data->id }}" style="color:#0788c8;font-weight:700">{{ $data->name }}</a></td>
-                                <td>
-                                    @if ($data->ronix_verified)<span class="rw-admin-status good">Verified</span>@endif
-                                    @if ($data->ronix_star_creator)<span class="rw-admin-status good">Star Creator</span>@endif
-                                    @if (!$data->ronix_verified && !$data->ronix_star_creator)<span class="rw-admin-muted">None</span>@endif
-                                </td>
-                                <td>{{ number_format((int) $data->ronix_robux) }}</td>
-                                <td>
-                                    <div class="rw-admin-actions">
-                                        <form action="{{ route('admin.users.badge', ['user' => $data->id]) }}" method="POST">
-                                            @csrf<input type="hidden" name="badge" value="verified"><input type="hidden" name="enabled" value="{{ $data->ronix_verified ? 0 : 1 }}">
-                                            <button class="rw-admin-button gray" type="submit">{{ $data->ronix_verified ? 'Delete Verified Checkmark' : 'Give Verified Checkmark' }}</button>
-                                        </form>
-                                        <form action="{{ route('admin.users.badge', ['user' => $data->id]) }}" method="POST">
-                                            @csrf<input type="hidden" name="badge" value="star_creator"><input type="hidden" name="enabled" value="{{ $data->ronix_star_creator ? 0 : 1 }}">
-                                            <button class="rw-admin-button gray" type="submit">{{ $data->ronix_star_creator ? 'Delete Star Creator' : 'Give Star Creator' }}</button>
-                                        </form>
-                                        <form action="{{ route('admin.users.robux', ['user' => $data->id]) }}" method="POST">
-                                            @csrf<button class="rw-admin-button green" type="submit">+100 Robux</button>
-                                        </form>
-
-                                        @if ($data->status == 1 && $data->name != $adminName && $data->id != 1 && $data->id != 2)
-                                            <form action="/banuser" method="POST">@csrf<input type="hidden" name="username_ban" value="{{ $data->name }}"><button class="rw-admin-button red" type="submit">Ban user</button></form>
-                                        @elseif ($data->name != $adminName && $data->id != 1 && $data->id != 2)
-                                            <form action="/unbanuser" method="POST">@csrf<input type="hidden" name="username_unban" value="{{ $data->name }}"><button class="rw-admin-button green" type="submit">Unban user</button></form>
-                                        @endif
-                                    </div>
-                                </td>
-                            </tr>
-                        @endforeach
-                        </tbody>
-                    </table>
-                </div>
-                <div style="margin-top:14px">{{ $users->links() }}</div>
-            @else
-                <p class="rw-admin-muted">No users found. Try another username.</p>
-            @endif
-        </section>
+        <footer class="rw-admin-footer">
+            <span><strong>RONIX / RAINWAY</strong> · Administration</span>
+            <span>Protected by the private admin key</span>
+        </footer>
     </div>
 </x-app-layout>
