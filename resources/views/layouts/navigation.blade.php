@@ -139,6 +139,12 @@
         </div>
         
         <div class="pt-2 pb-3 space-y-1">
+            <x-responsive-nav-link href="/shop" :active="request()->is('shop')">
+                Catalog
+            </x-responsive-nav-link>
+        </div>
+
+        <div class="pt-2 pb-3 space-y-1">
             <x-responsive-nav-link :href="route('download')" :active="request()->routeIs('download')">
                 {{ __('Download') }}
             </x-responsive-nav-link>
@@ -189,8 +195,8 @@
         <div class="flex justify-between h-16">
             <div class="flex">
             <div class="flex-shrink-0 flex items-center">
-                    <x-nav-link :href="route('shop')" :active="request()->routeIs('shop')">
-                        Shop
+                    <x-nav-link href="/shop" :active="request()->is('shop')">
+                        Catalog
                     </x-nav-link>
                 </div>
                 <div class="flex-shrink-0 flex items-center">
