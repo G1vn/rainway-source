@@ -598,7 +598,7 @@ Route::post('/buyitem', function () {
     DB::transaction(function () use ($userid, $id) {
         // Lock the buyer's wallet row so simultaneous purchases are processed one at a time.
         $buyer = DB::table('users')->where('id', $userid)->lockForUpdate()->first();
-        $item = DB::table('shop')->where('itemid', $id)->where('onsale', 1)->first();
+        $item = DB::table('shop')->where('itemid', $id)->where('onsale', 1)->lockForUpdate()->first();
 
         if (!$buyer || !$item) {
             return;
@@ -751,7 +751,7 @@ Route::post('/admin/catalog-items', function (\Illuminate\Http\Request $request)
 })->middleware(['auth', 'verified'])->name('admin.catalog-items.store');
 
 
-Route::post('/admin/catalog-items/price', function (\\Illuminate\\Http\\Request $request) {
+Route::post('/admin/catalog-items/price', function (\Illuminate\Http\Request $request) {
     ronixRequireAdminKey();
     $validated = $request->validate([
         'item_id' => 'required|integer|min:1',
