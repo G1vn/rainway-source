@@ -24,12 +24,10 @@
         $creatorid = DB::table('shop')->where('itemid', $itemid)->value('creator');
         $creator = DB::table('users')->where('id', $creatorid)->value('name');
         $username = Auth::user()->name; 
-        $rainbux = Auth::user()->rainbux;
         $id = Auth::user()->id;
         $itemowned = DB::table('owneditems')->where('user', $id)->where('itemid', $itemid)->value('itemid');
         $sales = DB::table('owneditems')->where('itemid', $itemid)->count();
-        $currency = DB::table('shop')->where('itemid', $itemid)->value('currency') ?? 'rainbux';
-        $balance = $currency === 'robux' ? (int) Auth::user()->ronix_robux : (int) $rainbux;
+        $balance = (int) Auth::user()->ronix_robux;
         $oldPrice = DB::table('shop')->where('itemid', $itemid)->value('old_price');
         $limited = DB::table('shop')->where('itemid', $itemid)->value('limited');
     ?>
@@ -49,7 +47,7 @@
                         
                             <div style="position:relative; left:2px; padding:8px;" class="row sm:items-center">
                                 <p style="font-size: 20; padding:5px;"><a class="font-weight-bold">Price: </a> </p>
-                                @if ($currency === 'robux')<strong style="position:relative;left:5px;color:#0875ad">R$</strong>@else<x-moneyicon style="position:relative; left:5px;"></x-moneyicon>@endif
+                                <strong style="position:relative;left:5px;color:#0875ad">R$</strong>
                                 <p style="position:relative; left:4px;"> <?php echo number_format((int) $price); ?> </p>
                                 @if (!empty($oldPrice))<small style="text-decoration:line-through;color:#888;margin-left:8px">Was {{ number_format((int) $oldPrice) }}</small>@endif
                                 @if ($limited)<span class="badge badge-danger ml-2">Limited</span>@endif
@@ -69,7 +67,7 @@
                             @elseif ($balance < $price)
                             <form>
                                 <button type="button" class="btn btn-danger disabled">
-                                    Not enough {{ $currency === 'robux' ? 'Robux' : 'Rainbux' }}
+                                    Not enough Robux
                                 </button>
                             </form>
                             @else
