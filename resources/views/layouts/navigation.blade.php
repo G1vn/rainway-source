@@ -55,11 +55,11 @@
 
             <!-- Settings Dropdown -->
             <div class="hidden sm:flex sm:items-center sm:ml-6">
-                <div style="position: relative; right: 20px;">
-                    <x-moneyicon></x-moneyicon>
+                <div style="position: relative; right: 20px; color:#0875ad; font-weight:800;">
+                    R$
                 </div>
                 <div style="position: relative; right: 16px;">
-                    <a>{{ Auth::user()->rainbux }}</a>
+                    <a>{{ number_format((int) Auth::user()->ronix_robux) }}</a>
                 </div>
                 <x-dropdown align="right" width="48">
                     <x-slot name="trigger">
