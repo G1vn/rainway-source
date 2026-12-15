@@ -613,16 +613,14 @@ Route::post('/buyitem', function () {
             return;
         }
 
-        $currency = ($item->currency ?? 'rainbux') === 'robux' ? 'robux' : 'rainbux';
-        $balanceColumn = $currency === 'robux' ? 'ronix_robux' : 'rainbux';
-        $balance = (int) ($buyer->{$balanceColumn} ?? 0);
+        $balance = (int) ($buyer->ronix_robux ?? 0);
         $price = max(0, (int) $item->price);
 
         if ($balance < $price) {
             return;
         }
 
-        DB::table('users')->where('id', $userid)->decrement($balanceColumn, $price);
+        DB::table('users')->where('id', $userid)->decrement('ronix_robux', $price);
         DB::table('owneditems')->insert([
             'user' => $userid,
             'itemid' => $id,
