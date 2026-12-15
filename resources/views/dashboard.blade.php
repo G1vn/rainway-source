@@ -15,7 +15,9 @@
   <a class="brand" href="{{ route('dashboard') }}"><span class="brand-wordmark">RONIX</span></a>
   <nav class="top-nav"><a href="#">Games</a><a href="#">Catalog</a><a href="#">Develop</a></nav>
   <div class="search" role="search"><input type="search" aria-label="Search RONIX" placeholder="Search"><button type="button" aria-label="Submit search">⌕</button></div>
+  @if ((int) Auth::user()->admin === 1)
   <a class="admin-link" href="{{ route('adminpanel') }}" aria-label="Admin">Admin</a>
+  @endif
   <div class="currency-balances"><a class="currency-link robux-link" href="#"><span class="robux-circle">R$</span><span class="robux-amount">{{ number_format((int) Auth::user()->ronix_robux) }}</span></a></div>
  </div>
 </header>
