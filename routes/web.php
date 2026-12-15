@@ -246,40 +246,6 @@ Route::post('/unbanuser', function () {
     return redirect('/adminpanel?page=' . $page);
 })->middleware(['auth', 'verified'])->name('unbanuser');
 
-Route::post('/adminpromote', function () {
-    abort_unless((int) Auth::user()->admin === 1, 403);
-
-    $username = rainwayInput($_POST['username_promote'] ?? '');
-
-    $id = DB::table('users')->where('name', $username)->value('id');
-    $page = max(1, (int) ceil(($id ?? 1) / 10));
-
-    if ($id !== null && !in_array((int) $id, [1, 2], true) && (int) $id !== (int) Auth::id()) {
-        DB::table('users')
-            ->where('name', $username)
-            ->update(['admin' => 1]);
-    }
-
-    return redirect('/adminpanel?page=' . $page);
-})->middleware(['auth', 'verified'])->name('adminpromote');
-
-Route::post('/admindemote', function () {
-    abort_unless((int) Auth::user()->admin === 1, 403);
-
-    $username = rainwayInput($_POST['username_demote'] ?? '');
-
-    $id = DB::table('users')->where('name', $username)->value('id');
-    $page = max(1, (int) ceil(($id ?? 1) / 10));
-
-    if ($id !== null && !in_array((int) $id, [1, 2], true) && (int) $id !== (int) Auth::id()) {
-        DB::table('users')
-            ->where('name', $username)
-            ->update(['admin' => 0]);
-    }
-
-    return redirect('/adminpanel?page=' . $page);
-})->middleware(['auth', 'verified'])->name('admindemote');
-
 Route::get('/renderavatar', function () {
     $userid = Auth::user()->id;
 
