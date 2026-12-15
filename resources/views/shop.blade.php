@@ -199,7 +199,7 @@
                         @if (!empty($data->limited))<small class="text-danger font-weight-bold">Limited</small>@endif
                         <div class="card-text">
                             <div style="position:relative; right:19.5%;" class="sm:flex sm:items-center sm:ml-6">
-                                @if (($data->currency ?? 'rainbux') === 'robux')<strong style="color:#0875ad">R$</strong>@else<x-moneyicon></x-moneyicon>@endif
+                                <strong style="color:#0875ad">R$</strong>
                                 <p style="position:relative; left:4px;"> {{ number_format((int) $data->price) }}</p>
                                 @if (!empty($data->old_price))<small style="text-decoration:line-through;color:#888;margin-left:8px">Was {{ number_format((int) $data->old_price) }}</small>@endif
                             </div>
