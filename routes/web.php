@@ -645,7 +645,7 @@ Route::get('/adminpanel', function () {
     return view('adminpanel');
 })->middleware(['auth', 'verified'])->name('adminpanel');
 
-Route::post('/adminpanel/unlock', function (\\Illuminate\\Http\\Request $request) {
+Route::post('/adminpanel/unlock', function (\Illuminate\Http\Request $request) {
     $expectedKey = (string) config('services.ronix_admin_key', '');
     abort_unless($expectedKey !== '', 503, 'RONIX_ADMIN_KEY is not configured on the server.');
 
@@ -660,7 +660,7 @@ Route::post('/adminpanel/unlock', function (\\Illuminate\\Http\\Request $request
     return redirect()->route('adminpanel');
 })->middleware(['auth', 'verified', 'throttle:5,1'])->name('adminpanel.unlock');
 
-Route::post('/adminpanel/lock', function (\\Illuminate\\Http\\Request $request) {
+Route::post('/adminpanel/lock', function (\Illuminate\Http\Request $request) {
     $request->session()->forget('ronix_admin_key_hash');
     $request->session()->regenerateToken();
 
