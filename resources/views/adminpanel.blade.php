@@ -154,11 +154,6 @@
 
                                         @if ($data->status == 1 && $data->name != $adminName && $data->id != 1 && $data->id != 2)
                                             <form action="/banuser" method="POST">@csrf<input type="hidden" name="username_ban" value="{{ $data->name }}"><button class="rw-admin-button red" type="submit">Ban user</button></form>
-                                            @if ($data->admin == 0)
-                                                <form action="/adminpromote" method="POST">@csrf<input type="hidden" name="username_promote" value="{{ $data->name }}"><button class="rw-admin-button" type="submit">Promote to admin</button></form>
-                                            @else
-                                                <form action="/admindemote" method="POST">@csrf<input type="hidden" name="username_demote" value="{{ $data->name }}"><button class="rw-admin-button gray" type="submit">Demote from admin</button></form>
-                                            @endif
                                         @elseif ($data->name != $adminName && $data->id != 1 && $data->id != 2)
                                             <form action="/unbanuser" method="POST">@csrf<input type="hidden" name="username_unban" value="{{ $data->name }}"><button class="rw-admin-button green" type="submit">Unban user</button></form>
                                         @endif
