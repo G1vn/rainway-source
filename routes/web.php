@@ -613,11 +613,22 @@ Route::post('/buyitem', function () {
             return;
         }
 
+        // Limited stock is decremented under a row lock so the final copy cannot sell twice.
+        if (!empty($item->limited)) {
+            if (!isset($item->copies_remaining) || (int) $item->copies_remaining < 1) {
+                return;
+            }
+        }
+
         $balance = (int) ($buyer->ronix_robux ?? 0);
         $price = max(0, (int) $item->price);
 
         if ($balance < $price) {
             return;
+        }
+
+        if (!empty($item->limited)) {
+            DB::table('shop')->where('itemid', $id)->decrement('copies_remaining');
         }
 
         DB::table('users')->where('id', $userid)->decrement('ronix_robux', $price);
@@ -708,6 +719,7 @@ Route::post('/admin/catalog-items', function (\Illuminate\Http\Request $request)
         'price' => 'required|integer|min:0|max:2147483647',
         'old_price' => 'nullable|integer|min:0|max:2147483647',
         'limited' => 'nullable|boolean',
+        'copies' => 'nullable|integer|min:1|max:1000000',
         'description' => 'nullable|string|max:220',
         'asset_id' => 'required|integer|min:1|max:2147483647',
     ]);
@@ -731,10 +743,26 @@ Route::post('/admin/catalog-items', function (\Illuminate\Http\Request $request)
         'category' => $validated['category'],
         'old_price' => isset($validated['old_price']) && $validated['old_price'] !== '' ? (int) $validated['old_price'] : null,
         'limited' => (bool) ($validated['limited'] ?? false),
+        'copies_total' => !empty($validated['limited']) ? (int) ($validated['copies'] ?? 1) : null,
+        'copies_remaining' => !empty($validated['limited']) ? (int) ($validated['copies'] ?? 1) : null,
         'currency' => 'robux',
     ]);
     return redirect('/adminpanel')->with('admin_notice', 'Catalog item added and listed for Robux.');
 })->middleware(['auth', 'verified'])->name('admin.catalog-items.store');
+
+
+Route::post('/admin/catalog-items/price', function (\\Illuminate\\Http\\Request $request) {
+    ronixRequireAdminKey();
+    $validated = $request->validate([
+        'item_id' => 'required|integer|min:1',
+        'price' => 'required|integer|min:0|max:2147483647',
+    ]);
+    $updated = DB::table('shop')->where('itemid', (int) $validated['item_id'])->update([
+        'price' => (int) $validated['price'],
+    ]);
+    abort_unless($updated, 404);
+    return redirect('/adminpanel#rw-admin-catalog')->with('admin_notice', 'Catalog price updated.');
+})->middleware(['auth', 'verified'])->name('admin.catalog-items.price');
 
 
 Route::post('/wearitem', function () {
@@ -795,7 +823,8 @@ Route::post('/wearitem', function () {
             ->update(['wearing' => 0]);
     }
 
-    return redirect($url);
+    // Re-render the avatar immediately after changing equipped items.
+    return redirect()->route('renderavatar');
 })->middleware(['auth', 'verified'])->name('wearitem');
 
 
