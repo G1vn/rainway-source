@@ -198,9 +198,6 @@
                     </div>
                     <div class="rw-admin-inline-actions">
                         <button class="rw-admin-button primary" type="submit">Publish announcement <span aria-hidden="true">→</span></button>
-                        @if ($currentAnnouncement)
-                            <form></form>
-                        @endif
                     </div>
                 </form>
                 @if ($currentAnnouncement)
