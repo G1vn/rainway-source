@@ -7,6 +7,7 @@
     }
     $currentAnnouncement = DB::table('site_announcements')->orderByDesc('id')->value('message');
     $catalogItems = DB::table('shop')->where('currency', 'robux')->orderByDesc('itemid')->limit(6)->get();
+    $catalogItemsForDeletion = DB::table('shop')->orderByDesc('itemid')->get();
     $totalUsers = DB::table('users')->count();
     $totalCatalogItems = DB::table('shop')->count();
     $totalBannedUsers = DB::table('users')->where('status', 0)->count();
@@ -289,17 +290,41 @@
                                         <input type="number" name="price" min="0" max="2147483647" step="1" value="{{ (int) $item->price }}" aria-label="New Robux price" style="width:100px;">
                                         <button type="submit" class="rw-admin-button soft">Update price</button>
                                     </form>
-                                    <form action="{{ route('admin.catalog-items.delete') }}" method="POST" style="margin-top:7px;" onsubmit="return confirm('Permanently delete {{ addslashes($item->name) }} from the RONIX catalog?')">
-                                        @csrf
-                                        <input type="hidden" name="item_id" value="{{ $item->itemid }}">
-                                        <button type="submit" class="rw-admin-button danger">Delete item</button>
-                                    </form>
                                 </div>
                                 <span class="rw-admin-item-price">R$ {{ number_format((int) $item->price) }}</span>
                             </div>
                         @endforeach
                     </div>
                 @endif
+            </section>
+
+            <section class="rw-admin-section" id="rw-admin-delete-catalog">
+                <div class="rw-admin-section-head">
+                    <div class="rw-admin-section-title">
+                        <span class="rw-admin-section-icon" aria-hidden="true">⌫</span>
+                        <div><h3>Delete catalog items</h3><p>Remove an item listing from the RONIX catalog.</p></div>
+                    </div>
+                    <span class="rw-admin-section-tag">Catalog management</span>
+                </div>
+                @forelse ($catalogItemsForDeletion as $item)
+                    <div class="rw-admin-item">
+                        <div>
+                            <strong>{{ $item->name }}</strong>
+                            <small>Item #{{ $item->itemid }} · {{ ucfirst($item->type) }} · {{ $item->currency ?? 'Unknown currency' }}</small>
+                            <form action="{{ route('admin.catalog-items.delete') }}" method="POST" style="margin-top:7px;" onsubmit="return confirm('Permanently delete {{ addslashes($item->name) }} from the RONIX catalog?')">
+                                @csrf
+                                <input type="hidden" name="item_id" value="{{ $item->itemid }}">
+                                <button type="submit" class="rw-admin-button danger">Delete item</button>
+                            </form>
+                        </div>
+                        <span class="rw-admin-item-price">R$ {{ number_format((int) $item->price) }}</span>
+                    </div>
+                @empty
+                    <div class="rw-admin-empty">
+                        <span class="rw-admin-empty-icon" aria-hidden="true">✓</span>
+                        <span><strong>No catalog items yet.</strong><br>Items you add will appear here with a Delete item button.</span>
+                    </div>
+                @endforelse
             </section>
 
             <section class="rw-admin-section" id="rw-admin-users">
