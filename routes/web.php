@@ -877,7 +877,7 @@ Route::post('/admin/catalog-items/price', function (\Illuminate\Http\Request $re
     return redirect('/adminpanel#rw-admin-catalog')->with('admin_notice', 'Catalog price updated.');
 })->middleware(['auth', 'verified'])->name('admin.catalog-items.price');
 
-Route::post('/admin/catalog-items/delete', function (\\Illuminate\\Http\\Request $request) {
+Route::post('/admin/catalog-items/delete', function (\Illuminate\Http\Request $request) {
     ronixRequireAdminKey();
     $validated = $request->validate([
         'item_id' => 'required|integer|min:1',
