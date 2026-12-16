@@ -22,6 +22,39 @@ function rainwayInput($data)
     return trim((string) $data);
 }
 
+function ronixRobloxThumbnailUrl($assetId)
+{
+    $assetId = (string) $assetId;
+    if (!ctype_digit($assetId) || (int) $assetId < 1) {
+        return null;
+    }
+
+    try {
+        for ($attempt = 0; $attempt < 3; $attempt++) {
+            $response = Http::timeout(12)->get('https://thumbnails.roblox.com/v1/assets', [
+                'assetIds' => $assetId,
+                'returnPolicy' => 'PlaceHolder',
+                'size' => '150x150',
+                'format' => 'Png',
+                'isCircular' => 'false',
+            ]);
+
+            $url = $response->successful() ? data_get($response->json(), 'data.0.imageUrl') : null;
+            if (is_string($url) && filter_var($url, FILTER_VALIDATE_URL)) {
+                return $url;
+            }
+
+            if ($attempt < 2) {
+                usleep(500000);
+            }
+        }
+    } catch (\Throwable $exception) {
+        report($exception);
+    }
+
+    return null;
+}
+
 /**
  * Check whether this browser session has unlocked the RONIX Admin Panel.
  * The hash is tied to the currently configured server-side key, so rotating
@@ -456,9 +489,7 @@ Route::post('/createitem', function () {
     $assetid = abs((int) rainwayInput($_POST['id'] ?? '0'));
     $type = rainwayInput($_POST['type'] ?? '');
 
-    $thumbnail = @file_get_contents(
-        'https://renderservice.rainway.xyz/thumbnail.php?id=' . $assetid
-    );
+    $thumbnail = ronixRobloxThumbnailUrl($assetid);
 
     $creator = Auth::user()->id;
 
@@ -557,9 +588,7 @@ Route::post('/edititem', function () {
     $assetid = abs((int) rainwayInput($_POST['id'] ?? '0'));
     $type = rainwayInput($_POST['type'] ?? '');
 
-    $thumbnail = @file_get_contents(
-        'https://renderservice.rainway.xyz/thumbnail.php?id=' . $assetid
-    );
+    $thumbnail = ronixRobloxThumbnailUrl($assetid);
 
     $supportedtypes = ['hat', 'face', 'shirt', 't-shirt', 'pants'];
     $found = in_array($type, $supportedtypes, true);
