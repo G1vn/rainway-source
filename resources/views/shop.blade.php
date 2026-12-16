@@ -185,7 +185,7 @@
         // Resolve item thumbnails through Roblox's current thumbnail API.
         document.addEventListener('DOMContentLoaded', async () => {
             const images = Array.from(document.querySelectorAll('img[data-roblox-asset-id]'));
-            const ids = [...new Set(images.map(img => img.dataset.robloxAssetId).filter(id => /^\\d+$/.test(id)))];
+            const ids = [...new Set(images.map(img => img.dataset.robloxAssetId).filter(id => /^\d+$/.test(id)))];
 
             for (let start = 0; start < ids.length; start += 50) {
                 const batch = ids.slice(start, start + 50);
