@@ -19,7 +19,7 @@
 </header>
 <aside class="sidebar" id="side-menu">
   <div class="side-user"><div class="avatar bacon-avatar"><img class="avatar-svg roblox-bacon-image" src="https://tr.rbxcdn.com/30DAY-Avatar-CD86CE66FD0EE45B119F4F48B405AD9F-Png/720/720/Avatar/Webp/noFilter" alt="Classic Roblox bacon-hair avatar"></div><div><b>{{ Auth::user()->name }}</b><small><span class="online-dot"></span>Online</small></div></div>
-  <nav class="side-nav"><a href="{{ route('dashboard') }}">⌂　Home</a><a href="#">▣　Profile</a><a href="#">✉　Messages</a><a href="#">♙　Friends</a><a href="#">◉　Avatar</a><a href="#">▤　Inventory</a><a href="#">⇄　Trade</a><a href="#">♧　Groups</a><a href="#">▦　Redeem</a></nav>
+  <nav class="side-nav"><a href="{{ route('dashboard') }}">⌂　Home</a><a href="#">▣　Profile</a><a href="#">✉　Messages</a><a href="#">♙　Friends</a><a href="#">◉　Avatar</a><a href="#">▤　Inventory</a><a href="#">⇄　Trade</a><a href="#">♧　Groups</a></nav>
   <div class="sidebar-bottom"><a class="ronix-upgrade-link" href="{{ route('builders-club') }}">Upgrade Now</a></div>
  </aside>
 <div class="bc-page-shell">
