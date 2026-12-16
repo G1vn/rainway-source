@@ -117,9 +117,9 @@
                                     }
                                 @endphp
                                 @if($thumbnailSrc !== '')
-                                    <img src="{{ $thumbnailSrc }}" alt="{{ $item->name }}" loading="lazy" onerror="this.onerror=null;this.src='https://www.roblox.com/asset-thumbnail/image?assetId={{ urlencode($item->robloxid) }}&width=150&height=150&format=png';">
+                                    <img src="{{ $thumbnailSrc }}" data-roblox-asset-id="{{ $item->robloxid }}" alt="{{ $item->name }}" loading="lazy" onerror="this.onerror=null;this.src='https://www.roblox.com/asset-thumbnail/image?assetId={{ urlencode($item->robloxid) }}&width=150&height=150&format=png';">
                                 @elseif(!empty($item->robloxid))
-                                    <img src="https://renderservice.rainway.xyz/thumbnail.php?id={{ urlencode($item->robloxid) }}" alt="{{ $item->name }}" loading="lazy" onerror="this.onerror=null;this.src='https://www.roblox.com/asset-thumbnail/image?assetId={{ urlencode($item->robloxid) }}&width=150&height=150&format=png';">
+                                    <img src="https://renderservice.rainway.xyz/thumbnail.php?id={{ urlencode($item->robloxid) }}" data-roblox-asset-id="{{ $item->robloxid }}" alt="{{ $item->name }}" loading="lazy" onerror="this.onerror=null;this.src='https://www.roblox.com/asset-thumbnail/image?assetId={{ urlencode($item->robloxid) }}&width=150&height=150&format=png';">
                                 @endif
                             </div>
                             <div class="rw-catalog-item-name">{{ $item->name }}</div>
@@ -166,7 +166,7 @@
                             <a class="rw-catalog-item" href="{{ !empty($classicItem['id']) ? 'https://www.roblox.com/catalog/' . $classicItem['id'] : 'https://www.roblox.com/catalog?Keyword=' . urlencode($classicItem['name']) }}" target="_blank" rel="noopener noreferrer">
                                 <div class="rw-catalog-item-image">
                                     @if(!empty($classicItem['id']))
-                                        <img loading="lazy" src="https://www.roblox.com/asset-thumbnail/image?assetId={{ $classicItem['id'] }}&width=150&height=150&format=png" alt="{{ $classicItem['name'] }}" onerror="this.onerror=null;this.src='https://renderservice.rainway.xyz/thumbnail.php?id={{ $classicItem['id'] }}';">
+                                        <img loading="lazy" data-roblox-asset-id="{{ $classicItem['id'] }}" src="https://www.roblox.com/asset-thumbnail/image?assetId={{ $classicItem['id'] }}&width=150&height=150&format=png" alt="{{ $classicItem['name'] }}" onerror="this.onerror=null;this.src='https://renderservice.rainway.xyz/thumbnail.php?id={{ $classicItem['id'] }}';">
                                     @else
                                         <span class="rw-classic-placeholder">Classic<br>Roblox</span>
                                     @endif
@@ -180,4 +180,37 @@
             </section>
         </div>
     </main>
+
+    <script>
+        // Resolve item thumbnails through Roblox's current thumbnail API.
+        document.addEventListener('DOMContentLoaded', async () => {
+            const images = Array.from(document.querySelectorAll('img[data-roblox-asset-id]'));
+            const ids = [...new Set(images.map(img => img.dataset.robloxAssetId).filter(id => /^\\d+$/.test(id)))];
+
+            for (let start = 0; start < ids.length; start += 50) {
+                const batch = ids.slice(start, start + 50);
+                try {
+                    const params = new URLSearchParams({
+                        assetIds: batch.join(','),
+                        returnPolicy: 'PlaceHolder',
+                        size: '150x150',
+                        format: 'Png',
+                        isCircular: 'false'
+                    });
+                    const response = await fetch('https://thumbnails.roblox.com/v1/assets?' + params.toString());
+                    if (!response.ok) continue;
+                    const result = await response.json();
+                    (result.data || []).forEach(item => {
+                        if (!item.imageUrl) return;
+                        images
+                            .filter(img => img.dataset.robloxAssetId === String(item.targetId))
+                            .forEach(img => { img.src = item.imageUrl; });
+                    });
+                } catch (error) {
+                    console.warn('RONIX catalog thumbnail lookup failed.', error);
+                }
+            }
+        });
+    </script>
+
 </x-app-layout>
