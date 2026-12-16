@@ -282,3 +282,17 @@ a{color:#0788c8;text-decoration:none}a:hover{text-decoration:underline}
 .welcome-copy h1 .user-badges{display:inline-flex!important;align-items:center!important;gap:3px!important;margin-left:4px!important;vertical-align:baseline!important;white-space:nowrap!important}
 .welcome-copy h1 .verified-badge{display:inline-block!important;width:17px!important;height:17px!important;max-width:17px!important;max-height:17px!important;position:relative!important;top:3px!important;flex:0 0 17px!important}
 .welcome-copy h1 .creator-badge{display:inline-block!important;width:18px!important;height:17px!important;max-width:18px!important;max-height:17px!important;position:relative!important;top:3px!important;flex:0 0 18px!important}
+
+
+/* RONIX permanent left navigation */
+.menu-toggle{display:none!important}
+.site-wrap{display:grid!important;grid-template-columns:180px minmax(0,1fr)!important;gap:10px!important;width:calc(100% - 16px)!important;max-width:1120px!important;margin:7px auto 0!important;padding:0 8px!important}
+.sidebar{display:block!important;position:relative!important;top:auto!important;left:auto!important;width:180px!important;max-height:none!important;min-height:calc(100vh - 55px)!important;overflow:visible!important;background:#fff!important;border:1px solid #d6dce0!important;box-shadow:0 1px 3px #00000012!important;z-index:1!important}
+.side-nav{padding:5px 0}
+.side-nav a{height:34px;color:#333!important;font-size:13px!important}
+.side-nav a:hover,.side-nav a.active{background:#e8f4fb!important;color:#0875ad!important}
+.sidebar-bottom{border-top:1px solid #e1e6e9;padding:11px}
+.ronix-upgrade-link{display:block;padding:9px 6px;background:#087db8;color:#fff!important;text-align:center;text-decoration:none!important;font-weight:bold;border-radius:4px}
+.ronix-upgrade-link:hover{background:#06699d}
+@media(max-width:760px){.site-wrap{grid-template-columns:160px minmax(0,1fr)!important}.sidebar{width:160px!important}}
+@media(max-width:520px){.site-wrap{grid-template-columns:125px minmax(0,1fr)!important}.sidebar{width:125px!important}.side-nav a{padding:0 7px!important;font-size:11px!important}}
