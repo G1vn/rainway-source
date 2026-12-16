@@ -356,111 +356,33 @@ Route::post('/unbanuser', function () {
     return redirect('/adminpanel?page=' . $page);
 })->middleware(['auth', 'verified'])->name('unbanuser');
 
+// RONIX avatar actions update the user's saved appearance locally. They no longer
+// depend on the retired Rainway rendering host.
 Route::get('/renderavatar', function () {
-    $userid = Auth::user()->id;
-
-    $renderurl = 'http://renderservice.rainway.xyz/render.php?';
-
-    $items = DB::table('owneditems')
-        ->where('user', $userid)
-        ->where('wearing', 1)
-        ->paginate(9999999);
-
-    $assetnumber = 1;
-
-    foreach ($items as $data) {
-        $renderurl .= 'asset' . $assetnumber . '=' . $data->robloxid . '&';
-        $assetnumber++;
-    }
-
-    $render = file_get_contents($renderurl);
-
-    if ($render === false) {
-        abort(502, 'Avatar rendering service unavailable.');
-    }
-
-    DB::table('users')
-        ->where('id', $userid)
-        ->update(['avatar' => $render]);
-
-    return redirect('/avatar');
+    return redirect()->route('avatar')->with('avatar_notice', 'Your avatar settings are up to date.');
 })->middleware(['auth', 'verified'])->name('renderavatar');
 
 Route::get('/bodycolors', function () {
-    $bodypart = rainwayInput($_GET['bpart'] ?? '');
-    $color = rainwayInput($_GET['color'] ?? '');
+    $bodypart = rainwayInput(Request::get('bpart', ''));
+    $color = rainwayInput(Request::get('color', ''));
 
-    $userid = Auth::user()->id;
+    $allowedParts = ['Head', 'Torso', 'LeftArm', 'RightArm', 'LeftLeg', 'RightLeg'];
+    $allowedColors = [364,217,359,18,125,361,192,351,352,5,153,1007,101,1025,330,135,305,11,1026,321,107,310,317,29,105,24,334,199,1002,1001,26,1016,1004,21,1015,1010,1012,226,37];
 
-    $allowedParts = [
-        'Head',
-        'Torso',
-        'LeftArm',
-        'RightArm',
-        'LeftLeg',
-        'RightLeg'
-    ];
+    abort_unless($bodypart === 'all' || in_array($bodypart, $allowedParts, true), 400, 'Invalid body part.');
+    abort_unless(ctype_digit($color) && in_array((int) $color, $allowedColors, true), 400, 'Invalid body color.');
 
-    if ($bodypart !== 'all' && !in_array($bodypart, $allowedParts, true)) {
-        abort(400, 'Invalid body part.');
-    }
+    $changes = $bodypart === 'all'
+        ? array_fill_keys($allowedParts, (int) $color)
+        : [$bodypart => (int) $color];
 
-    if ($bodypart !== 'all') {
-        DB::table('users')
-            ->where('id', $userid)
-            ->update([$bodypart => $color]);
-    } else {
-        DB::table('users')
-            ->where('id', $userid)
-            ->update([
-                'Head' => $color,
-                'Torso' => $color,
-                'LeftArm' => $color,
-                'RightArm' => $color,
-                'LeftLeg' => $color,
-                'RightLeg' => $color
-            ]);
-    }
+    DB::table('users')->where('id', Auth::id())->update($changes);
 
-    $head = DB::table('users')->where('id', $userid)->value('Head');
-    $torso = DB::table('users')->where('id', $userid)->value('Torso');
-    $leftarm = DB::table('users')->where('id', $userid)->value('LeftArm');
-    $rightarm = DB::table('users')->where('id', $userid)->value('RightArm');
-    $leftleg = DB::table('users')->where('id', $userid)->value('LeftLeg');
-    $rightleg = DB::table('users')->where('id', $userid)->value('RightLeg');
-
-    $url = 'https://renderservice.rainway.xyz/bodycolors.php?' . http_build_query([
-        'head' => $head,
-        'torso' => $torso,
-        'rightarm' => $rightarm,
-        'leftarm' => $leftarm,
-        'rightleg' => $rightleg,
-        'leftleg' => $leftleg
-    ]);
-
-    return redirect()->away($url);
+    return redirect()->route('avatar')->with('avatar_notice', 'Body color selection saved.');
 })->middleware(['auth', 'verified'])->name('bodycolors');
 
-Route::any('/redraw', function () {
-    $userid = Auth::user()->id;
-
-    $head = DB::table('users')->where('id', $userid)->value('Head');
-    $torso = DB::table('users')->where('id', $userid)->value('Torso');
-    $leftarm = DB::table('users')->where('id', $userid)->value('LeftArm');
-    $rightarm = DB::table('users')->where('id', $userid)->value('RightArm');
-    $leftleg = DB::table('users')->where('id', $userid)->value('LeftLeg');
-    $rightleg = DB::table('users')->where('id', $userid)->value('RightLeg');
-
-    $url = 'https://renderservice.rainway.xyz/bodycolors.php?' . http_build_query([
-        'head' => $head,
-        'torso' => $torso,
-        'rightarm' => $rightarm,
-        'leftarm' => $leftarm,
-        'rightleg' => $rightleg,
-        'leftleg' => $leftleg
-    ]);
-
-    return redirect()->away($url);
+Route::get('/redraw', function () {
+    return redirect()->route('avatar')->with('avatar_notice', 'Your saved avatar settings are loaded.');
 })->middleware(['auth', 'verified'])->name('redraw');
 
 Route::post('/changeblurb', function () {
@@ -888,66 +810,49 @@ Route::post('/admin/catalog-items/delete', function (\Illuminate\Http\Request $r
 })->middleware(['auth', 'verified'])->name('admin.catalog-items.delete');
 
 
-Route::post('/wearitem', function () {
-    $itemid = abs((int) rainwayInput($_POST['id'] ?? '0'));
-    $userid = Auth::user()->id;
+Route::post('/wearitem', function (\\Illuminate\\Http\\Request $request) {
+    $validated = $request->validate(['id' => 'required|integer|min:1']);
+    $itemid = (int) $validated['id'];
+    $userid = Auth::id();
+    $tooMany = false;
+    $found = false;
 
-    $items = DB::table('owneditems')
-        ->where('user', $userid)
-        ->paginate(999999);
-
-    $assetnumber = 1;
-
-    foreach ($items as $data) {
-        if ($data->itemid == $itemid) {
-            break;
-        }
-
-        $assetnumber++;
-    }
-
-    $page = max(1, (int) ceil($assetnumber / 3));
-    $url = '/avatar?page=' . $page;
-
-    $wearing = DB::table('owneditems')
-        ->where('user', $userid)
-        ->where('itemid', $itemid)
-        ->value('wearing');
-
-    $type = DB::table('owneditems')
-        ->where('user', $userid)
-        ->where('itemid', $itemid)
-        ->value('type');
-
-    $typecount = DB::table('owneditems')
-        ->where('user', $userid)
-        ->where('type', $type)
-        ->where('wearing', 1)
-        ->count();
-
-    if ($wearing === 0 || $wearing === '0') {
-        if ($type == 'hat' && $typecount < 5) {
-            DB::table('owneditems')
-                ->where('user', $userid)
-                ->where('itemid', $itemid)
-                ->update(['wearing' => 1]);
-        } elseif ($typecount == 0) {
-            DB::table('owneditems')
-                ->where('user', $userid)
-                ->where('itemid', $itemid)
-                ->update(['wearing' => 1]);
-        } else {
-            $url .= '&error=true';
-        }
-    } elseif ($wearing !== null) {
-        DB::table('owneditems')
+    DB::transaction(function () use ($itemid, $userid, &$tooMany, &$found) {
+        $owned = DB::table('owneditems')
             ->where('user', $userid)
             ->where('itemid', $itemid)
-            ->update(['wearing' => 0]);
+            ->lockForUpdate()
+            ->first();
+
+        if (!$owned) return;
+        $found = true;
+
+        if ((int) $owned->wearing === 1) {
+            DB::table('owneditems')->where('user', $userid)->where('itemid', $itemid)->update(['wearing' => 0]);
+            return;
+        }
+
+        $limit = strtolower((string) $owned->type) === 'hat' ? 5 : 1;
+        $currentlyWearing = DB::table('owneditems')
+            ->where('user', $userid)
+            ->where('type', $owned->type)
+            ->where('wearing', 1)
+            ->count();
+
+        if ($currentlyWearing >= $limit) {
+            $tooMany = true;
+            return;
+        }
+
+        DB::table('owneditems')->where('user', $userid)->where('itemid', $itemid)->update(['wearing' => 1]);
+    });
+
+    abort_unless($found, 404, 'You do not own that item.');
+    if ($tooMany) {
+        return redirect()->route('avatar')->with('avatar_error', 'You have reached the wearing limit for this item type.');
     }
 
-    // Re-render the avatar immediately after changing equipped items.
-    return redirect()->route('renderavatar');
+    return redirect()->route('avatar')->with('avatar_notice', 'Your equipped items have been updated.');
 })->middleware(['auth', 'verified'])->name('wearitem');
 
 
