@@ -929,4 +929,22 @@ Route::get('/avatar3d/{id}', function ($id) {
     return view('avatar3d', ['user' => $user, 'wornItems' => $wornItems]);
 })->middleware(['auth', 'verified'])->name('avatar3d.user');
 
+
+Route::post('/maintenance-toggle', function (\\Illuminate\\Http\\Request $request) {
+    abort_unless(ronixAdminKeyIsValid(), 403, 'RONIX Admin key required.');
+
+    $current = DB::table('site_settings')->where('key', 'maintenance')->value('value') === '1';
+    $next = $current ? '0' : '1';
+
+    DB::table('site_settings')->updateOrInsert(
+        ['key' => 'maintenance'],
+        ['value' => $next, 'updated_at' => now()]
+    );
+
+    return redirect('/adminpanel')->with(
+        'admin_notice',
+        $next === '1' ? 'Maintenance mode setting enabled.' : 'Maintenance mode setting disabled.'
+    );
+})->middleware(['auth', 'verified'])->name('maintenance.toggle');
+
 require __DIR__ . '/auth.php';
