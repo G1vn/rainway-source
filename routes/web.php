@@ -151,6 +151,10 @@ Route::any('/avatar', function () {
     return view('avatar');
 })->middleware(['auth', 'verified'])->name('avatar');
 
+Route::get('/avatar3d', function () {
+    return view('avatar3d', ['user' => Auth::user()]);
+})->middleware(['auth', 'verified'])->name('avatar3d');
+
 Route::any('/profile', function () {
     return view('profile');
 })->middleware(['auth', 'verified'])->name('profile');
