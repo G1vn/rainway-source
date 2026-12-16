@@ -235,16 +235,6 @@
                             </select>
                         </div>
                         <div class="rw-admin-field">
-                            <label for="rw-item-category">Category</label>
-                            <select id="rw-item-category" name="category" required>
-                                <option value="wizard" {{ old('category') === 'wizard' ? 'selected' : '' }}>Wizard</option>
-                                <option value="classic" {{ old('category') === 'classic' ? 'selected' : '' }}>Classic</option>
-                                <option value="adventure" {{ old('category') === 'adventure' ? 'selected' : '' }}>Adventure</option>
-                                <option value="funny" {{ old('category') === 'funny' ? 'selected' : '' }}>Funny</option>
-                                <option value="other" {{ old('category') === 'other' ? 'selected' : '' }}>Other</option>
-                            </select>
-                        </div>
-                        <div class="rw-admin-field">
                             <label for="rw-item-price">Robux price</label>
                             <input id="rw-item-price" type="number" name="price" min="0" step="1" required value="{{ old('price') }}" placeholder="250">
                         </div>
