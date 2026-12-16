@@ -124,3 +124,21 @@ body{background:#f2f2f2}
 .bc-price-column:nth-child(2) .bc-join-btn{background:linear-gradient(#42c5ed,#008fca);border-color:#087eaa;text-shadow:0 -1px 0 #087eaa;box-shadow:inset 0 1px 0 #a0eaff}
 .bc-price-column:nth-child(3) .bc-join-btn{background:linear-gradient(#ffb13b,#d77b00);border-color:#bd6e00;text-shadow:0 -1px 0 #bd6e00;box-shadow:inset 0 1px 0 #ffdc9b}
 .bc-price-column:nth-child(4) .bc-join-btn{background:linear-gradient(#f34b4b,#c51010);border-color:#a90d0d;text-shadow:0 -1px 0 #a90d0d;box-shadow:inset 0 1px 0 #ffaaaa}
+
+/* Align tier headings and membership buttons with the four data columns */
+.bc-tier-head{grid-template-columns:24% repeat(4,minmax(0,1fr));}
+.bc-prices{grid-template-columns:24% repeat(4,minmax(0,1fr));}
+.bc-tier-spacer,.bc-prices-spacer{min-width:0;}
+/* Keep each tier's classic original color */
+.bc-tier:nth-child(2) .bc-tier-icon circle{fill:#bcbcbc!important}
+.bc-tier:nth-child(3) .bc-tier-icon circle{fill:#00a3dc!important}
+.bc-tier:nth-child(4) .bc-tier-icon circle{fill:#ed8a00!important}
+.bc-tier:nth-child(5) .bc-tier-icon circle{fill:#dc1717!important}
+.bc-tier:nth-child(2){--tier-color:#bcbcbc}
+.bc-tier:nth-child(3){--tier-color:#00a3dc}
+.bc-tier:nth-child(4){--tier-color:#ed8a00}
+.bc-tier:nth-child(5){--tier-color:#dc1717}
+@media(max-width:650px){
+ .bc-tier-head{grid-template-columns:24% repeat(4,minmax(0,1fr));}
+ .bc-prices{grid-template-columns:24% repeat(4,minmax(0,1fr));}
+}
