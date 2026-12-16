@@ -878,6 +878,16 @@ Route::post('/admin/catalog-items/price', function (\Illuminate\Http\Request $re
     return redirect('/adminpanel#rw-admin-catalog')->with('admin_notice', 'Catalog price updated.');
 })->middleware(['auth', 'verified'])->name('admin.catalog-items.price');
 
+Route::post('/admin/catalog-items/delete', function (\\Illuminate\\Http\\Request $request) {
+    ronixRequireAdminKey();
+    $validated = $request->validate([
+        'item_id' => 'required|integer|min:1',
+    ]);
+    $deleted = DB::table('shop')->where('itemid', (int) $validated['item_id'])->delete();
+    abort_unless($deleted, 404);
+    return redirect('/adminpanel#rw-admin-catalog')->with('admin_notice', 'Catalog item deleted.');
+})->middleware(['auth', 'verified'])->name('admin.catalog-items.delete');
+
 
 Route::post('/wearitem', function () {
     $itemid = abs((int) rainwayInput($_POST['id'] ?? '0'));
