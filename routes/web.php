@@ -482,7 +482,8 @@ Route::post('/createitem', function () {
             'robloxid' => $assetid,
             'onsale' => 1,
             'creator' => $creator,
-            'type' => $type
+            'type' => $type,
+            'published_at' => now()
         ]);
     }
 
@@ -746,6 +747,7 @@ Route::post('/admin/catalog-items', function (\Illuminate\Http\Request $request)
         'copies_total' => !empty($validated['limited']) ? (int) ($validated['copies'] ?? 1) : null,
         'copies_remaining' => !empty($validated['limited']) ? (int) ($validated['copies'] ?? 1) : null,
         'currency' => 'robux',
+        'published_at' => now(),
     ]);
     return redirect('/adminpanel')->with('admin_notice', 'Catalog item added and listed for Robux.');
 })->middleware(['auth', 'verified'])->name('admin.catalog-items.store');
