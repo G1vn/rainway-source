@@ -166,7 +166,7 @@
                             <a class="rw-catalog-item" href="{{ !empty($classicItem['id']) ? 'https://www.roblox.com/catalog/' . $classicItem['id'] : 'https://www.roblox.com/catalog?Keyword=' . urlencode($classicItem['name']) }}" target="_blank" rel="noopener noreferrer">
                                 <div class="rw-catalog-item-image">
                                     @if(!empty($classicItem['id']))
-                                        <img loading="lazy" src="https://www.roblox.com/asset-thumbnail/image?assetId={{ $classicItem['id'] }}&width=150&height=150&format=png" alt="{{ $classicItem['name'] }}">
+                                        <img loading="lazy" src="https://www.roblox.com/asset-thumbnail/image?assetId={{ $classicItem['id'] }}&width=150&height=150&format=png" alt="{{ $classicItem['name'] }}" onerror="this.onerror=null;this.src='https://renderservice.rainway.xyz/thumbnail.php?id={{ $classicItem['id'] }}';">
                                     @else
                                         <span class="rw-classic-placeholder">Classic<br>Roblox</span>
                                     @endif
