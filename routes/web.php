@@ -785,9 +785,35 @@ Route::post('/admin/catalog-items', function (\Illuminate\Http\Request $request)
     if (DB::table('shop')->where('robloxid', (string) $assetId)->exists()) {
         return back()->withErrors(['asset_id' => 'That Roblox asset ID is already in the catalog.'])->withInput();
     }
-    $thumbnail = @file_get_contents('https://renderservice.rainway.xyz/thumbnail.php?id=' . $assetId);
-    if ($thumbnail === false || $thumbnail === '') {
-        return back()->withErrors(['asset_id' => 'Rainway could not load a thumbnail for that asset ID. Check it and try again.'])->withInput();
+    // Store the Roblox thumbnail URL, not raw image bytes in the VARCHAR column.
+    $thumbnail = null;
+    try {
+        for ($attempt = 0; $attempt < 3 && !$thumbnail; $attempt++) {
+            $thumbnailLookup = Http::timeout(12)->get('https://thumbnails.roblox.com/v1/assets', [
+                'assetIds' => (string) $assetId,
+                'returnPolicy' => 'PlaceHolder',
+                'size' => '150x150',
+                'format' => 'Png',
+                'isCircular' => 'false',
+            ]);
+
+            if ($thumbnailLookup->successful()) {
+                $candidate = data_get($thumbnailLookup->json(), 'data.0.imageUrl');
+                if (is_string($candidate) && filter_var($candidate, FILTER_VALIDATE_URL)) {
+                    $thumbnail = $candidate;
+                }
+            }
+
+            if (!$thumbnail && $attempt < 2) {
+                usleep(500000);
+            }
+        }
+    } catch (\Throwable $exception) {
+        report($exception);
+    }
+
+    if (!$thumbnail) {
+        return back()->withErrors(['asset_id' => 'Roblox has not returned a thumbnail for this asset yet. Check the asset ID or try again in a moment.'])->withInput();
     }
     DB::table('shop')->insert([
         'name' => trim($validated['name']),
