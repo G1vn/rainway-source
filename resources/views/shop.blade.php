@@ -89,10 +89,31 @@
                                 <span class="rw-new-badge">NEW</span>
                             @endif
                             <div class="rw-catalog-item-image">
-                                @if(!empty($item->robloxid) && ctype_digit((string) $item->robloxid))
-                                    <img src="{{ route('roblox.thumbnail', ['assetId' => $item->robloxid]) }}" alt="{{ $item->name }}" loading="lazy" onerror="this.onerror=null;this.src='https://www.roblox.com/asset-thumbnail/image?assetId={{ urlencode($item->robloxid) }}&width=150&height=150&format=png';">
-                                @elseif(!empty($item->thumbnail) && is_string($item->thumbnail) && \\Illuminate\\Support\\Str::startsWith($item->thumbnail, ['http://', 'https://', 'data:image/', '/storage/']))
-                                    <img src="{{ $item->thumbnail }}" alt="{{ $item->name }}" loading="lazy">
+                                @php
+                                    $thumbnailValue = $item->thumbnail ?? '';
+                                    $thumbnailSrc = '';
+
+                                    if (is_string($thumbnailValue) && $thumbnailValue !== '') {
+                                        if (\Illuminate\Support\Str::startsWith($thumbnailValue, ['http://', 'https://', '//', 'data:image/', '/storage/'])) {
+                                            $thumbnailSrc = $thumbnailValue;
+                                        } else {
+                                            $imageInfo = @getimagesizefromstring($thumbnailValue);
+                                            if ($imageInfo !== false && !empty($imageInfo['mime'])) {
+                                                $thumbnailSrc = 'data:' . $imageInfo['mime'] . ';base64,' . base64_encode($thumbnailValue);
+                                            }
+                                        }
+                                    }
+
+                                    if ($thumbnailSrc === '' && !empty($item->robloxid) && ctype_digit((string) $item->robloxid)) {
+                                        $thumbnailSrc = route('roblox.thumbnail', ['assetId' => $item->robloxid]);
+                                    }
+                                @endphp
+
+                                @if($thumbnailSrc !== '')
+                                    <img src="{{ $thumbnailSrc }}" alt="{{ $item->name }}" loading="lazy"
+                                        @if(!empty($item->robloxid)) onerror="this.onerror=null;this.src='{{ route('roblox.thumbnail', ['assetId' => $item->robloxid]) }}';" @endif>
+                                @elseif(!empty($item->robloxid) && ctype_digit((string) $item->robloxid))
+                                    <img src="{{ route('roblox.thumbnail', ['assetId' => $item->robloxid]) }}" alt="{{ $item->name }}" loading="lazy">
                                 @endif
                             </div>
                             <div class="rw-catalog-item-name">{{ $item->name }}</div>
