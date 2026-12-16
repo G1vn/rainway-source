@@ -14,6 +14,16 @@
         #wrap canvas { display: block; width: 100%; height: 100%; touch-action: none; }
         .hint { color: #666; text-align: center; margin: 10px 0 14px; }
         .back { display: inline-block; padding: 9px 14px; background: #0875ad; color: white; text-decoration: none; border-radius: 3px; }
+
+        .equipped { margin-top: 18px; padding-top: 14px; border-top: 1px solid #ddd; }
+        .equipped h2 { font-size: 18px; margin: 0 0 12px; }
+        .equipped-grid { display: grid; grid-template-columns: repeat(auto-fill,minmax(110px,1fr)); gap: 12px; }
+        .equipped-item { min-width: 0; padding: 8px; border: 1px solid #ddd; border-radius: 6px; text-align: center; background: #fafafa; }
+        .equipped-item img { width: 100%; max-width: 110px; aspect-ratio: 1; object-fit: contain; display: block; margin: 0 auto 6px; }
+        .equipped-item strong, .equipped-item small { display: block; overflow-wrap: anywhere; }
+        .equipped-item strong { font-size: 13px; }
+        .equipped-item small { color: #777; margin-top: 3px; }
+        .item-placeholder { height: 110px; display: grid; place-items: center; color: #888; }
         @media(max-width:600px) { .preview-page { margin: 8px auto; padding: 8px; } #wrap { min-height: 300px; } }
     </style>
 </head>
@@ -22,7 +32,27 @@
     <section class="preview-card">
         <h1 class="preview-title">{{ $user->name }}'s Avatar</h1>
         <div id="wrap" aria-label="Interactive block-style avatar preview"></div>
-        <p class="hint">Drag the avatar to rotate it. This preview shows saved body colors.</p>
+        <section class="equipped">
+            <h2>Equipped Items</h2>
+            @if ($wornItems->isEmpty())
+                <p class="hint">You are not wearing any catalog items yet. Wear items on the Avatar page and return here.</p>
+            @else
+                <div class="equipped-grid">
+                    @foreach ($wornItems as $item)
+                        <article class="equipped-item">
+                            @if (!empty($item->thumbnail))
+                                <img src="{{ $item->thumbnail }}" alt="{{ $item->itemname }}">
+                            @else
+                                <div class="item-placeholder">RONIX</div>
+                            @endif
+                            <strong>{{ $item->itemname }}</strong>
+                            <small>{{ ucfirst($item->type) }}</small>
+                        </article>
+                    @endforeach
+                </div>
+            @endif
+        </section>
+        <p class="hint">Drag the avatar to rotate it. Body colors are shown on the model; equipped catalog items are listed below.</p>
         <a class="back" href="{{ route('avatar') }}">Back to Avatar</a>
     </section>
 </div>
