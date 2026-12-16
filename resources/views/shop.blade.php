@@ -23,6 +23,14 @@
         .rw-catalog-search button { width: 48px; border:1px solid #c9c9c9; border-radius:0 3px 3px 0; background:#f5f5f5; color:#555; font-size:18px; cursor:pointer; }
         .rw-featured-title { margin: 0; padding: 0 0 12px; border-bottom:1px solid #e5e5e5; color:#666; font-size:18px; font-weight:400; }
         .rw-empty-catalog { min-height: 470px; }
+        .rw-catalog-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(145px,1fr)); gap:16px; padding-top:18px; }
+        .rw-catalog-item { position:relative; min-width:0; border:1px solid #e5e5e5; border-radius:5px; background:#fff; overflow:hidden; text-decoration:none; color:#333; }
+        .rw-catalog-item:hover { border-color:#b8cfe0; box-shadow:0 2px 8px #0000000d; }
+        .rw-catalog-item-image { height:145px; display:flex; align-items:center; justify-content:center; padding:10px; background:#f7f7f7; }
+        .rw-catalog-item-image img { max-width:100%; max-height:125px; object-fit:contain; }
+        .rw-catalog-item-name { padding:9px 10px 3px; font-size:13px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+        .rw-catalog-item-price { padding:0 10px 10px; color:#555; font-size:12px; }
+        .rw-new-badge { position:absolute; top:8px; right:8px; z-index:2; padding:4px 7px; border-radius:3px; background:#0875d1; color:#fff; font-size:10px; font-weight:800; letter-spacing:.4px; }
         @media (max-width: 680px) {
             .rw-catalog-page { padding: 22px 16px 50px; }
             .rw-catalog-layout { grid-template-columns: 1fr; gap: 24px; }
@@ -38,6 +46,7 @@
 
     @php
         $filter = request()->query('filter', '');
+        $catalogItems = DB::table('shop')->where('onsale', 1)->where('currency', 'robux')->orderByDesc('itemid')->get();
         $categories = [
             ['label' => 'View All Items', 'filter' => ''],
             ['label' => 'Featured', 'filter' => ''],
@@ -94,7 +103,24 @@
                     </form>
                 </div>
                 <h2 class="rw-featured-title">Featured Items on RONIX</h2>
-                <div class="rw-empty-catalog" aria-label="Empty catalog area"></div>
+                <div class="rw-catalog-grid" aria-label="Catalog items">
+                    @forelse($catalogItems as $item)
+                        <a class="rw-catalog-item" href="/item?id={{ $item->itemid }}">
+                            @if(!empty($item->published_at) && \Carbon\Carbon::parse($item->published_at)->greaterThanOrEqualTo(now()->subDays(30)))
+                                <span class="rw-new-badge">NEW</span>
+                            @endif
+                            <div class="rw-catalog-item-image">
+                                @if(!empty($item->thumbnail))
+                                    <img src="data:image/png;base64,{{ base64_encode($item->thumbnail) }}" alt="{{ $item->name }}">
+                                @endif
+                            </div>
+                            <div class="rw-catalog-item-name">{{ $item->name }}</div>
+                            <div class="rw-catalog-item-price">R$ {{ number_format((int) $item->price) }}</div>
+                        </a>
+                    @empty
+                        <div class="rw-empty-catalog"></div>
+                    @endforelse
+                </div>
             </section>
         </div>
     </main>
