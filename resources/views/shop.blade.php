@@ -48,7 +48,7 @@
 
     @php
         $filter = request()->query('filter', '');
-        $catalogItems = DB::table('shop')->where('onsale', 1)->where('currency', 'robux')->orderByDesc('itemid')->get();
+        $catalogItems = DB::table('shop')->where('onsale', 1)->orderByDesc('itemid')->get();
         $categories = [
             ['label' => 'View All Items', 'filter' => ''],
             ['label' => 'Featured', 'filter' => ''],
