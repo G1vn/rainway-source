@@ -2,7 +2,15 @@
     <style>
         .rw-catalog-page { max-width: 1240px; margin: 0 auto; padding: 30px 24px 70px; color: #242424; }
         .rw-catalog-title { margin: 0 0 18px; font-size: 29px; line-height: 1.2; font-weight: 500; color: #242424; }
-        .rw-catalog-layout { display: grid; grid-template-columns: 250px 185px minmax(0,1fr); gap: 22px; align-items: start; }\n        .rw-avatar-preview { position: sticky; top: 24px; }\n        .rw-avatar-preview h2 { margin: 0 0 10px; color: #666; font-size: 18px; font-weight: 500; }\n        .rw-avatar-card { min-height: 360px; display:flex; align-items:center; justify-content:center; padding: 14px; background:#f5f5f5; border:1px solid #e2e2e2; border-radius:4px; }\n        .rw-avatar-card img { display:block; width:100%; max-width:220px; max-height:330px; object-fit:contain; }\n        .rw-avatar-empty { color:#777; font-size:13px; text-align:center; }\n        .rw-avatar-actions { margin-top:10px; display:flex; gap:8px; }\n        .rw-avatar-actions a { flex:1; padding:8px 10px; text-align:center; border:1px solid #c9c9c9; border-radius:3px; color:#444; background:#fff; text-decoration:none; font-size:13px; }\n        .rw-avatar-actions a:hover { background:#f5f5f5; }
+        .rw-catalog-layout { display: grid; grid-template-columns: 250px 185px minmax(0,1fr); gap: 22px; align-items: start; }
+        .rw-avatar-preview { position: sticky; top: 24px; }
+        .rw-avatar-preview h2 { margin: 0 0 10px; color: #666; font-size: 18px; font-weight: 500; }
+        .rw-avatar-card { min-height: 360px; display:flex; align-items:center; justify-content:center; padding: 14px; background:#f5f5f5; border:1px solid #e2e2e2; border-radius:4px; }
+        .rw-avatar-card img { display:block; width:100%; max-width:220px; max-height:330px; object-fit:contain; }
+        .rw-avatar-empty { color:#777; font-size:13px; text-align:center; }
+        .rw-avatar-actions { margin-top:10px; display:flex; gap:8px; }
+        .rw-avatar-actions a { flex:1; padding:8px 10px; text-align:center; border:1px solid #c9c9c9; border-radius:3px; color:#444; background:#fff; text-decoration:none; font-size:13px; }
+        .rw-avatar-actions a:hover { background:#f5f5f5; }
         .rw-sidebar h2 { margin: 0 0 10px; color: #666; font-size: 18px; font-weight: 500; }
         .rw-category-link { display: block; padding: 5px 0; color: #444; font-size: 13px; line-height: 1.3; text-decoration: none; }
         .rw-category-link:hover, .rw-category-link.active { color: #0875ad; text-decoration: underline; }
@@ -17,7 +25,10 @@
         .rw-empty-catalog { min-height: 470px; }
         @media (max-width: 680px) {
             .rw-catalog-page { padding: 22px 16px 50px; }
-            .rw-catalog-layout { grid-template-columns: 1fr; gap: 24px; }\n            .rw-avatar-preview { position:static; }\n            .rw-avatar-card { min-height:260px; }\n            .rw-avatar-card img { max-height:240px; }
+            .rw-catalog-layout { grid-template-columns: 1fr; gap: 24px; }
+            .rw-avatar-preview { position:static; }
+            .rw-avatar-card { min-height:260px; }
+            .rw-avatar-card img { max-height:240px; }
             .rw-sidebar { display:grid; grid-template-columns: repeat(2,minmax(0,1fr)); column-gap:18px; }
             .rw-sidebar h2 { grid-column:1/-1; }
             .rw-catalog-tools { margin-bottom:20px; }
@@ -42,7 +53,22 @@
         <h1 class="rw-catalog-title">Catalog</h1>
 
         <div class="rw-catalog-layout">
-            <section class="rw-avatar-preview" aria-label="Avatar preview">\n                <h2>Avatar</h2>\n                <div class="rw-avatar-card">\n                    @if(!empty(Auth::user()->avatar))\n                        <img src="{{ Auth::user()->avatar }}" alt="Your current RONIX avatar">\n                    @else\n                        <div class="rw-avatar-empty">Your avatar preview will appear here.</div>\n                    @endif\n                </div>\n                <div class="rw-avatar-actions">\n                    <a href="{{ route('avatar') }}">Edit Avatar</a>\n                    <a href="{{ route('renderavatar') }}">Refresh</a>\n                </div>\n            </section>\n\n            <aside class="rw-sidebar" aria-label="Catalog categories">
+            <section class="rw-avatar-preview" aria-label="Avatar preview">
+                <h2>Avatar</h2>
+                <div class="rw-avatar-card">
+                    @if(!empty(Auth::user()->avatar))
+                        <img src="{{ Auth::user()->avatar }}" alt="Your current RONIX avatar">
+                    @else
+                        <div class="rw-avatar-empty">Your avatar preview will appear here.</div>
+                    @endif
+                </div>
+                <div class="rw-avatar-actions">
+                    <a href="{{ route('avatar') }}">Edit Avatar</a>
+                    <a href="{{ route('renderavatar') }}">Refresh</a>
+                </div>
+            </section>
+
+            <aside class="rw-sidebar" aria-label="Catalog categories">
                 <h2>Category</h2>
                 <a class="rw-category-link {{ $filter === '' ? 'active' : '' }}" href="/shop">View All Items</a>
                 <div class="rw-category-group">Featured</div>
