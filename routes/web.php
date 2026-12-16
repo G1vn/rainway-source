@@ -69,7 +69,7 @@ Route::get('/roblox-thumbnail/{assetId}', function ($assetId) {
         if (is_string($imageUrl) && filter_var($imageUrl, FILTER_VALIDATE_URL)) {
             return redirect()->away($imageUrl);
         }
-    } catch (\\Throwable $exception) {
+    } catch (\Throwable $exception) {
         report($exception);
     }
 
