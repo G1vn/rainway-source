@@ -105,3 +105,12 @@ body{background:#f2f2f2}
   .bc-prices { column-gap: 0; }
   .bc-price-column { padding-left: 2px; padding-right: 2px; }
 }
+
+/* RONIX blue membership styling */
+.bc-tier-icon circle{fill:#1688df!important}
+.bc-price-group strong{background:#1688df;border-color:#086ab5;box-shadow:inset 0 1px 0 #79c4ff}
+.bc-join-btn{background:linear-gradient(#49aaf0,#1478c9);border-color:#086ab5;text-shadow:0 -1px 0 #086ab5;box-shadow:inset 0 1px 0 #9bd4ff}
+.bc-join-btn:hover{background:linear-gradient(#69bbf7,#2588d5)}
+.bc-join-btn.is-active{background:#1688df;border-color:#086ab5;color:#fff;text-shadow:none;box-shadow:inset 0 1px 0 #79c4ff;opacity:1}
+.ronix-upgrade-link{display:block;margin:10px 8px;padding:9px 6px;background:#b92732;color:#fff!important;text-align:center;text-decoration:none;font-weight:bold;border-radius:4px}
+.ronix-upgrade-link:hover{background:#a91e29}
