@@ -13,7 +13,7 @@
  <div class="top-inner">
   <button class="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="side-menu"><span></span><span></span><span></span></button>
   <a class="brand" href="{{ route('dashboard') }}"><span class="brand-wordmark">RONIX</span></a>
-  <nav class="top-nav"><a href="#">Games</a><a href="#">Catalog</a><a href="#">Develop</a></nav>
+  <nav class="top-nav"><a href="#">Games</a><a href="{{ route('shop') }}">Catalog</a><a href="#">Develop</a></nav>
   <div class="search" role="search"><input type="search" aria-label="Search RONIX" placeholder="Search"><button type="button" aria-label="Submit search">⌕</button></div>
   <a class="admin-link" href="{{ route('adminpanel') }}" aria-label="Admin">Admin</a>
   <div class="currency-balances"><a class="currency-link robux-link" href="#"><span class="robux-circle">R$</span><span class="robux-amount">{{ number_format((int) Auth::user()->ronix_robux) }}</span></a></div>
