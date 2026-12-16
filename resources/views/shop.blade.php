@@ -30,6 +30,9 @@
         .rw-catalog-item-image img { max-width:100%; max-height:125px; object-fit:contain; }
         .rw-catalog-item-name { padding:9px 10px 3px; font-size:13px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
         .rw-catalog-item-price { padding:0 10px 10px; color:#555; font-size:12px; }
+        .rw-classic-section { margin-top:34px; }
+        .rw-classic-note { margin:10px 0 0; color:#777; font-size:13px; }
+        .rw-classic-placeholder { color:#888; font-size:14px; text-align:center; line-height:1.5; }
         .rw-new-badge { position:absolute; top:8px; right:8px; z-index:2; padding:4px 7px; border-radius:3px; background:#0875d1; color:#fff; font-size:10px; font-weight:800; letter-spacing:.4px; }
         @media (max-width: 680px) {
             .rw-catalog-page { padding: 22px 16px 50px; }
@@ -121,6 +124,54 @@
                         <div class="rw-empty-catalog"></div>
                     @endforelse
                 </div>
+
+                @php
+                    $classicItems = [
+                        ['name'=>'Man','id'=>null,'type'=>'Body'],
+                        ['name'=>'ROBLOX Boy','id'=>null,'type'=>'Body'],
+                        ['name'=>'Woman','id'=>null,'type'=>'Body'],
+                        ['name'=>'ROBLOX Girl','id'=>null,'type'=>'Body'],
+                        ['name'=>'Man Face','id'=>86487700,'type'=>'Face'],
+                        ['name'=>'Woman Face','id'=>86487766,'type'=>'Face'],
+                        ['name'=>'Brown Hair','id'=>62234425,'type'=>'Hair'],
+                        ['name'=>'Pal Hair','id'=>63690008,'type'=>'Hair'],
+                        ['name'=>'Brown Charmer Hair','id'=>376548738,'type'=>'Hair'],
+                        ['name'=>'Blonde Spiked Hair','id'=>376524487,'type'=>'Hair'],
+                        ['name'=>'Chestnut Bun','id'=>62724852,'type'=>'Hair'],
+                        ['name'=>'Black Ponytail','id'=>376527350,'type'=>'Hair'],
+                        ['name'=>'Lavender Updo','id'=>451220849,'type'=>'Hair'],
+                        ['name'=>'Straight Blonde Hair','id'=>376526888,'type'=>'Hair'],
+                        ['name'=>'Black Jeans with Sneakers','id'=>382538503,'type'=>'Pants'],
+                        ['name'=>'Guitar Tee with Black Jacket','id'=>382538295,'type'=>'Shirt'],
+                        ['name'=>'Green Jersey','id'=>382538059,'type'=>'Shirt'],
+                        ['name'=>'Jean Shorts with White Shoes','id'=>382537950,'type'=>'Pants'],
+                        ['name'=>'Stylish Aviators','id'=>376526673,'type'=>'Accessory'],
+                        ['name'=>'Dark Green Jeans','id'=>144076760,'type'=>'Pants'],
+                        ['name'=>'Blue and Black Motorcycle Shirt','id'=>144076358,'type'=>'Shirt'],
+                        ['name'=>'Grey Striped Shirt with Denim Jacket','id'=>144076436,'type'=>'Shirt'],
+                        ['name'=>'Pink Jeans','id'=>144076512,'type'=>'Pants'],
+                        ['name'=>'Bloxxer','id'=>null,'type'=>'Classic T-Shirt'],
+                    ];
+                @endphp
+                <section class="rw-classic-section" aria-label="Classic Roblox items">
+                    <h2 class="rw-featured-title">Classic Roblox Free Items</h2>
+                    <p class="rw-classic-note">Classic items for boys and girls. No limiteds or animated faces.</p>
+                    <div class="rw-catalog-grid">
+                        @foreach($classicItems as $classicItem)
+                            <a class="rw-catalog-item" href="{{ !empty($classicItem['id']) ? 'https://www.roblox.com/catalog/' . $classicItem['id'] : 'https://www.roblox.com/catalog?Keyword=' . urlencode($classicItem['name']) }}" target="_blank" rel="noopener noreferrer">
+                                <div class="rw-catalog-item-image">
+                                    @if(!empty($classicItem['id']))
+                                        <img loading="lazy" src="https://www.roblox.com/asset-thumbnail/image?assetId={{ $classicItem['id'] }}&width=150&height=150&format=png" alt="{{ $classicItem['name'] }}">
+                                    @else
+                                        <span class="rw-classic-placeholder">Classic<br>Roblox</span>
+                                    @endif
+                                </div>
+                                <div class="rw-catalog-item-name">{{ $classicItem['name'] }}</div>
+                                <div class="rw-catalog-item-price">{{ $classicItem['type'] }} · Free</div>
+                            </a>
+                        @endforeach
+                    </div>
+                </section>
             </section>
         </div>
     </main>
