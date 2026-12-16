@@ -142,3 +142,11 @@ body{background:#f2f2f2}
  .bc-tier-head{grid-template-columns:24% repeat(4,minmax(0,1fr));}
  .bc-prices{grid-template-columns:24% repeat(4,minmax(0,1fr));}
 }
+
+
+/* Keep the Builders Club page beside the sidebar instead of below it. */
+.bc-layout{display:grid;grid-template-columns:180px minmax(0,1fr);gap:18px;align-items:start;width:calc(100% - 16px);max-width:1420px;margin:7px auto 24px;padding:0 8px;box-sizing:border-box}
+.bc-layout>.sidebar{display:block!important;position:relative!important;top:auto!important;left:auto!important;width:180px!important;min-height:calc(100vh - 55px)!important;max-height:none!important;overflow:visible!important}
+.bc-layout>.bc-page-shell{width:100%;max-width:none;margin:0;min-width:0}
+@media(max-width:760px){.bc-layout{grid-template-columns:160px minmax(0,1fr);gap:10px}.bc-layout>.sidebar{width:160px!important}}
+@media(max-width:520px){.bc-layout{grid-template-columns:125px minmax(0,1fr);gap:8px;width:100%;padding:0 6px}.bc-layout>.sidebar{width:125px!important}.bc-layout .bc-page-shell{display:block}.bc-layout .bc-right{display:none}}
