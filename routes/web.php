@@ -152,7 +152,21 @@ Route::any('/avatar', function () {
 })->middleware(['auth', 'verified'])->name('avatar');
 
 Route::get('/avatar3d', function () {
-    return view('avatar3d', ['user' => Auth::user()]);
+    $user = Auth::user();
+    $wornItems = DB::table('owneditems')
+        ->leftJoin('shop', 'owneditems.itemid', '=', 'shop.itemid')
+        ->where('owneditems.user', $user->id)
+        ->where('owneditems.wearing', 1)
+        ->select(
+            'owneditems.itemid',
+            'owneditems.itemname',
+            'owneditems.type',
+            'owneditems.robloxid',
+            'shop.thumbnail'
+        )
+        ->get();
+
+    return view('avatar3d', ['user' => $user, 'wornItems' => $wornItems]);
 })->middleware(['auth', 'verified'])->name('avatar3d');
 
 Route::any('/profile', function () {
