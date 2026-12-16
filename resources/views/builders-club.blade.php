@@ -17,6 +17,7 @@
   <div class="currency-balances"><a class="currency-link robux-link" href="#"><span class="robux-circle">R$</span><span class="robux-amount">{{ number_format((int) Auth::user()->ronix_robux) }}</span></a></div>
  </div>
 </header>
+<div class="bc-layout">
 <aside class="sidebar" id="side-menu">
   <div class="side-user"><div class="avatar bacon-avatar"><img class="avatar-svg roblox-bacon-image" src="https://tr.rbxcdn.com/30DAY-Avatar-CD86CE66FD0EE45B119F4F48B405AD9F-Png/720/720/Avatar/Webp/noFilter" alt="Classic Roblox bacon-hair avatar"></div><div><b>{{ Auth::user()->name }}</b><small><span class="online-dot"></span>Online</small></div></div>
   <nav class="side-nav"><a href="{{ route('dashboard') }}">⌂　Home</a><a href="#">▣　Profile</a><a href="#">✉　Messages</a><a href="#">♙　Friends</a><a href="#">◉　Avatar</a><a href="#">▤　Inventory</a><a href="#">⇄　Trade</a><a href="#">♧　Groups</a></nav>
@@ -68,6 +69,7 @@ Choose a free membership to add its badge beside your name on the homepage.
    <ul><li>Unlimited group access</li><li>Sell clothing</li><li>Exclusive virtual items</li><li>Trading features</li></ul>
   </section>
  </aside>
+</div>
 </div>
 <script src="{{ asset('js/ronix.js') }}"></script>
 </body>
