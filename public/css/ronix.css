@@ -296,3 +296,14 @@ a{color:#0788c8;text-decoration:none}a:hover{text-decoration:underline}
 .ronix-upgrade-link:hover{background:#06699d}
 @media(max-width:760px){.site-wrap{grid-template-columns:160px minmax(0,1fr)!important}.sidebar{width:160px!important}}
 @media(max-width:520px){.site-wrap{grid-template-columns:125px minmax(0,1fr)!important}.sidebar{width:125px!important}.side-nav a{padding:0 7px!important;font-size:11px!important}}
+
+/* Desktop: anchor the sidebar at the far left and let the content fill the remaining width. */
+@media (min-width: 761px) {
+  .site-wrap {
+    width: calc(100% - 16px) !important;
+    max-width: none !important;
+    margin: 7px 0 0 !important;
+    padding: 0 8px !important;
+    grid-template-columns: 180px minmax(0, 1fr) !important;
+  }
+}
