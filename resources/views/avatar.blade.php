@@ -38,6 +38,7 @@
                     <img class="card-img-top" src="<?php echo Auth::user()->avatar; ?>">
                     <div class="card-body col d-flex justify-content-center">
                         <a style="height: 38px; position: relative; right: 8px;" href="{{ route('redraw') }}" class="btn btn-info">Redraw</a>
+                        <a style="height: 38px; margin-left: 6px;" href="{{ route('avatar3d') }}" class="btn btn-primary">3D Preview</a>
                         <button style="height: 38px;" type="button" class="btn btn-secondary" data-bs-toggle="modal" data-bs-target="#bodycolors" style="position: relative; left: 6.5px;">
                             Body Colors
                         </button>
