@@ -802,7 +802,6 @@ Route::post('/admin/catalog-items', function (\Illuminate\Http\Request $request)
     $validated = $request->validate([
         'name' => 'required|string|max:60',
         'type' => 'required|in:hat,face,shirt,t-shirt,pants',
-        'category' => 'required|in:wizard,classic,adventure,funny,other',
         'price' => 'required|integer|min:0|max:2147483647',
         'old_price' => 'nullable|integer|min:0|max:2147483647',
         'limited' => 'nullable|boolean',
@@ -853,7 +852,7 @@ Route::post('/admin/catalog-items', function (\Illuminate\Http\Request $request)
         'creator' => Auth::id(),
         'robloxid' => (string) $assetId,
         'onsale' => 1,
-        'category' => $validated['category'],
+        'category' => null,
         'old_price' => isset($validated['old_price']) && $validated['old_price'] !== '' ? (int) $validated['old_price'] : null,
         'limited' => (bool) ($validated['limited'] ?? false),
         'copies_total' => !empty($validated['limited']) ? (int) ($validated['copies'] ?? 1) : null,
