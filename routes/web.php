@@ -908,4 +908,25 @@ Route::post('/builders-club/join', function (\Illuminate\Http\Request $request) 
     return redirect()->route('builders-club')->with('status', $message);
 })->middleware(['auth', 'verified'])->name('builders-club.join');
 
+
+Route::get('/avatar3d/{id}', function ($id) {
+    $user = DB::table('users')->where('id', (int) $id)->first();
+    abort_if(!$user, 404);
+
+    $wornItems = DB::table('owneditems')
+        ->leftJoin('shop', 'owneditems.itemid', '=', 'shop.itemid')
+        ->where('owneditems.user', $user->id)
+        ->where('owneditems.wearing', 1)
+        ->select(
+            'owneditems.itemid',
+            'owneditems.itemname',
+            'owneditems.type',
+            'owneditems.robloxid',
+            'shop.thumbnail'
+        )
+        ->get();
+
+    return view('avatar3d', ['user' => $user, 'wornItems' => $wornItems]);
+})->middleware(['auth', 'verified'])->name('avatar3d.user');
+
 require __DIR__ . '/auth.php';
