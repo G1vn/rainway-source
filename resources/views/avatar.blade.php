@@ -1,12 +1,3 @@
-<!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
-    <head>
-        <meta charset="utf-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1">
-        <title>{{ config('app.name'); }} - Avatar</title>
-    </head>
-</html>
-
 <x-app-layout>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-MrcW6ZMFYlzcLA8Nl+NtUVF0sA7MsXsP1UyJoMp4YLEuNSfAP+JcXn/tWtIaxVXM" crossorigin="anonymous"></script>
     <x-slot name="header">
@@ -17,6 +8,12 @@
         
     
     <div class="py-12">
+        @if (session('avatar_notice'))
+            <div class="alert alert-success" role="status">{{ session('avatar_notice') }}</div>
+        @endif
+        @if (session('avatar_error'))
+            <div class="alert alert-danger" role="alert">{{ session('avatar_error') }}</div>
+        @endif
         <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
             <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
                 <div class="p-6 bg-white border-b border-gray-200">
