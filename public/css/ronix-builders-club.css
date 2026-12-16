@@ -114,3 +114,13 @@ body{background:#f2f2f2}
 .bc-join-btn.is-active{background:#1688df;border-color:#086ab5;color:#fff;text-shadow:none;box-shadow:inset 0 1px 0 #79c4ff;opacity:1}
 .ronix-upgrade-link{display:block;margin:10px 8px;padding:9px 6px;background:#b92732;color:#fff!important;text-align:center;text-decoration:none;font-weight:bold;border-radius:4px}
 .ronix-upgrade-link:hover{background:#a91e29}
+
+/* Restore the original individual Builders Club tier colors */
+.bc-price-column:nth-child(1) .bc-price-group strong{background:#bcbcbc;border-color:#999;box-shadow:inset 0 1px 0 #eee}
+.bc-price-column:nth-child(2) .bc-price-group strong{background:#00a3dc;border-color:#087eaa;box-shadow:inset 0 1px 0 #80dfff}
+.bc-price-column:nth-child(3) .bc-price-group strong{background:#ed8a00;border-color:#bd6e00;box-shadow:inset 0 1px 0 #ffc46d}
+.bc-price-column:nth-child(4) .bc-price-group strong{background:#dc1717;border-color:#a90d0d;box-shadow:inset 0 1px 0 #ff7777}
+.bc-price-column:nth-child(1) .bc-join-btn{background:linear-gradient(#ddd,#aaa);border-color:#999;text-shadow:0 -1px 0 #999;box-shadow:inset 0 1px 0 #fff}
+.bc-price-column:nth-child(2) .bc-join-btn{background:linear-gradient(#42c5ed,#008fca);border-color:#087eaa;text-shadow:0 -1px 0 #087eaa;box-shadow:inset 0 1px 0 #a0eaff}
+.bc-price-column:nth-child(3) .bc-join-btn{background:linear-gradient(#ffb13b,#d77b00);border-color:#bd6e00;text-shadow:0 -1px 0 #bd6e00;box-shadow:inset 0 1px 0 #ffdc9b}
+.bc-price-column:nth-child(4) .bc-join-btn{background:linear-gradient(#f34b4b,#c51010);border-color:#a90d0d;text-shadow:0 -1px 0 #a90d0d;box-shadow:inset 0 1px 0 #ffaaaa}
