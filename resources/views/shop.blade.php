@@ -100,8 +100,26 @@
                                 <span class="rw-new-badge">NEW</span>
                             @endif
                             <div class="rw-catalog-item-image">
-                                @if(!empty($item->thumbnail))
-                                    <img src="{{ is_string($item->thumbnail) && (\Illuminate\Support\Str::startsWith($item->thumbnail, ['http://', 'https://', 'data:image/', '/storage/'])) ? $item->thumbnail : 'data:image/png;base64,' . base64_encode($item->thumbnail) }}" alt="{{ $item->name }}" loading="lazy" onerror="this.style.display='none'">
+                                @php
+                                    $thumbnailValue = $item->thumbnail ?? '';
+                                    $thumbnailSrc = '';
+                                    if (is_string($thumbnailValue) && $thumbnailValue !== '') {
+                                        if (\Illuminate\Support\Str::startsWith($thumbnailValue, ['http://', 'https://', '//', 'data:image/', '/storage/'])) {
+                                            $thumbnailSrc = $thumbnailValue;
+                                        } else {
+                                            $imageInfo = @getimagesizefromstring($thumbnailValue);
+                                            if ($imageInfo !== false && !empty($imageInfo['mime'])) {
+                                                $thumbnailSrc = 'data:' . $imageInfo['mime'] . ';base64,' . base64_encode($thumbnailValue);
+                                            } elseif (!empty($item->robloxid)) {
+                                                $thumbnailSrc = 'https://renderservice.rainway.xyz/thumbnail.php?id=' . urlencode($item->robloxid);
+                                            }
+                                        }
+                                    }
+                                @endphp
+                                @if($thumbnailSrc !== '')
+                                    <img src="{{ $thumbnailSrc }}" alt="{{ $item->name }}" loading="lazy" onerror="this.onerror=null;this.src='https://www.roblox.com/asset-thumbnail/image?assetId={{ urlencode($item->robloxid) }}&width=150&height=150&format=png';">
+                                @elseif(!empty($item->robloxid))
+                                    <img src="https://renderservice.rainway.xyz/thumbnail.php?id={{ urlencode($item->robloxid) }}" alt="{{ $item->name }}" loading="lazy" onerror="this.onerror=null;this.src='https://www.roblox.com/asset-thumbnail/image?assetId={{ urlencode($item->robloxid) }}&width=150&height=150&format=png';">
                                 @endif
                             </div>
                             <div class="rw-catalog-item-name">{{ $item->name }}</div>
