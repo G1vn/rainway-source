@@ -11,7 +11,6 @@
 <body>
 <header class="topbar">
  <div class="top-inner">
-  <button class="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="side-menu"><span></span><span></span><span></span></button>
   <a class="brand" href="{{ route('dashboard') }}"><span class="brand-wordmark">RONIX</span></a>
   <nav class="top-nav"><a href="#">Games</a><a href="{{ route('shop') }}">Catalog</a><a href="#">Develop</a></nav>
   <div class="search" role="search"><input type="search" aria-label="Search RONIX" placeholder="Search"><button type="button" aria-label="Submit search">⌕</button></div>
@@ -21,11 +20,10 @@
 </header>
 @include('partials.site-announcement')
 <div class="site-wrap">
- <div class="left-gutter" aria-hidden="true"></div>
  <aside class="sidebar" id="side-menu">
   <div class="side-user"><div class="avatar bacon-avatar"><img class="avatar-svg roblox-bacon-image" src="https://tr.rbxcdn.com/30DAY-Avatar-CD86CE66FD0EE45B119F4F48B405AD9F-Png/720/720/Avatar/Webp/noFilter" alt="Classic Roblox bacon-hair avatar"></div><div><b>{{ Auth::user()->name }}</b><small><span class="online-dot"></span>Online</small></div></div>
-  <nav class="side-nav"><a class="active" href="{{ route('dashboard') }}">⌂　Home</a><a href="#">▣　Profile</a><a href="#">✉　Messages</a><a href="#">♙　Friends</a><a href="#">◉　Avatar</a><a href="#">▤　Inventory</a><a href="#">⇄　Trade</a><a href="#">♧　Groups</a><a href="{{ route('builders-club') }}" class="builders-club-link"><span class="builders-club-icon">♛</span>Builders Club</a><a href="#">▦　Blog</a><a href="#">⚙　Settings</a><a href="{{ route('adminpanel') }}">▣　Admin Panel</a></nav>
-  <div class="sidebar-bottom"><a href="#">RONIX Premium</a></div>
+  <nav class="side-nav"><a class="active" href="{{ route('dashboard') }}">⌂　Home</a><a href="/public/profile?id={{ Auth::user()->id }}">♙　Profile</a><a href="#">▤　Messages</a><a href="#">♧　Friends</a><a href="{{ route('avatar') }}">◉　Avatar</a><a href="#">▣　Inventory</a><a href="#">⇄　Trade</a><a href="#">♧　Groups</a></nav>
+  <div class="sidebar-bottom"><a class="ronix-upgrade-link" href="{{ route('builders-club') }}">Upgrade Now</a></div>
  </aside>
  <main class="content">
   <section class="welcome">
