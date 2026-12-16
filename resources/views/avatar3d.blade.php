@@ -10,7 +10,13 @@
         .preview-page { max-width: 900px; margin: 24px auto; padding: 16px; }
         .preview-card { background: #fff; border: 1px solid #d5d5d5; padding: 16px; }
         .preview-title { font-size: 21px; margin: 0 0 12px; }
-        #wrap { width: 100%; height: min(68vh, 560px); min-height: 340px; background: #e8ecf2; }
+        #wrap { width: 100%; height: min(68vh, 560px); min-height: 340px; background: radial-gradient(circle at 50% 35%, #ffffff, #dce5f0); border: 1px solid #d5dce5; border-radius: 8px; overflow: hidden; }
+        .preview-controls { display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:10px; margin:12px 0; }
+        .preview-controls button { border:0; border-radius:5px; padding:9px 13px; background:#0875ad; color:#fff; cursor:pointer; }
+        .preview-controls button[aria-pressed="true"] { background:#24516b; }
+        .preview-controls label { display:flex; align-items:center; gap:8px; color:#555; font-size:13px; }
+        .preview-controls input { width:120px; }
+        .preview-error { padding:24px; text-align:center; color:#8a3030; }
         #wrap canvas { display: block; width: 100%; height: 100%; touch-action: none; }
         .hint { color: #666; text-align: center; margin: 10px 0 14px; }
         .back { display: inline-block; padding: 9px 14px; background: #0875ad; color: white; text-decoration: none; border-radius: 3px; }
@@ -31,7 +37,12 @@
 <div class="preview-page">
     <section class="preview-card">
         <h1 class="preview-title">{{ $user->name }}'s Avatar</h1>
-        <div id="wrap" aria-label="Interactive block-style avatar preview"></div>
+        <div id="wrap" aria-label="Interactive block-style avatar preview"><p class="hint">Loading avatar preview…</p></div>
+        <div class="preview-controls">
+            <button type="button" id="rotateToggle" aria-pressed="true">Pause Rotation</button>
+            <button type="button" id="resetView">Reset View</button>
+            <label for="zoom">Zoom <input id="zoom" type="range" min="5" max="11" step="0.2" value="8"></label>
+        </div>
         <section class="equipped">
             <h2>Equipped Items</h2>
             @if ($wornItems->isEmpty())
@@ -59,6 +70,11 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 (function () {
+    const wrap = document.getElementById('wrap');
+    if (!window.THREE) {
+        wrap.innerHTML = '<p class="preview-error">The 3D library could not load. Please refresh the page or check your connection.</p>';
+        return;
+    }
     const PALETTE = {
         364:'#5A4C42',217:'#7C5C46',359:'#AF9483',18:'#CC8E69',125:'#EAB892',
         361:'#564236',192:'#694028',351:'#BC9B5D',352:'#C7AC78',5:'#D7C59A',
@@ -75,42 +91,72 @@
         'LeftLeg' => $user->LeftLeg, 'RightLeg' => $user->RightLeg
     ]);
     const colorFor = value => PALETTE[String(value)] || '#EAB892';
-    const wrap = document.getElementById('wrap');
     const scene = new THREE.Scene();
     scene.background = new THREE.Color('#e8ecf2');
     const camera = new THREE.PerspectiveCamera(35, 1, 0.1, 100);
-    camera.position.set(0, 0.4, 8);
-    const renderer = new THREE.WebGLRenderer({antialias:true});
+    const defaultCameraZ = 8;
+    camera.position.set(0, 0.35, defaultCameraZ);
+    const renderer = new THREE.WebGLRenderer({antialias:true, alpha:false});
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    wrap.innerHTML = '';
     wrap.appendChild(renderer.domElement);
-    scene.add(new THREE.AmbientLight(0xffffff, 0.85));
-    const light = new THREE.DirectionalLight(0xffffff, 0.75);
-    light.position.set(3, 5, 6); scene.add(light);
+    scene.add(new THREE.HemisphereLight(0xffffff, 0x8794a5, 1.15));
+    const light = new THREE.DirectionalLight(0xffffff, 1.0);
+    light.position.set(-3, 6, 8); scene.add(light);
     const character = new THREE.Group();
-    const addBox = (w,h,d,color,x,y) => {
-        const mesh = new THREE.Mesh(new THREE.BoxGeometry(w,h,d), new THREE.MeshLambertMaterial({color}));
-        mesh.position.set(x,y,0); character.add(mesh);
+    const material = color => new THREE.MeshLambertMaterial({color});
+    const addBox = (w,h,d,color,x,y,z=0) => {
+        const mesh = new THREE.Mesh(new THREE.BoxGeometry(w,h,d), material(color));
+        mesh.position.set(x,y,z); character.add(mesh); return mesh;
     };
-    addBox(0.88,1.35,0.72,colorFor(parts.LeftLeg),-0.47,-1.45);
-    addBox(0.88,1.35,0.72,colorFor(parts.RightLeg),0.47,-1.45);
-    addBox(1.75,1.55,0.78,colorFor(parts.Torso),0,0.0);
-    addBox(0.62,1.5,0.68,colorFor(parts.LeftArm),-1.18,0.0);
-    addBox(0.62,1.5,0.68,colorFor(parts.RightArm),1.18,0.0);
-    addBox(1.05,1.05,0.9,colorFor(parts.Head),0,1.35);
+    const addSphere = (radius,color,x,y,z) => {
+        const mesh = new THREE.Mesh(new THREE.SphereGeometry(radius,16,12), material(color));
+        mesh.position.set(x,y,z); character.add(mesh);
+    };
+    // Classic block proportions with small gaps so each limb reads clearly.
+    addBox(0.82,1.28,0.72,colorFor(parts.LeftLeg),-0.43,-1.43);
+    addBox(0.82,1.28,0.72,colorFor(parts.RightLeg),0.43,-1.43);
+    addBox(1.65,1.48,0.76,colorFor(parts.Torso),0,0.05);
+    addBox(0.58,1.42,0.66,colorFor(parts.LeftArm),-1.12,0.04);
+    addBox(0.58,1.42,0.66,colorFor(parts.RightArm),1.12,0.04);
+    addBox(1.02,1.02,0.9,colorFor(parts.Head),0,1.32);
+    // Simple friendly face on the front of the head.
+    addSphere(0.065,'#292929',-0.22,1.43,0.47);
+    addSphere(0.065,'#292929',0.22,1.43,0.47);
+    addBox(0.28,0.045,0.025,'#713f35',0,1.12,0.47);
+    // Neck connector, mostly hidden between head and torso.
+    addBox(0.34,0.22,0.34,colorFor(parts.Torso),0,0.86);
     scene.add(character);
     function resize() {
-        const w = Math.max(1,wrap.clientWidth), h = Math.max(1,wrap.clientHeight);
+        const w=Math.max(1,wrap.clientWidth), h=Math.max(1,wrap.clientHeight);
         renderer.setSize(w,h,false); camera.aspect=w/h; camera.updateProjectionMatrix();
     }
     window.addEventListener('resize',resize); resize();
-    let dragging=false,lastX=0;
-    renderer.domElement.addEventListener('pointerdown',e=>{dragging=true;lastX=e.clientX;renderer.domElement.setPointerCapture(e.pointerId);});
-    renderer.domElement.addEventListener('pointermove',e=>{if(dragging){character.rotation.y+=(e.clientX-lastX)*0.01;lastX=e.clientX;}});
-    renderer.domElement.addEventListener('pointerup',()=>dragging=false);
-    renderer.domElement.addEventListener('pointercancel',()=>dragging=false);
-    function animate(){requestAnimationFrame(animate);if(!dragging)character.rotation.y+=0.003;renderer.render(scene,camera);}
+    let dragging=false,lastX=0,lastY=0,autoRotate=true;
+    const canvas=renderer.domElement;
+    canvas.addEventListener('pointerdown',e=>{dragging=true;lastX=e.clientX;lastY=e.clientY;canvas.setPointerCapture(e.pointerId);});
+    canvas.addEventListener('pointermove',e=>{
+        if(!dragging)return;
+        character.rotation.y+=(e.clientX-lastX)*0.01;
+        character.rotation.x=Math.max(-0.35,Math.min(0.35,character.rotation.x+(e.clientY-lastY)*0.005));
+        lastX=e.clientX;lastY=e.clientY;
+    });
+    const stopDrag=()=>dragging=false;
+    canvas.addEventListener('pointerup',stopDrag);canvas.addEventListener('pointercancel',stopDrag);
+    canvas.addEventListener('wheel',e=>{
+        e.preventDefault();camera.position.z=Math.max(5,Math.min(11,camera.position.z+Math.sign(e.deltaY)*0.45));
+        document.getElementById('zoom').value=camera.position.z;
+    },{passive:false});
+    document.getElementById('rotateToggle').addEventListener('click',function(){
+        autoRotate=!autoRotate;this.textContent=autoRotate?'Pause Rotation':'Resume Rotation';this.setAttribute('aria-pressed',String(autoRotate));
+    });
+    document.getElementById('resetView').addEventListener('click',()=>{
+        character.rotation.set(0,0,0);camera.position.set(0,0.35,defaultCameraZ);document.getElementById('zoom').value=defaultCameraZ;
+    });
+    document.getElementById('zoom').addEventListener('input',e=>{camera.position.z=Number(e.target.value);});
+    function animate(){requestAnimationFrame(animate);if(autoRotate&&!dragging)character.rotation.y+=0.004;renderer.render(scene,camera);}
     animate();
 })();
-</script>
+</script>>
 </body>
 </html>
