@@ -53,6 +53,8 @@ Route::any('/dashboard', function () {
 Route::get('/roblox-thumbnail/{assetId}', function ($assetId) {
     abort_unless(ctype_digit((string) $assetId) && (int) $assetId > 0, 404);
 
+    $imageResponse = null;
+
     try {
         $lookup = Http::timeout(12)->get('https://thumbnails.roblox.com/v1/assets', [
             'assetIds' => (string) $assetId,
@@ -67,15 +69,41 @@ Route::get('/roblox-thumbnail/{assetId}', function ($assetId) {
             : null;
 
         if (is_string($imageUrl) && filter_var($imageUrl, FILTER_VALIDATE_URL)) {
-            return redirect()->away($imageUrl);
+            $imageResponse = Http::timeout(15)->get($imageUrl);
         }
     } catch (\Throwable $exception) {
         report($exception);
     }
 
-    return redirect()->away(
-        'https://www.roblox.com/asset-thumbnail/image?assetId=' . rawurlencode((string) $assetId) . '&width=150&height=150&format=png'
+    if (!$imageResponse || !$imageResponse->successful()
+        || !str_starts_with(strtolower($imageResponse->header('Content-Type', '')), 'image/')
+    ) {
+        try {
+            $imageResponse = Http::timeout(15)->get(
+                'https://www.roblox.com/asset-thumbnail/image',
+                [
+                    'assetId' => (string) $assetId,
+                    'width' => '150',
+                    'height' => '150',
+                    'format' => 'png'
+                ]
+            );
+        } catch (\Throwable $exception) {
+            report($exception);
+            abort(502, 'Roblox thumbnail is temporarily unavailable.');
+        }
+    }
+
+    abort_unless(
+        $imageResponse->successful()
+        && str_starts_with(strtolower($imageResponse->header('Content-Type', '')), 'image/'),
+        502,
+        'Roblox did not return an image for this asset.'
     );
+
+    return response($imageResponse->body(), 200)
+        ->header('Content-Type', $imageResponse->header('Content-Type', 'image/png'))
+        ->header('Cache-Control', 'public, max-age=3600');
 })->middleware(['auth', 'verified'])->name('roblox.thumbnail');
 
 Route::any('/shop', function () {
