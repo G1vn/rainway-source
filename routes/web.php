@@ -5,6 +5,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Request;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Http;
 
 /*
 |--------------------------------------------------------------------------
@@ -48,6 +49,34 @@ Route::any('/', function () {
 Route::any('/dashboard', function () {
     return view('dashboard');
 })->middleware(['auth', 'verified'])->name('dashboard');
+
+Route::get('/roblox-thumbnail/{assetId}', function ($assetId) {
+    abort_unless(ctype_digit((string) $assetId) && (int) $assetId > 0, 404);
+
+    try {
+        $lookup = Http::timeout(12)->get('https://thumbnails.roblox.com/v1/assets', [
+            'assetIds' => (string) $assetId,
+            'returnPolicy' => 'PlaceHolder',
+            'size' => '150x150',
+            'format' => 'Png',
+            'isCircular' => 'false'
+        ]);
+
+        $imageUrl = $lookup->successful()
+            ? data_get($lookup->json(), 'data.0.imageUrl')
+            : null;
+
+        if (is_string($imageUrl) && filter_var($imageUrl, FILTER_VALIDATE_URL)) {
+            return redirect()->away($imageUrl);
+        }
+    } catch (\\Throwable $exception) {
+        report($exception);
+    }
+
+    return redirect()->away(
+        'https://www.roblox.com/asset-thumbnail/image?assetId=' . rawurlencode((string) $assetId) . '&width=150&height=150&format=png'
+    );
+})->middleware(['auth', 'verified'])->name('roblox.thumbnail');
 
 Route::any('/shop', function () {
     return view('shop');
