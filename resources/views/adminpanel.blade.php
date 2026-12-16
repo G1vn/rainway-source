@@ -289,6 +289,11 @@
                                         <input type="number" name="price" min="0" max="2147483647" step="1" value="{{ (int) $item->price }}" aria-label="New Robux price" style="width:100px;">
                                         <button type="submit" class="rw-admin-button soft">Update price</button>
                                     </form>
+                                    <form action="{{ route('admin.catalog-items.delete') }}" method="POST" style="margin-top:7px;" onsubmit="return confirm('Permanently delete {{ addslashes($item->name) }} from the RONIX catalog?')">
+                                        @csrf
+                                        <input type="hidden" name="item_id" value="{{ $item->itemid }}">
+                                        <button type="submit" class="rw-admin-button danger">Delete item</button>
+                                    </form>
                                 </div>
                                 <span class="rw-admin-item-price">R$ {{ number_format((int) $item->price) }}</span>
                             </div>
