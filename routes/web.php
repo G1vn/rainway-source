@@ -968,7 +968,7 @@ Route::post('/builders-club/join', function (\Illuminate\Http\Request $request) 
         }
 
         $changes = ['ronix_builders_club' => $validated['tier']];
-        if ($validated['tier'] !== 'free' && !(bool) $user->ronix_bc_bonus_claimed) {
+        if (!(bool) $user->ronix_bc_bonus_claimed) {
             $changes['ronix_robux'] = (int) $user->ronix_robux + 100;
             $changes['ronix_bc_bonus_claimed'] = true;
             $bonusAwarded = true;
