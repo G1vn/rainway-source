@@ -57,7 +57,7 @@
                 <h2>Avatar</h2>
                 <div class="rw-avatar-card">
                     @if(!empty(Auth::user()->avatar))
-                        <img src="{{ Auth::user()->avatar }}" alt="Your current RONIX avatar">
+                        <img src="data:image/png;base64,{{ base64_encode(Auth::user()->avatar) }}" alt="Your current RONIX avatar">
                     @else
                         <div class="rw-avatar-empty">Your avatar preview will appear here.</div>
                     @endif
