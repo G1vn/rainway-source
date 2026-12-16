@@ -104,7 +104,9 @@
                                         }
                                     }
 
-                                    if ($thumbnailSrc === '' && !empty($item->robloxid) && ctype_digit((string) $item->robloxid)) {
+                                    // Prefer RONIX's same-origin thumbnail proxy for Roblox asset IDs.
+                                    // This avoids relying on the visitor's browser to load Roblox CDN images directly.
+                                    if (!empty($item->robloxid) && ctype_digit((string) $item->robloxid)) {
                                         $thumbnailSrc = route('roblox.thumbnail', ['assetId' => $item->robloxid]);
                                     }
                                 @endphp
