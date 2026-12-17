@@ -44,6 +44,44 @@
     align-self: start !important;
   }
 }
+
+/* Responsive Builders Club layout: compact navigation above content on phones. */
+@media (max-width: 760px) {
+  html body .bc-layout {
+    display:flex!important; flex-direction:column!important; flex-wrap:nowrap!important;
+    align-items:stretch!important; gap:10px!important; width:100%!important;
+    margin:7px 0 20px!important; padding:0 8px!important; box-sizing:border-box!important;
+  }
+  html body .bc-layout>aside.sidebar {
+    display:block!important; position:relative!important; inset:auto!important;
+    width:100%!important; min-width:0!important; max-width:none!important;
+    min-height:0!important; max-height:none!important; overflow:visible!important; margin:0!important;
+  }
+  html body .bc-layout>aside.sidebar .side-user {display:none!important}
+  html body .bc-layout>aside.sidebar .side-nav {
+    display:flex!important; flex-wrap:nowrap!important; gap:4px!important;
+    overflow-x:auto!important; padding:5px!important; white-space:nowrap!important;
+  }
+  html body .bc-layout>aside.sidebar .side-nav a {
+    flex:0 0 auto!important; height:32px!important; padding:0 9px!important;
+    border:1px solid #ddd!important; border-radius:4px!important;
+  }
+  html body .bc-layout>aside.sidebar .sidebar-bottom {padding:5px 8px!important}
+  html body .bc-layout>.bc-page-shell {
+    display:block!important; width:100%!important; min-width:0!important;
+    max-width:none!important; margin:0!important;
+  }
+  html body .bc-layout .bc-right {display:none!important}
+  html body .bc-layout .bc-main {
+    width:100%!important; min-width:0!important; overflow-x:auto!important; padding:12px 9px!important;
+  }
+  html body .bc-layout .bc-table {min-width:470px!important}
+}
+@media (max-width: 420px) {
+  html body .bc-layout {padding:0 5px!important}
+  html body .bc-layout .bc-main {padding:10px 6px!important}
+  html body .bc-layout .bc-main h1 {font-size:17px!important}
+}
 </style>
 <script>
   // Reset scroll after the browser has finished restoring the previous page position.
