@@ -7,13 +7,28 @@
 <link rel="stylesheet" href="{{ asset('css/ronix.css') }}">
 <link rel="stylesheet" href="{{ asset('css/ronix-builders-club.css') }}">
 <script>
-  // Always open the Builders Club page at the top, even if the browser
-  // tries to restore the previous page's scroll position.
-  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
-  window.addEventListener('pageshow', function () {
-    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
-  });
-  window.scrollTo(0, 0);
+  // Reset scroll after the browser has finished restoring the previous page position.
+  (function () {
+    if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+    function resetBuildersClubScroll() {
+      document.documentElement.scrollTop = 0;
+      document.body.scrollTop = 0;
+      window.scrollTo(0, 0);
+    }
+    resetBuildersClubScroll();
+    document.addEventListener('DOMContentLoaded', resetBuildersClubScroll, { once: true });
+    window.addEventListener('load', function () {
+      resetBuildersClubScroll();
+      requestAnimationFrame(function () {
+        resetBuildersClubScroll();
+        requestAnimationFrame(resetBuildersClubScroll);
+      });
+    }, { once: true });
+    window.addEventListener('pageshow', function () {
+      resetBuildersClubScroll();
+      requestAnimationFrame(resetBuildersClubScroll);
+    });
+  })();
 </script>
 </head>
 <body>
