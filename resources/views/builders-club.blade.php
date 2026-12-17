@@ -85,32 +85,8 @@
   html body .bc-layout .bc-main h1 {font-size:17px!important}
 }
 </style>
-<script>
-  // Reset scroll after the browser has finished restoring the previous page position.
-  (function () {
-    if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
-    function resetBuildersClubScroll() {
-      document.documentElement.scrollTop = 0;
-      document.body.scrollTop = 0;
-      window.scrollTo(0, 0);
-    }
-    resetBuildersClubScroll();
-    document.addEventListener('DOMContentLoaded', resetBuildersClubScroll, { once: true });
-    window.addEventListener('load', function () {
-      resetBuildersClubScroll();
-      requestAnimationFrame(function () {
-        resetBuildersClubScroll();
-        requestAnimationFrame(resetBuildersClubScroll);
-      });
-    }, { once: true });
-    window.addEventListener('pageshow', function () {
-      resetBuildersClubScroll();
-      requestAnimationFrame(resetBuildersClubScroll);
-    });
-  })();
-</script>
 </head>
-<body id="bc-top">
+<body>
 <header class="topbar">
  <div class="top-inner">
   <a class="brand" href="{{ route('dashboard') }}"><span class="brand-wordmark">RONIX</span></a>
@@ -124,7 +100,7 @@
 <aside class="sidebar" id="side-menu">
   <div class="side-user"><div class="avatar bacon-avatar"><img class="avatar-svg roblox-bacon-image" src="https://tr.rbxcdn.com/30DAY-Avatar-CD86CE66FD0EE45B119F4F48B405AD9F-Png/720/720/Avatar/Webp/noFilter" alt="Classic Roblox bacon-hair avatar"></div><div><b>{{ Auth::user()->name }}</b><small><span class="online-dot"></span>Online</small></div></div>
   <nav class="side-nav"><a href="{{ route('dashboard') }}">⌂　Home</a><a href="#">▣　Profile</a><a href="#">✉　Messages</a><a href="#">♙　Friends</a><a href="#">◉　Avatar</a><a href="#">▤　Inventory</a><a href="#">⇄　Trade</a><a href="#">♧　Groups</a></nav>
-  <div class="sidebar-bottom"><a class="ronix-upgrade-link" href="{{ route('builders-club') }}#bc-top">Upgrade Now</a></div>
+  <div class="sidebar-bottom"><a class="ronix-upgrade-link" href="{{ route('builders-club') }}">Upgrade Now</a></div>
  </aside>
 <div class="bc-page-shell">
  <main class="bc-main">
