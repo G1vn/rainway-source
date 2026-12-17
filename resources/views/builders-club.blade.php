@@ -5,42 +5,37 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>RONIX | Builders Club</title>
 <link rel="stylesheet" href="{{ asset('css/ronix.css') }}">
-<link rel="stylesheet" href="{{ asset('css/ronix-builders-club.css') }}?v=20261216-layout2">
+<link rel="stylesheet" href="{{ asset('css/ronix-builders-club.css') }}?v=20261217-gridfix2">
 <style>
-/* Desktop: use an explicit two-column grid so the page shell cannot wrap below the sidebar. */
+/* Keep desktop navigation and Builders Club content on the same top row. */
 @media (min-width: 761px) {
-  html body .bc-layout {
+  html body div.bc-layout {
     display: grid !important;
     grid-template-columns: 180px minmax(0, 1fr) !important;
-    grid-template-rows: auto !important;
+    grid-template-rows: min-content !important;
+    grid-auto-flow: row !important;
     align-items: start !important;
-    justify-content: stretch !important;
-    column-gap: 18px !important;
-    row-gap: 0 !important;
+    justify-items: stretch !important;
+    gap: 18px !important;
     width: 100% !important;
-    max-width: none !important;
     margin: 7px 0 24px !important;
     padding: 0 8px !important;
     box-sizing: border-box !important;
   }
-  html body .bc-layout > aside.sidebar {
-    display: block !important;
+  html body div.bc-layout > aside#side-menu {
+    grid-area: 1 / 1 / 2 / 2 !important;
     position: relative !important;
     inset: auto !important;
     float: none !important;
-    grid-column: 1 !important;
-    grid-row: 1 !important;
     width: 180px !important;
     min-width: 180px !important;
     max-width: 180px !important;
-    min-height: calc(100vh - 55px) !important;
     margin: 0 !important;
     align-self: start !important;
   }
-  html body .bc-layout > .bc-page-shell {
+  html body div.bc-layout > div.bc-page-shell {
+    grid-area: 1 / 2 / 2 / 3 !important;
     display: grid !important;
-    grid-column: 2 !important;
-    grid-row: 1 !important;
     width: auto !important;
     min-width: 0 !important;
     max-width: none !important;
