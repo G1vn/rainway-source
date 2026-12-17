@@ -5,7 +5,46 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>RONIX | Builders Club</title>
 <link rel="stylesheet" href="{{ asset('css/ronix.css') }}">
-<link rel="stylesheet" href="{{ asset('css/ronix-builders-club.css') }}">
+<link rel="stylesheet" href="{{ asset('css/ronix-builders-club.css') }}?v=20261216-layout2">
+<style>
+/* Desktop Builders Club layout: keep navigation and page content in two columns. */
+@media (min-width: 761px) {
+  html body .bc-layout {
+    display: grid !important;
+    grid-template-columns: 180px minmax(0, 1fr) !important;
+    align-items: start !important;
+    column-gap: 18px !important;
+    width: 100% !important;
+    max-width: none !important;
+    margin: 7px 0 24px !important;
+    padding: 0 8px !important;
+    box-sizing: border-box !important;
+  }
+  html body .bc-layout > aside.sidebar {
+    display: block !important;
+    position: relative !important;
+    inset: auto !important;
+    float: none !important;
+    grid-column: 1 !important;
+    grid-row: 1 !important;
+    width: 180px !important;
+    min-width: 180px !important;
+    max-width: 180px !important;
+    margin: 0 !important;
+    align-self: start !important;
+  }
+  html body .bc-layout > .bc-page-shell {
+    display: grid !important;
+    grid-column: 2 !important;
+    grid-row: 1 !important;
+    width: auto !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    margin: 0 !important;
+    align-self: start !important;
+  }
+}
+</style>
 <script>
   // Reset scroll after the browser has finished restoring the previous page position.
   (function () {
