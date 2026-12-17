@@ -7,40 +7,39 @@
 <link rel="stylesheet" href="{{ asset('css/ronix.css') }}">
 <link rel="stylesheet" href="{{ asset('css/ronix-builders-club.css') }}?v=20261217-gridfix2">
 <style>
-/* Keep desktop navigation and Builders Club content on the same top row. */
+/* Desktop: keep the sidebar and membership content side by side. */
 @media (min-width: 761px) {
-  html body div.bc-layout {
-    display: grid !important;
-    grid-template-columns: 180px minmax(0, 1fr) !important;
-    grid-template-rows: min-content !important;
-    grid-auto-flow: row !important;
-    align-items: start !important;
-    justify-items: stretch !important;
+  html body .bc-layout {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    align-items: flex-start !important;
     gap: 18px !important;
     width: 100% !important;
+    max-width: none !important;
     margin: 7px 0 24px !important;
     padding: 0 8px !important;
     box-sizing: border-box !important;
   }
-  html body div.bc-layout > aside#side-menu {
-    grid-area: 1 / 1 / 2 / 2 !important;
-    position: relative !important;
-    inset: auto !important;
-    float: none !important;
+  html body .bc-layout > aside#side-menu {
+    flex: 0 0 180px !important;
     width: 180px !important;
     min-width: 180px !important;
     max-width: 180px !important;
+    position: relative !important;
+    inset: auto !important;
+    float: none !important;
     margin: 0 !important;
-    align-self: start !important;
+    align-self: flex-start !important;
   }
-  html body div.bc-layout > div.bc-page-shell {
-    grid-area: 1 / 2 / 2 / 3 !important;
+  html body .bc-layout > .bc-page-shell {
+    flex: 1 1 0 !important;
     display: grid !important;
     width: auto !important;
     min-width: 0 !important;
     max-width: none !important;
     margin: 0 !important;
-    align-self: start !important;
+    align-self: flex-start !important;
   }
 }
 
