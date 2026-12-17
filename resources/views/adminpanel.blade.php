@@ -366,8 +366,10 @@
                                                 @csrf<input type="hidden" name="badge" value="star_creator"><input type="hidden" name="enabled" value="{{ $data->ronix_star_creator ? 0 : 1 }}">
                                                 <button class="rw-admin-button soft" type="submit">{{ $data->ronix_star_creator ? 'Remove Star Creator' : 'Give Star Creator' }}</button>
                                             </form>
-                                            <form action="{{ route('admin.users.robux', ['user' => $data->id]) }}" method="POST">
-                                                @csrf<button class="rw-admin-button success" type="submit">+100 Robux</button>
+                                            <form action="{{ route('admin.users.robux', ['user' => $data->id]) }}" method="POST" style="display:inline-flex;align-items:center;gap:5px;">
+                                                @csrf
+                                                <input type="number" name="amount" min="1" max="2147483647" step="1" value="{{ old('amount', 100) }}" required aria-label="Robux amount to give {{ $data->name }}" style="width:86px;min-height:30px;padding:5px 7px;font-size:10px;">
+                                                <button class="rw-admin-button success" type="submit">Give Robux</button>
                                             </form>
                                             @if ($data->status == 1 && $data->name != $adminName && $data->id != 1 && $data->id != 2)
                                                 <form action="/banuser" method="POST">@csrf<input type="hidden" name="username_ban" value="{{ $data->name }}"><button class="rw-admin-button danger" type="submit">Ban user</button></form>
