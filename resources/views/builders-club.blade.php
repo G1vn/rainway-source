@@ -6,6 +6,15 @@
 <title>RONIX | Builders Club</title>
 <link rel="stylesheet" href="{{ asset('css/ronix.css') }}">
 <link rel="stylesheet" href="{{ asset('css/ronix-builders-club.css') }}">
+<script>
+  // Always open the Builders Club page at the top, even if the browser
+  // tries to restore the previous page's scroll position.
+  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+  window.addEventListener('pageshow', function () {
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+  });
+  window.scrollTo(0, 0);
+</script>
 </head>
 <body>
 <header class="topbar">
