@@ -730,11 +730,14 @@ Route::post('/admin/users/{user}/badge', function (\Illuminate\Http\Request $req
     return back()->with('admin_notice', 'User badge updated.');
 })->middleware(['auth', 'verified'])->name('admin.users.badge');
 
-Route::post('/admin/users/{user}/robux', function ($user) {
+Route::post('/admin/users/{user}/robux', function (\\Illuminate\\Http\\Request $request, $user) {
     ronixRequireAdminKey();
+    $validated = $request->validate([
+        'amount' => ['required', 'integer', 'min:1', 'max:2147483647'],
+    ]);
     abort_unless(DB::table('users')->where('id', $user)->exists(), 404);
-    DB::table('users')->where('id', $user)->increment('ronix_robux', 100);
-    return back()->with('admin_notice', 'Added 100 Robux to the selected user.');
+    DB::table('users')->where('id', $user)->increment('ronix_robux', (int) $validated['amount']);
+    return back()->with('admin_notice', 'Added ' . number_format((int) $validated['amount']) . ' Robux to the selected user.');
 })->middleware(['auth', 'verified'])->name('admin.users.robux');
 
 Route::post('/admin/catalog-items', function (\Illuminate\Http\Request $request) {
