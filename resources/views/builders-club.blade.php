@@ -10,10 +10,12 @@
 /* Desktop Builders Club layout: keep navigation and page content in two columns. */
 @media (min-width: 761px) {
   html body .bc-layout {
-    display: grid !important;
-    grid-template-columns: 180px minmax(0, 1fr) !important;
-    align-items: start !important;
-    column-gap: 18px !important;
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    align-items: flex-start !important;
+    justify-content: flex-start !important;
+    gap: 18px !important;
     width: 100% !important;
     max-width: none !important;
     margin: 7px 0 24px !important;
@@ -25,23 +27,23 @@
     position: relative !important;
     inset: auto !important;
     float: none !important;
-    grid-column: 1 !important;
-    grid-row: 1 !important;
+    flex: 0 0 180px !important;
     width: 180px !important;
     min-width: 180px !important;
     max-width: 180px !important;
     margin: 0 !important;
-    align-self: start !important;
+    align-self: flex-start !important;
   }
   html body .bc-layout > .bc-page-shell {
     display: grid !important;
-    grid-column: 2 !important;
-    grid-row: 1 !important;
+    flex: 1 1 0 !important;
+    grid-column: auto !important;
+    grid-row: auto !important;
     width: auto !important;
     min-width: 0 !important;
     max-width: none !important;
     margin: 0 !important;
-    align-self: start !important;
+    align-self: flex-start !important;
   }
 }
 
