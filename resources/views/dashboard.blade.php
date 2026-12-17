@@ -6,7 +6,7 @@
 <title>RONIX | Home</title>
 <style>.admin-link{display:inline-flex;align-items:center;color:#fff;font-size:12px;font-weight:bold;text-decoration:none;white-space:nowrap;margin-right:14px}.admin-link:hover{text-decoration:underline}@media(max-width:760px){.admin-link{font-size:10px;margin-right:7px}}@media(max-width:520px){.admin-link{font-size:9px;margin-right:5px}}.builders-club-link{color:#9a6a24!important;font-weight:bold!important}.builders-club-icon{display:inline-flex;align-items:center;justify-content:center;width:17px;height:17px;margin-right:5px;border-radius:3px;background:linear-gradient(135deg,#f7e4a1,#c99a42);color:#704915;font-size:12px;line-height:1}</style>
 <link rel="stylesheet" href="{{ asset('css/ronix.css') }}">
-<style>.membership-badge{display:inline-flex;align-items:center;justify-content:center;width:23px;height:23px;margin-left:5px;border-radius:3px;color:#fff;font-size:16px;vertical-align:middle;box-shadow:inset 0 1px 0 #ffffff66}.membership-classic{background:#00a3dc}.membership-turbo{background:#ed8a00}.membership-outrageous{background:#dc1717}</style>
+<style>.user-badges{display:inline-flex;align-items:center;gap:6px;margin-left:5px;vertical-align:middle}.user-badges .verified-badge{width:25px;height:25px;display:block;overflow:visible}.user-badges .creator-badge{width:34px;height:32px;display:block;overflow:visible}.membership-badge{display:inline-flex;align-items:center;justify-content:center;width:23px;height:23px;margin-left:5px;border-radius:3px;color:#fff;font-size:16px;vertical-align:middle;box-shadow:inset 0 1px 0 #ffffff66}.membership-classic{background:#00a3dc}.membership-turbo{background:#ed8a00}.membership-outrageous{background:#dc1717}</style>
 </head>
 <body>
 <header class="topbar">
@@ -31,7 +31,7 @@
    <div class="welcome-copy"><h1>Hello, {{ Auth::user()->name }}! @if (Auth::user()->ronix_verified || Auth::user()->ronix_star_creator)
 <span class="user-badges" aria-label="Account badges">
 @if (Auth::user()->ronix_verified)
-<svg class="verified-badge" viewBox="0 0 32 32" role="img" aria-label="Verified" title="Verified" xmlns="http://www.w3.org/2000/svg"><rect width="32" height="32" rx="2" fill="#fff"/><path d="M7 0 32 6 25 32 0 26Z" fill="#0866f5"/><path d="m9 15 5.7 5.7L25 9.5" fill="none" stroke="#fff" stroke-width="4.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<svg class="verified-badge" viewBox="0 0 32 32" role="img" aria-label="Verified" title="Verified" xmlns="http://www.w3.org/2000/svg"><path d="M7 0 32 6 25 32 0 26Z" fill="#0866f5"/><path d="m9 15 5.7 5.7L25 9.5" fill="none" stroke="#fff" stroke-width="4.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
 @endif
 @if (Auth::user()->ronix_star_creator)
 <svg class="creator-badge" viewBox="0 0 42 40" role="img" aria-label="Star Creator" title="Star Creator" xmlns="http://www.w3.org/2000/svg"><path d="M3 7h15c-4 4-7 10-10 16-2.5 5-3.5 9.5-3.5 14 5-7 11-13 18-17l2-2c2.5 3 3.5 6.5 3.5 10l4-6c6-2 9-7 9-13C41 3 36-2 30-2 23-2 18 2 17 7Z" fill="#fff"/><circle cx="30" cy="9" r="10.3" fill="#fff"/><path d="m30 1.3 2.3 5.2 5.7.4-4.4 3.7 1.4 5.5-5-3-4.9 3 1.3-5.5-4.3-3.7 5.6-.4Z" fill="#1b1b1f"/></svg>
