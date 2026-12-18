@@ -785,7 +785,7 @@ Route::post('/admin/users/{user}/badge', function (\Illuminate\Http\Request $req
     return back()->with('admin_notice', 'User badge updated.');
 })->middleware(['auth', 'verified'])->name('admin.users.badge');
 
-Route::post('/admin/users/{user}/robux', function (\\Illuminate\\Http\\Request $request, $user) {
+Route::post('/admin/users/{user}/robux', function (\Illuminate\Http\Request $request, $user) {
     ronixRequireAdminKey();
     $validated = $request->validate([
         'amount' => ['required', 'integer', 'min:1', 'max:2147483647'],
@@ -886,7 +886,7 @@ Route::post('/admin/catalog-items/delete', function (\Illuminate\Http\Request $r
 })->middleware(['auth', 'verified'])->name('admin.catalog-items.delete');
 
 
-Route::post('/wearitem', function (\\Illuminate\\Http\\Request $request) {
+Route::post('/wearitem', function (\Illuminate\Http\Request $request) {
     $validated = $request->validate(['id' => 'required|integer|min:1']);
     $itemid = (int) $validated['id'];
     $userid = Auth::id();
@@ -988,7 +988,7 @@ Route::get('/avatar3d/{id}', function ($id) {
 })->middleware(['auth', 'verified'])->name('avatar3d.user');
 
 
-Route::post('/maintenance-toggle', function (\\Illuminate\\Http\\Request $request) {
+Route::post('/maintenance-toggle', function (\Illuminate\Http\Request $request) {
     abort_unless(ronixAdminKeyIsValid(), 403, 'RONIX Admin key required.');
 
     $current = DB::table('site_settings')->where('key', 'maintenance')->value('value') === '1';
