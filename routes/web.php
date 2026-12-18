@@ -13,6 +13,7 @@ use Illuminate\Support\Facades\Http;
 |--------------------------------------------------------------------------
 */
 
+if (!function_exists('rainwayInput')) {
 function rainwayInput($data)
 {
     if (!is_scalar($data)) {
@@ -20,6 +21,7 @@ function rainwayInput($data)
     }
 
     return trim((string) $data);
+}
 }
 
 function ronixRobloxThumbnailUrl($assetId)
