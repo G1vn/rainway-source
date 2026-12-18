@@ -31,7 +31,7 @@
 <a href="#"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="7" width="16" height="15" rx="2"/><path d="M9 7V5a3 3 0 0 1 6 0v2M4 12h16"/></svg><span>Inventory</span></a>
 <a href="#"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16l-4-4M20 7l-4 4M20 17H4l4 4M4 17l4-4"/></svg><span>Trade</span></a>
 <a href="#"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M2 21v-2a7 7 0 0 1 14 0v2M16 15a5 5 0 0 1 6 5v1"/></svg><span>Groups</span></a>
-<a href="#"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8h12l2 13H4zM9 8V5a3 3 0 0 1 6 0v3"/></svg><span>Redeem</span></a>
+<a href="{{ route('redeem') }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8h12l2 13H4zM9 8V5a3 3 0 0 1 6 0v3"/></svg><span>Redeem</span></a>
 </nav>
   <div class="sidebar-bottom"><a class="ronix-upgrade-link" href="{{ route('builders-club') }}">Upgrade Now</a></div>
  </aside>
