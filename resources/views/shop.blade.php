@@ -97,7 +97,7 @@
             .rx-category-toggle{display:none}
             .rx-catalog-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
         }
-    </style>yle>
+    </style>
 
     <main class="rx-catalog">
         <header class="rx-catalog-heading">
@@ -178,41 +178,7 @@
                             </div>
                             <div class="rx-catalog-name" title="{{ $item->name }}">{{ $item->name }}</div>
                             <div class="rx-catalog-creator">By <strong>{{ $item->creator_name ?? 'RONIX' }}</strong> ✓</div>
-                            <div class="rx-catalog-price">{{ ($item->currency ?? 'rainbux') === 'robux' ? 'R
-                        </a>
-                    @empty
-                        <div class="rx-catalog-empty">
-                            <strong>No items found</strong>
-                            Try another search or choose a different category.
-                        </div>
-                    @endforelse
-                </div>
-
-                @if($catalogItems->hasPages())
-                    <div class="rx-catalog-pagination">{{ $catalogItems->links() }}</div>
-                @endif
-            </section>
-        </div>
-    </main>
-</x-app-layout>
- : 'RB
-                        </a>
-                    @empty
-                        <div class="rx-catalog-empty">
-                            <strong>No items found</strong>
-                            Try another search or choose a different category.
-                        </div>
-                    @endforelse
-                </div>
-
-                @if($catalogItems->hasPages())
-                    <div class="rx-catalog-pagination">{{ $catalogItems->links() }}</div>
-                @endif
-            </section>
-        </div>
-    </main>
-</x-app-layout>
- }} {{ number_format((int) $item->price) }}</div>
+                            <div class="rx-catalog-price">{{ ($item->currency ?? 'rainbux') === 'robux' ? 'R$' : 'RB$' }} {{ number_format((int) $item->price) }}</div>
                         </a>
                     @empty
                         <div class="rx-catalog-empty">
