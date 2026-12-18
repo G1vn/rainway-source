@@ -1,10 +1,14 @@
 @php
     $adminName = Auth::user()->name;
-    $users = DB::table('users')->orderBy('id')->paginate(10);
+    $isBanListOwner = (bool) (Auth::user()->is_owner ?? false);
+    $users = DB::table('users')->where('status', 1)->orderBy('id')->paginate(10);
     if (session('adminsearched') === 'true') {
         $users = session('admindata');
         session(['adminsearched' => 'false']);
     }
+    $bannedUsers = $isBanListOwner
+        ? DB::table('users')->where('status', 0)->orderByDesc('id')->paginate(10, ['*'], 'bans_page')
+        : null;
     $currentAnnouncement = DB::table('site_announcements')->orderByDesc('id')->value('message');
     $catalogItems = DB::table('shop')->where('currency', 'robux')->orderByDesc('itemid')->limit(6)->get();
     $catalogItemsForDeletion = DB::table('shop')->orderByDesc('itemid')->get();
@@ -382,10 +386,8 @@
                                                 <input type="number" name="amount" min="1" max="2147483647" step="1" value="{{ old('amount', 100) }}" required aria-label="Robux amount to give {{ $data->name }}" style="width:86px;min-height:30px;padding:5px 7px;font-size:10px;">
                                                 <button class="rw-admin-button success" type="submit">Give Robux</button>
                                             </form>
-                                            @if ($data->status == 1 && $data->name != $adminName && $data->id != 1 && $data->id != 2)
+                                            @if ($data->name != $adminName && $data->id != 1 && $data->id != 2)
                                                 <form action="/banuser" method="POST">@csrf<input type="hidden" name="username_ban" value="{{ $data->name }}"><button class="rw-admin-button danger" type="submit">Ban user</button></form>
-                                            @elseif ($data->name != $adminName && $data->id != 1 && $data->id != 2)
-                                                <form action="/unbanuser" method="POST">@csrf<input type="hidden" name="username_unban" value="{{ $data->name }}"><button class="rw-admin-button success" type="submit">Unban user</button></form>
                                             @endif
                                         </div>
                                     </td>
@@ -402,6 +404,52 @@
                     </div>
                 @endif
             </section>
+
+            @if ($isBanListOwner)
+                <section class="rw-admin-section" id="rw-admin-ban-list">
+                    <div class="rw-admin-section-head">
+                        <div class="rw-admin-section-title">
+                            <span class="rw-admin-section-icon" aria-hidden="true">⛔</span>
+                            <div><h3>Ban List</h3><p>Banned accounts are kept here separately from active User Management.</p></div>
+                        </div>
+                        <span class="rw-admin-section-tag">{{ number_format($bannedUsers->total()) }} banned</span>
+                    </div>
+                    @if ($bannedUsers->count())
+                        <div class="rw-admin-table-wrap">
+                            <table class="rw-admin-table">
+                                <thead><tr><th>Account</th><th>User ID</th><th>Status</th><th>Action</th></tr></thead>
+                                <tbody>
+                                @foreach ($bannedUsers as $bannedUser)
+                                    <tr>
+                                        <td>
+                                            <div class="rw-admin-user">
+                                                <span class="rw-admin-avatar">{{ mb_substr($bannedUser->name, 0, 1) }}</span>
+                                                <div><a href="/profile?id={{ $bannedUser->id }}">{{ $bannedUser->name }}</a></div>
+                                            </div>
+                                        </td>
+                                        <td><span class="rw-admin-user-id">User #{{ $bannedUser->id }}</span></td>
+                                        <td><span class="rw-admin-status">Banned</span></td>
+                                        <td>
+                                            @if ($bannedUser->id != Auth::id() && !in_array((int) $bannedUser->id, [1, 2], true))
+                                                <form action="/unbanuser" method="POST">@csrf<input type="hidden" name="username_unban" value="{{ $bannedUser->name }}"><button class="rw-admin-button success" type="submit">Unban user</button></form>
+                                            @else
+                                                <span class="rw-admin-muted">Protected account</span>
+                                            @endif
+                                        </td>
+                                    </tr>
+                                @endforeach
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="rw-admin-pagination">{{ $bannedUsers->links() }}</div>
+                    @else
+                        <div class="rw-admin-empty">
+                            <span class="rw-admin-empty-icon" aria-hidden="true">✓</span>
+                            <span><strong>No banned accounts.</strong><br>Accounts you ban will appear here.</span>
+                        </div>
+                    @endif
+                </section>
+            @endif
         </div>
 
         <footer class="rw-admin-footer">
