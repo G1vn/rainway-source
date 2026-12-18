@@ -73,7 +73,7 @@
                 <a href="{{ route('settings') }}" title="Settings" aria-label="Settings"
                    style="display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;color:#333;background:#f2f2f2;border:1px solid #ccc;border-radius:4px;text-decoration:none;font-size:22px;line-height:1;">
                     ⚙
-                </a>            </a>
+                </a>
             </div>
 
             <!-- Hamburger -->
@@ -134,6 +134,15 @@
             </div>
         @endif
         
+        <div class="pt-2 pb-3 space-y-1" style="display:flex;align-items:center;gap:18px;padding-left:16px;">
+            <a href="#" onclick="return false;" aria-label="Notifications" title="Notifications" style="display:inline-flex;align-items:center;gap:6px;color:#555;text-decoration:none;">
+                <span aria-hidden="true">🔔</span><span style="font-size:12px;color:#e53935;font-weight:700;">0</span>
+            </a>
+            <span style="color:#0875ad;font-weight:800;">R$</span>
+            <span style="color:#333;">{{ number_format((int) Auth::user()->ronix_robux) }}</span>
+            <a href="{{ route('settings') }}" title="Settings" aria-label="Settings" style="display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;color:#333;background:#f2f2f2;border:1px solid #ccc;border-radius:4px;text-decoration:none;font-size:20px;">⚙</a>
+        </div>
+
         <!-- Responsive Settings Options -->
         <div class="pt-4 pb-1 border-t border-gray-200">
             <div class="px-4">
