@@ -8,5 +8,5 @@
 <div class="redeem-wrap"><div class="redeem-card"><span class="redeem-kicker">RONIX REWARDS</span><h1>Redeem Codes</h1><p>Have a RONIX code? Enter it below to claim your reward.</p>
 @if(session('redeem_success'))<div class="redeem-alert redeem-ok">{{ session('redeem_success') }}</div>@endif
 @if($errors->has('code'))<div class="redeem-alert redeem-error">{{ $errors->first('code') }}</div>@endif
-<form class="redeem-form" action="{{ route('redeem.submit') }}" method="POST">@csrf<input type="text" name="code" maxlength="64" placeholder="ENTER CODE" autocomplete="off" required><button type="submit">Redeem</button></form>
+<form class="redeem-form" action="{{ route('redeem.submit') }}" method="POST">@csrf<input type="text" name="code" maxlength="64" placeholder="ENTER CODE" autocomplete="off" required><button type="submit" style="appearance:none!important;-webkit-appearance:none!important;background:#087fbd!important;background-color:#087fbd!important;background-image:none!important;color:#ffffff!important;border:1px solid #06699d!important;border-radius:9px!important;box-shadow:none!important;text-decoration:none!important;">Redeem</button></form>
 <p class="redeem-foot">Each code can only be used once per account. Codes may expire or have limited uses.</p></div></div></body></html>
