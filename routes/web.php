@@ -77,6 +77,17 @@ function ronixRequireAdminKey()
     abort_unless(ronixAdminKeyIsValid(), 403, 'RONIX Admin key required.');
 }
 
+/**
+ * Restrict owner-only moderation tools to accounts explicitly marked as owners.
+ */
+if (!function_exists('ronixRequireOwner')) {
+    function ronixRequireOwner()
+    {
+        $user = Auth::user();
+        abort_unless($user && (bool) ($user->is_owner ?? false), 403, 'RONIX owner access required.');
+    }
+}
+
 Route::any('/', function () {
     return view('welcome');
 });
@@ -391,6 +402,7 @@ Route::any('/adminsearch', function () {
 
     if ($q != '') {
         $users = DB::table('users')
+            ->where('status', 1)
             ->where('name', 'LIKE', '%' . $q . '%')
             ->paginate(10);
 
@@ -429,6 +441,7 @@ Route::post('/banuser', function () {
 
 Route::post('/unbanuser', function () {
     ronixRequireAdminKey();
+    ronixRequireOwner();
 
     $username = rainwayInput($_POST['username_unban'] ?? '');
 
