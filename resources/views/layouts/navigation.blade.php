@@ -62,7 +62,7 @@
             <!-- Classic RONIX top-right account controls -->
             <div class="hidden sm:flex sm:items-center sm:ml-6" style="gap:10px;">
                 <a href="#" title="Notifications" aria-label="Notifications" onclick="return false;"
-                   style="position:relative;display:inline-flex;align-items:center;justify-content:center;width:28px;height:32px;color:#fff;text-decoration:none;">
+                   style="position:relative;display:inline-flex;align-items:center;justify-content:center;width:28px;height:32px;color:#555;text-decoration:none;">
                     <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">
                         <path d="M12 22a2.25 2.25 0 0 0 2.24-2h-4.48A2.25 2.25 0 0 0 12 22Zm7-6-1.5-2V10a5.5 5.5 0 0 0-4.5-5.41V4a1 1 0 1 0-2 0v.59A5.5 5.5 0 0 0 6.5 10v4L5 16v1h14v-1Z"/>
                     </svg>
