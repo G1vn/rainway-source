@@ -25,7 +25,18 @@
         </div>
     </x-slot>
 
-    <div class="rw-admin-page">
+    <div class="rw-admin-page"><section class="rw-admin-section" style="margin-bottom:18px">
+<div class="rw-admin-section-head"><div class="rw-admin-section-title"><div class="rw-admin-section-icon">%</div><div><h3>Create Redeem Code</h3><p>Create a Robux code users can claim once per account.</p></div></div></div>
+@if(session('admin_notice'))<div class="rw-admin-alert">{{ session('admin_notice') }}</div>@endif
+@if($errors->any())<div class="rw-admin-error">@foreach($errors->all() as $error)<div>{{ $error }}</div>@endforeach</div>@endif
+<form method="POST" action="{{ route('admin.redeem-codes.store') }}">@csrf
+<div class="rw-admin-form-grid">
+<div class="rw-admin-field"><label for="redeem-code">Code</label><input id="redeem-code" type="text" name="code" maxlength="64" placeholder="WELCOME100" required></div>
+<div class="rw-admin-field"><label for="redeem-reward">Robux reward</label><input id="redeem-reward" type="number" name="reward_amount" min="1" max="100000000" value="100" required></div>
+<div class="rw-admin-field"><label for="redeem-limit">Maximum uses (optional)</label><input id="redeem-limit" type="number" name="max_uses" min="1" placeholder="Unlimited"></div>
+<div class="rw-admin-field"><label for="redeem-expiry">Expiry date (optional)</label><input id="redeem-expiry" type="datetime-local" name="expires_at"></div></div>
+<div class="rw-admin-inline-actions"><span class="rw-admin-field-hint">Codes are case-insensitive; each account can redeem each code once.</span><button class="rw-admin-button primary" type="submit">Create Code</button></div>
+</form></section>
         <style>
             .rw-admin-page{--rw-ink:#172033;--rw-muted:#718096;--rw-line:#e5e9f0;--rw-red:#e3484d;--rw-red-dark:#c9363d;--rw-bg:#f4f6fa;max-width:1360px;margin:0 auto;padding:24px 22px 54px;color:var(--rw-ink)}
             .rw-admin-page *{box-sizing:border-box}
