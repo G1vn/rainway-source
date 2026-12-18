@@ -94,14 +94,13 @@
     <main class="rx-catalog">
         <header class="rx-catalog-heading">
             <div>
-                <h1>Marketplace</h1>
-                <p class="rx-catalog-subtitle">Discover items and customize your avatar.</p>
+                <h1>Catalog</h1>
             </div>
         </header>
 
         <div class="rx-catalog-layout">
             <aside class="rx-catalog-sidebar" aria-label="Marketplace categories">
-                <h2>Browse</h2>
+                <h2>Category</h2>
                 @foreach($catalogCategories as $key => $label)
                     <a class="rx-category-link {{ ($filter === $key || ($key === 'all' && $filter === '')) ? 'active' : '' }}"
                        href="{{ url('/shop') }}{{ $key === 'all' ? '' : '?filter=' . $key }}{{ $search !== '' ? ($key === 'all' ? '?' : '&') . 'q=' . urlencode($search) : '' }}">
@@ -113,7 +112,7 @@
             <section class="rx-catalog-main">
                 <div class="rx-catalog-toolbar">
                     <form class="rx-catalog-search" action="{{ route('itemsearch') }}" method="GET" role="search">
-                        <input type="text" name="q" value="{{ $search }}" placeholder="Search the marketplace..." aria-label="Search catalog">
+                        <input type="text" name="q" value="{{ $search }}" placeholder="Search" aria-label="Search catalog">
                         @if($filter !== '')<input type="hidden" name="filter" value="{{ $filter }}">@endif
                         <button type="submit" aria-label="Search">⌕</button>
                     </form>
@@ -124,7 +123,8 @@
                     </select>
                 </div>
 
-                <p class="rx-catalog-results">{{ $catalogItems->total() }} items</p>
+                <div class="rx-catalog-sectionline"><span class="rx-catalog-breadcrumb">{{ $filter !== '' ? ucfirst(str_replace(['-'], ' ', $filter)) : 'Featured' }} &gt; All</span></div>
+                <p class="rx-catalog-results">1 - {{ $catalogItems->count() }} of {{ $catalogItems->total() }} Results</p>
 
                 <div class="rx-catalog-grid" aria-label="Marketplace items">
                     @forelse($catalogItems as $item)
