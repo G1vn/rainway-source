@@ -61,6 +61,13 @@
 
             <!-- Classic RONIX top-right account controls -->
             <div class="hidden sm:flex sm:items-center sm:ml-6" style="gap:10px;">
+                <a href="#" title="Notifications" aria-label="Notifications" onclick="return false;"
+                   style="position:relative;display:inline-flex;align-items:center;justify-content:center;width:28px;height:32px;color:#fff;text-decoration:none;">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">
+                        <path d="M12 22a2.25 2.25 0 0 0 2.24-2h-4.48A2.25 2.25 0 0 0 12 22Zm7-6-1.5-2V10a5.5 5.5 0 0 0-4.5-5.41V4a1 1 0 1 0-2 0v.59A5.5 5.5 0 0 0 6.5 10v4L5 16v1h14v-1Z"/>
+                    </svg>
+                    <span style="position:absolute;top:1px;right:0;min-width:12px;height:12px;padding:0 2px;border-radius:7px;background:#e53935;color:#fff;font-size:9px;line-height:12px;text-align:center;font-weight:700;">0</span>
+                </a>
                 <span style="color:#0875ad;font-weight:800;">R$</span>
                 <span style="color:#333;">{{ number_format((int) Auth::user()->ronix_robux) }}</span>
                 <a href="{{ route('settings') }}" title="Settings" aria-label="Settings"
