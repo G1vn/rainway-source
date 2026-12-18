@@ -59,52 +59,17 @@
                 @endif
             </div>
 
-            <!-- Settings Dropdown -->
-            <div class="hidden sm:flex sm:items-center sm:ml-6">
-                <div style="position: relative; right: 20px; color:#0875ad; font-weight:800;">
-                    R$
-                </div>
-                <div style="position: relative; right: 16px;">
-                    <a>{{ number_format((int) Auth::user()->ronix_robux) }}</a>
-                </div>
-                <x-dropdown align="right" width="48">
-                    <x-slot name="trigger">
-                        <button class="flex items-center text-sm font-medium text-gray-500 hover:text-gray-700 hover:border-gray-300 focus:outline-none focus:text-gray-700 focus:border-gray-300 transition duration-150 ease-in-out">
-                            <div>{{ Auth::user()->name }}</div>
-
-                            <div class="ml-1">
-                                <svg class="fill-current h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20">
-                                    <path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd" />
-                                </svg>
-                            </div>
-                        </button>
-                    </x-slot>
-
-                    <x-slot name="content">
-                        <x-dropdown-link :href="route('settings')">
-                            {{ __('Settings') }}
-                        </x-dropdown-link>
-
-                        <!-- Authentication -->
-                        <form method="POST" action="{{ route('logout') }}">
-                            @csrf
-
-                            <x-dropdown-link :href="route('logout')"
-                                    onclick="event.preventDefault();
-                                                this.closest('form').submit();">
-                                {{ __('Log Out') }}
-                            </x-dropdown-link>
-                        </form>
-                        
-                        <!-- Discord Link -->
-                        <x-dropdown-link href="https://discord.gg/B7KsMcEY4A">
-                            {{ __('Discord') }}
-                        </x-dropdown-link>
-                    </x-slot>
-                </x-dropdown>
+            <!-- Classic RONIX top-right account controls -->
+            <div class="hidden sm:flex sm:items-center sm:ml-6" style="gap:10px;">
+                <span style="color:#0875ad;font-weight:800;">R$</span>
+                <span style="color:#333;">{{ number_format((int) Auth::user()->ronix_robux) }}</span>
+                <a href="{{ route('settings') }}" title="Settings" aria-label="Settings"
+                   style="display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;color:#fff;background:transparent;text-decoration:none;">
+                    <svg viewBox="0 0 24 24" width="21" height="21" fill="currentColor" aria-hidden="true">
+                        <path d="M19.14 12.94c.04-.31.06-.62.06-.94s-.02-.63-.07-.94l2.03-1.58a.5.5 0 0 0 .12-.64l-1.92-3.32a.5.5 0 0 0-.61-.22l-2.39.96a7.2 7.2 0 0 0-1.63-.95l-.36-2.54A.49.49 0 0 0 13.88 2h-3.76a.49.49 0 0 0-.49.41L9.27 4.95c-.59.23-1.14.55-1.63.95l-2.39-.96a.5.5 0 0 0-.61.22L2.72 8.48a.5.5 0 0 0 .12.64l2.03 1.58a6.2 6.2 0 0 0 0 1.88l-2.03 1.58a.5.5 0 0 0-.12.64l1.92 3.32c.12.21.37.3.61.22l2.39-.96c.49.4 1.04.72 1.63.95l.36 2.54c.04.24.24.41.49.41h3.76c.25 0 .45-.17.49-.41l.36-2.54c.59-.23 1.14-.55 1.63-.95l2.39.96c.24.09.49-.01.61-.22l1.92-3.32a.5.5 0 0 0-.12-.64l-2.02-1.58ZM12 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7Z"/>
+                    </svg>
+                </a>
             </div>
-
-            
 
             <!-- Hamburger -->
             <div class="-mr-2 flex items-center sm:hidden">
