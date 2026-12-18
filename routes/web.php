@@ -79,6 +79,61 @@ Route::any('/', function () {
     return view('welcome');
 });
 
+
+Route::get('/redeem', function () {
+    return view('redeem');
+})->middleware(['auth', 'verified'])->name('redeem');
+
+Route::post('/redeem', function (\Illuminate\Http\Request $request) {
+    $validated = $request->validate(['code' => ['required', 'string', 'max:64']]);
+    $codeText = strtoupper(trim($validated['code']));
+    $userId = Auth::id();
+
+    $reward = DB::transaction(function () use ($codeText, $userId) {
+        $code = DB::table('ronix_redeem_codes')->where('code', $codeText)->lockForUpdate()->first();
+        if (!$code || !$code->is_active) {
+            throw \Illuminate\Validation\ValidationException::withMessages(['code' => 'That code is invalid or inactive.']);
+        }
+        if ($code->expires_at && now()->greaterThan(\Illuminate\Support\Carbon::parse($code->expires_at))) {
+            throw \Illuminate\Validation\ValidationException::withMessages(['code' => 'That code has expired.']);
+        }
+        if ($code->max_uses !== null && (int) $code->uses >= (int) $code->max_uses) {
+            throw \Illuminate\Validation\ValidationException::withMessages(['code' => 'That code has reached its redemption limit.']);
+        }
+        if (DB::table('ronix_redeem_code_uses')->where('code_id', $code->id)->where('user_id', $userId)->exists()) {
+            throw \Illuminate\Validation\ValidationException::withMessages(['code' => 'You have already redeemed that code.']);
+        }
+        DB::table('ronix_redeem_code_uses')->insert(['code_id' => $code->id, 'user_id' => $userId, 'created_at' => now()]);
+        DB::table('ronix_redeem_codes')->where('id', $code->id)->increment('uses');
+        DB::table('users')->where('id', $userId)->increment('ronix_robux', (int) $code->reward_amount);
+        return (int) $code->reward_amount;
+    });
+
+    return redirect()->route('redeem')->with('redeem_success', 'Code redeemed! ' . number_format($reward) . ' Robux added to your balance.');
+})->middleware(['auth', 'verified', 'throttle:10,1'])->name('redeem.submit');
+
+Route::post('/admin/redeem-codes', function (\Illuminate\Http\Request $request) {
+    ronixRequireAdminKey();
+    $values = $request->validate([
+        'code' => ['required', 'string', 'min:3', 'max:64', 'regex:/^[A-Za-z0-9_-]+$/', 'unique:ronix_redeem_codes,code'],
+        'reward_amount' => ['required', 'integer', 'min:1', 'max:100000000'],
+        'max_uses' => ['nullable', 'integer', 'min:1', 'max:1000000'],
+        'expires_at' => ['nullable', 'date', 'after:now'],
+    ]);
+    DB::table('ronix_redeem_codes')->insert([
+        'code' => strtoupper(trim($values['code'])),
+        'reward_amount' => (int) $values['reward_amount'],
+        'max_uses' => $values['max_uses'] ?? null,
+        'uses' => 0,
+        'expires_at' => $values['expires_at'] ?? null,
+        'is_active' => true,
+        'created_at' => now(),
+        'updated_at' => now(),
+    ]);
+    return redirect()->route('adminpanel')->with('admin_notice', 'Redeem code created.');
+})->middleware(['auth', 'verified'])->name('admin.redeem-codes.store');
+
+
 Route::any('/dashboard', function () {
     return view('dashboard');
 })->middleware(['auth', 'verified'])->name('dashboard');
