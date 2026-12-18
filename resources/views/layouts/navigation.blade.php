@@ -64,7 +64,7 @@
                 <span style="color:#0875ad;font-weight:800;">R$</span>
                 <span style="color:#333;">{{ number_format((int) Auth::user()->ronix_robux) }}</span>
                 <a href="{{ route('settings') }}" title="Settings" aria-label="Settings"
-                   style="display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;color:#fff;background:transparent;text-decoration:none;">
+                   style="display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;color:#555;background:transparent;text-decoration:none;">
                     <svg viewBox="0 0 24 24" width="21" height="21" fill="currentColor" aria-hidden="true">
                         <path d="M19.14 12.94c.04-.31.06-.62.06-.94s-.02-.63-.07-.94l2.03-1.58a.5.5 0 0 0 .12-.64l-1.92-3.32a.5.5 0 0 0-.61-.22l-2.39.96a7.2 7.2 0 0 0-1.63-.95l-.36-2.54A.49.49 0 0 0 13.88 2h-3.76a.49.49 0 0 0-.49.41L9.27 4.95c-.59.23-1.14.55-1.63.95l-2.39-.96a.5.5 0 0 0-.61.22L2.72 8.48a.5.5 0 0 0 .12.64l2.03 1.58a6.2 6.2 0 0 0 0 1.88l-2.03 1.58a.5.5 0 0 0-.12.64l1.92 3.32c.12.21.37.3.61.22l2.39-.96c.49.4 1.04.72 1.63.95l.36 2.54c.04.24.24.41.49.41h3.76c.25 0 .45-.17.49-.41l.36-2.54c.59-.23 1.14-.55 1.63-.95l2.39.96c.24.09.49-.01.61-.22l1.92-3.32a.5.5 0 0 0-.12-.64l-2.02-1.58ZM12 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7Z"/>
                     </svg>
