@@ -204,6 +204,19 @@ Route::any('/settings', function () {
     return view('settings');
 })->middleware(['auth', 'verified'])->name('settings');
 
+Route::post('/settings/password', function (\\Illuminate\\Http\\Request $request) {
+    $validated = $request->validate([
+        'current_password' => ['required', 'current_password'],
+        'password' => ['required', 'string', 'min:8', 'confirmed'],
+    ]);
+
+    DB::table('users')->where('id', Auth::id())->update([
+        'password' => \\Illuminate\\Support\\Facades\\Hash::make($validated['password']),
+    ]);
+
+    return redirect()->route('settings')->with('settings_notice', 'Your password has been updated.');
+})->middleware(['auth', 'verified', 'throttle:5,1'])->name('settings.password');
+
 Route::any('/avatar', function () {
     return view('avatar');
 })->middleware(['auth', 'verified'])->name('avatar');
