@@ -15,13 +15,13 @@
   <nav class="top-nav"><a href="#">Games</a><a href="{{ route('shop') }}">Catalog</a><a href="#">Develop</a></nav>
   <div class="search" role="search"><input type="search" aria-label="Search RONIX" placeholder="Search"><button type="button" aria-label="Submit search">⌕</button></div>
   <a class="admin-link" href="{{ route('adminpanel') }}" aria-label="Admin">Admin</a>
-  <div class="currency-balances" style="display:flex;align-items:center;gap:14px;">
-   <a href="#" onclick="return false;" title="Notifications" aria-label="Notifications" style="position:relative;display:inline-flex;align-items:center;justify-content:center;width:30px;height:32px;color:#fff;text-decoration:none;">
+  <div class="currency-balances" style="display:flex!important;align-items:center;justify-content:flex-end;gap:14px;flex:0 0 auto;min-width:max-content;visibility:visible!important;opacity:1!important;">
+   <a href="#" onclick="return false;" title="Notifications" aria-label="Notifications" style="position:relative;display:inline-flex!important;align-items:center;justify-content:center;flex:0 0 30px;width:30px;height:32px;color:#fff;text-decoration:none;visibility:visible!important;">
     <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M12 22a2.25 2.25 0 0 0 2.24-2h-4.48A2.25 2.25 0 0 0 12 22Zm7-6-1.5-2V10a5.5 5.5 0 0 0-4.5-5.41V4a1 1 0 1 0-2 0v.59A5.5 5.5 0 0 0 6.5 10v4L5 16v1h14v-1Z"/></svg>
     <span style="position:absolute;top:0;right:0;min-width:12px;height:12px;padding:0 2px;border-radius:7px;background:#e53935;color:#fff;font-size:9px;line-height:12px;text-align:center;font-weight:700;">0</span>
    </a>
    <a class="currency-link robux-link" href="#"><span class="robux-circle">R$</span><span class="robux-amount">{{ number_format((int) Auth::user()->ronix_robux) }}</span></a>
-   <a href="{{ route('settings') }}" title="Settings" aria-label="Settings" style="display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;color:#333;background:#f2f2f2;border:1px solid #ccc;border-radius:4px;text-decoration:none;font-size:22px;line-height:1;">⚙</a>
+   <a href="{{ route('settings') }}" title="Settings" aria-label="Settings" style="display:inline-flex!important;align-items:center;justify-content:center;flex:0 0 34px;width:34px;height:34px;color:#333;background:#f2f2f2;border:1px solid #ccc;border-radius:4px;text-decoration:none;font-size:22px;line-height:1;visibility:visible!important;">⚙</a>
   </div>
  </div>
 </header>
