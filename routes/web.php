@@ -211,9 +211,14 @@ Route::any('/shop', function () {
     return view('shop');
 })->middleware(['auth', 'verified'])->name('shop');
 
-Route::any('/settings', function () {
-    return view('settings');
+Route::get('/settings', function () {
+    return redirect()->route('settings.section', ['section' => 'account']);
 })->middleware(['auth', 'verified'])->name('settings');
+
+Route::get('/settings/{section}', function ($section) {
+    abort_unless(in_array($section, ['account', 'security', 'social', 'privacy', 'billing'], true), 404);
+    return view('settings', ['section' => $section]);
+})->middleware(['auth', 'verified'])->name('settings.section');
 
 Route::post('/settings/password', function (\Illuminate\Http\Request $request) {
     $validated = $request->validate([
