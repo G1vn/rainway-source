@@ -30,9 +30,8 @@
             .rx-avatar{width:104px;height:104px;object-fit:cover;background:#e5e5e5;border-radius:50%;border:1px solid #d5d5d5}
             .rx-identity{min-width:0;flex:1}
             .rx-name{font-size:25px;font-weight:700;margin:0 0 5px;overflow-wrap:anywhere}
-            .rx-verified{display:inline-flex;align-items:center;justify-content:center;margin-left:6px;width:17px;height:17px;border-radius:50%;background:#0879bd;color:#fff;font-size:11px;vertical-align:middle}
             .rx-membership{display:block;color:#0879bd;font-size:12px;font-weight:600;margin:0 0 12px}
-            .rx-verified{display:inline-block;margin-left:6px;color:#0879bd;font-size:13px;vertical-align:middle}
+            .rx-verified{display:inline-block;margin-left:6px;color:#0879bd;font-size:15px;font-weight:700;line-height:1;vertical-align:middle}
             .rx-stats{display:flex;gap:30px;flex-wrap:wrap}
             .rx-stat{text-align:center;min-width:54px}.rx-stat span{display:block;color:#999;font-size:12px}.rx-stat strong{display:block;color:#0879bd;font-size:14px;font-weight:400;margin-top:4px}
             .rx-profile-tabs{display:flex;margin:10px 0 7px;border-bottom:3px solid #0879bd}
