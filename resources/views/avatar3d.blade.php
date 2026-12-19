@@ -85,11 +85,12 @@
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     wrap.innerHTML = "";
     wrap.appendChild(renderer.domElement);
-    scene.add(new THREE.HemisphereLight(0xffffff, 0x8794a5, 1.35));
+    scene.add(new THREE.AmbientLight(0xffffff, 1.8));
+    scene.add(new THREE.HemisphereLight(0xffffff, 0x8794a5, 1.1));
     const keyLight = new THREE.DirectionalLight(0xffffff, 1.1);
-    keyLight.position.set(-5, 8, 10); scene.add(keyLight);
+    keyLight.position.set(-5, 8, 10); keyLight.intensity = 1.6; scene.add(keyLight);
     const fillLight = new THREE.DirectionalLight(0xffffff, 0.55);
-    fillLight.position.set(5, 3, -7); scene.add(fillLight);
+    fillLight.position.set(5, 3, -7); fillLight.intensity = 0.9; scene.add(fillLight);
     const character = new THREE.Group();
     scene.add(character);
     const wait = ms => new Promise(resolve => window.setTimeout(resolve, ms));
@@ -123,16 +124,31 @@
             if (!detailsResponse.ok) throw new Error("Could not retrieve the Roblox avatar model details.");
             const details = await detailsResponse.json();
             if (!details.obj || !details.mtl || !details.aabb || !details.camera) throw new Error("Roblox returned incomplete 3D avatar data.");
-            const materialLoader = new THREE.MTLLoader();
+            const assetManager = new THREE.LoadingManager();
+            assetManager.setURLModifier(url => {
+                const cleanUrl = String(url).split(/[?#]/)[0];
+                const hash = cleanUrl.substring(cleanUrl.lastIndexOf("/") + 1);
+                return cdnUrl(hash);
+            });
+            const materialLoader = new THREE.MTLLoader(assetManager);
             materialLoader.setCrossOrigin("anonymous");
             const materials = await loadWith(materialLoader, cdnUrl(details.mtl));
-            materials.manager.setURLModifier(url => cdnUrl(String(url).split("/").pop().split("?")[0]));
+            materials.preload();
+            // MTLLoader creates the materials during preload, so change alpha and texture
+            // settings only after preload has populated materials.materials.
             Object.keys(materials.materials).forEach(name => {
                 const material = materials.materials[name];
-                material.transparent = false; material.opacity = 1; material.alphaMap = null; material.needsUpdate = true;
+                material.transparent = false;
+                material.opacity = 1;
+                material.alphaMap = null;
+                material.alphaTest = 0;
+                if (material.map) {
+                    material.map.encoding = THREE.sRGBEncoding;
+                    material.map.needsUpdate = true;
+                }
+                material.needsUpdate = true;
             });
-            materials.preload();
-            const objectLoader = new THREE.OBJLoader();
+            const objectLoader = new THREE.OBJLoader(assetManager);
             objectLoader.setMaterials(materials);
             const object = await loadWith(objectLoader, cdnUrl(details.obj));
             const min = details.aabb.min, max = details.aabb.max;

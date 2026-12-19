@@ -18,21 +18,6 @@
             <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
                 <div class="p-6 bg-white border-b border-gray-200">
                     Welcome to the avatar page! Here you can customize your character to your liking!
-            <div class="card" style="margin:16px 0;padding:18px;border:1px solid #ddd;">
-                <h3 style="font-size:18px;font-weight:600;margin-bottom:10px;">Body Type</h3>
-                <p style="color:#666;margin-bottom:12px;">Choose your classic Roblox-style body. Your selection is saved to your account.</p>
-                <form method="POST" action="{{ route('avatar.body-type') }}" style="display:flex;gap:12px;flex-wrap:wrap;">
-                    @csrf
-                    <label style="border:1px solid #bbb;border-radius:5px;padding:12px;cursor:pointer;">
-                        <input type="radio" name="body_type" value="man" {{ ($userBodyType ?? 'man') === 'man' ? 'checked' : '' }}> Man
-                    </label>
-                    <label style="border:1px solid #bbb;border-radius:5px;padding:12px;cursor:pointer;">
-                        <input type="radio" name="body_type" value="girl" {{ ($userBodyType ?? 'man') === 'girl' ? 'checked' : '' }}> Girl
-                    </label>
-                    <button type="submit" class="btn btn-primary" style="background:#0875ad;border-color:#0875ad;">Save Body Type</button>
-                </form>
-            </div>
-
                 </div>
             </div>
 
