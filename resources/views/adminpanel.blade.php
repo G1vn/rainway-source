@@ -6,8 +6,21 @@
         $users = session('admindata');
         session(['adminsearched' => 'false']);
     }
+    $banSearch = trim((string) request()->query('ban_search', ''));
     $bannedUsers = $isBanListOwner
-        ? DB::table('users')->where('status', 0)->orderByDesc('id')->paginate(10, ['*'], 'bans_page')
+        ? DB::table('users')
+            ->where('status', 0)
+            ->when($banSearch !== '', function ($query) use ($banSearch) {
+                $query->where(function ($searchQuery) use ($banSearch) {
+                    $searchQuery->where('name', 'like', '%' . $banSearch . '%');
+                    if (ctype_digit($banSearch)) {
+                        $searchQuery->orWhere('id', (int) $banSearch);
+                    }
+                });
+            })
+            ->orderByDesc('id')
+            ->paginate(10, ['*'], 'bans_page')
+            ->appends(['ban_search' => $banSearch])
         : null;
     $currentAnnouncement = DB::table('site_announcements')->orderByDesc('id')->value('message');
     $catalogItems = DB::table('shop')->where('currency', 'robux')->orderByDesc('itemid')->limit(6)->get();
@@ -414,6 +427,13 @@
                         </div>
                         <span class="rw-admin-section-tag">{{ number_format($bannedUsers->total()) }} banned</span>
                     </div>
+                    <form method="GET" action="{{ route('adminpanel') }}#rw-admin-ban-list" class="rw-admin-search" style="margin-bottom:15px">
+                        <input type="search" name="ban_search" value="{{ $banSearch }}" placeholder="Search banned username or user ID..." aria-label="Search the ban list">
+                        <button class="rw-admin-button primary" type="submit">Search</button>
+                        @if ($banSearch !== '')
+                            <a class="rw-admin-button soft" href="{{ route('adminpanel') }}#rw-admin-ban-list">Clear</a>
+                        @endif
+                    </form>
                     @if ($bannedUsers->count())
                         <div class="rw-admin-table-wrap">
                             <table class="rw-admin-table">
