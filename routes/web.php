@@ -1073,9 +1073,21 @@ Route::post('/admin/catalog-items/delete', function (\Illuminate\Http\Request $r
     $validated = $request->validate([
         'item_id' => 'required|integer|min:1',
     ]);
-    $deleted = DB::table('shop')->where('itemid', (int) $validated['item_id'])->delete();
-    abort_unless($deleted, 404);
-    return redirect('/adminpanel#rw-admin-catalog')->with('admin_notice', 'Catalog item deleted.');
+    $itemId = (int) $validated['item_id'];
+
+    // Removing a catalog listing also removes every user's owned copy so
+    // deleted items cannot remain in inventories or equipped-avatar records.
+    $removedCopies = DB::transaction(function () use ($itemId) {
+        $item = DB::table('shop')->where('itemid', $itemId)->lockForUpdate()->first();
+        abort_unless($item, 404);
+
+        DB::table('owneditems')->where('itemid', $itemId)->delete();
+        DB::table('shop')->where('itemid', $itemId)->delete();
+
+        return true;
+    });
+
+    return redirect('/adminpanel#rw-admin-catalog')->with('admin_notice', 'Catalog item and all owned copies deleted from inventories.');
 })->middleware(['auth', 'verified'])->name('admin.catalog-items.delete');
 
 
