@@ -42,9 +42,18 @@ body {
             @include('partials.site-announcement')
 
             <!-- Page Content -->
-            <main>
-                {{ $slot }}
-            </main>
+            @if (request()->routeIs('profile'))
+                <main>
+                    {{ $slot }}
+                </main>
+            @else
+                <div class="site-wrap ronix-app-shell">
+                    @include('partials.ronix-sidebar')
+                    <main class="content">
+                        {{ $slot }}
+                    </main>
+                </div>
+            @endif
             
             <?php
                 $isroute = request()->routeIs('profile');

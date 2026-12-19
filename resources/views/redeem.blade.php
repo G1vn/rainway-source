@@ -27,7 +27,9 @@ body{background:#e5e5e5;color:#242424;font-family:Arial,Helvetica,sans-serif}
 </head>
 <body>
 @include('partials.ronix-header')
-<main class="redeem-wrap">
+<div class="site-wrap ronix-standalone-shell">
+ @include('partials.ronix-sidebar')
+ <main class="content redeem-wrap">
  <section class="redeem-card">
   <h1>Redeem RONIX Codes</h1>
   <p class="redeem-intro">Enter your gift card or promo code below.</p>
@@ -45,6 +47,7 @@ body{background:#e5e5e5;color:#242424;font-family:Arial,Helvetica,sans-serif}
    <button class="redeem-submit" type="submit">Redeem</button>
   </form>
  </section>
-</main>
+ </main>
+</div>
 </body>
 </html>
