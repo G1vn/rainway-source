@@ -18,9 +18,6 @@
                     $socialLinks[$label] = $url;
                 }
             }
-            $profileBadges = [];
-            if ((bool) ($profile->ronix_verified ?? false)) $profileBadges[] = 'Verified';
-            if ((bool) ($profile->ronix_star_creator ?? false)) $profileBadges[] = 'Star Creator';
         @endphp
 
         <style>
@@ -64,9 +61,6 @@
                 <img class="rx-avatar" src="{{ $profile->avatar }}" alt="{{ $profile->name }} avatar">
                 <div class="rx-identity">
                     <h1 class="rx-name">{{ $profile->name }}
-                        @if (!empty($profileBadges))
-                            <span class="rx-verified" title="{{ implode(', ', $profileBadges) }}">◆</span>
-                        @endif
                     </h1>
                     <div class="rx-stats">
                         <div class="rx-stat"><span>Friends</span><strong>0</strong></div>
@@ -121,11 +115,7 @@
 
             <section class="rx-section">
                 <div class="rx-section-row"><h2 class="rx-section-title" style="margin:0">Badges</h2></div>
-                <div class="rx-panel rx-badges">
-                    @foreach ($profileBadges as $badge)
-                        <span class="rx-badge">{{ $badge }}</span>
-                    @endforeach
-                </div>
+                <div class="rx-panel rx-badges"></div>
             </section>
 
             <section class="rx-section">
