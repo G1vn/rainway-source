@@ -355,3 +355,22 @@ a{color:#0788c8;text-decoration:none}a:hover{text-decoration:underline}
 .robux-link:hover .robux-short,.robux-link:focus-visible .robux-short{display:none}
 .robux-link:hover .robux-exact,.robux-link:focus-visible .robux-exact{display:inline}
 .robux-link:focus-visible{outline:2px solid #fff;outline-offset:3px;border-radius:2px}
+
+
+/* Header account menu: opens on hover and keyboard focus. */
+.currency-balances{position:relative}
+.ronix-settings-menu{position:relative;display:inline-flex!important;align-items:center;justify-content:center;flex:0 0 34px;width:34px;height:34px;color:#fff;visibility:visible!important}
+.ronix-settings-trigger{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;padding:0;border:0;border-radius:3px;background:transparent;color:#fff;cursor:pointer}
+.ronix-settings-trigger:hover,.ronix-settings-trigger:focus-visible{background:rgba(255,255,255,.13);outline:none}
+.ronix-settings-dropdown{display:none;position:absolute;top:100%;right:0;z-index:1000;width:190px;padding-top:7px;color:#333;text-align:left;white-space:normal}
+.ronix-settings-menu:hover .ronix-settings-dropdown,
+.ronix-settings-menu:focus-within .ronix-settings-dropdown{display:block}
+.ronix-settings-dropdown-card{overflow:hidden;background:#fff;border:1px solid #c9cdd1;border-radius:3px;box-shadow:0 4px 12px rgba(0,0,0,.22)}
+.ronix-settings-dropdown-card a,
+.ronix-settings-dropdown-card form button{display:flex;align-items:center;width:100%;min-height:37px;padding:0 13px;border:0;background:#fff;color:#333!important;font-family:Arial,Helvetica,sans-serif;font-size:13px;font-weight:400;text-align:left;text-decoration:none;cursor:pointer}
+.ronix-settings-dropdown-card a:hover,
+.ronix-settings-dropdown-card form button:hover,
+.ronix-settings-dropdown-card a:focus-visible,
+.ronix-settings-dropdown-card form button:focus-visible{background:#edf6fc;color:#0875ad!important;text-decoration:none;outline:none}
+.ronix-settings-dropdown-card form{margin:0}
+.ronix-settings-dropdown-divider{height:1px;margin:3px 0;background:#e5e5e5}

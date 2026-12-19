@@ -24,7 +24,19 @@
     <span class="robux-circle">R$</span>
     <span class="robux-amount"><span class="robux-short">{{ $ronixCompactRobux }}</span><span class="robux-exact">{{ number_format($ronixExactRobux) }}</span></span>
    </a>
-   <a class="ronix-settings-link" href="{{ route('settings') }}" title="Settings" aria-label="Settings" style="display:inline-flex!important;align-items:center;justify-content:center;flex:0 0 34px;width:34px;height:34px;color:#fff;background:transparent;border:0;border-radius:0;text-decoration:none;visibility:visible!important;" onmouseover="this.style.opacity='.8'" onmouseout="this.style.opacity='1'"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8.1a3.9 3.9 0 1 0 0 7.8 3.9 3.9 0 0 0 0-7.8Z"/><path d="M19.4 13.5a7.8 7.8 0 0 0 0-3l1.4-1.1-1.5-2.6-1.7.7a7.8 7.8 0 0 0-2.6-1.5L14.7 4h-3.1l-.3 2a7.8 7.8 0 0 0-2.6 1.5L7 6.8 5.5 9.4 6.9 10.5a7.8 7.8 0 0 0 0 3l-1.4 1.1L7 17.2l1.7-.7a7.8 7.8 0 0 0 2.6 1.5l.3 2h3.1l.3-2a7.8 7.8 0 0 0 2.6-1.5l1.7.7 1.5-2.6Z"/></svg></a>
+   <div class="ronix-settings-menu">
+    <button class="ronix-settings-trigger" type="button" aria-label="Open settings menu" aria-haspopup="true">
+     <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8.1a3.9 3.9 0 1 0 0 7.8 3.9 3.9 0 0 0 0-7.8Z"/><path d="M19.4 13.5a7.8 7.8 0 0 0 0-3l1.4-1.1-1.5-2.6-1.7.7a7.8 7.8 0 0 0-2.6-1.5L14.7 4h-3.1l-.3 2a7.8 7.8 0 0 0-2.6 1.5L7 6.8 5.5 9.4 6.9 10.5a7.8 7.8 0 0 0 0 3l-1.4 1.1L7 17.2l1.7-.7a7.8 7.8 0 0 0 2.6 1.5l.3 2h3.1l.3-2a7.8 7.8 0 0 0 2.6-1.5l1.7.7 1.5-2.6Z"/></svg>
+    </button>
+    <div class="ronix-settings-dropdown" role="menu" aria-label="Account menu">
+     <div class="ronix-settings-dropdown-card">
+      <a href="{{ route('settings') }}" role="menuitem">Settings</a>
+      <form method="POST" action="{{ route('switch-account') }}">@csrf<button type="submit" role="menuitem">Switch Accounts</button></form>
+      <div class="ronix-settings-dropdown-divider"></div>
+      <form method="POST" action="{{ route('logout') }}">@csrf<button type="submit" role="menuitem">Log Out</button></form>
+     </div>
+    </div>
+   </div>
   </div>
  </div>
 </header>

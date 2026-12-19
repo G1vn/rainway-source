@@ -68,6 +68,10 @@ Route::get('/confirm-password', [ConfirmablePasswordController::class, 'show'])
 Route::post('/confirm-password', [ConfirmablePasswordController::class, 'store'])
                 ->middleware('auth');
 
+Route::post('/switch-account', [AuthenticatedSessionController::class, 'switchAccount'])
+                ->middleware('auth')
+                ->name('switch-account');
+
 Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])
                 ->middleware('auth')
                 ->name('logout');

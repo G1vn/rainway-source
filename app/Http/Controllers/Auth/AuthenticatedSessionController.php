@@ -51,4 +51,19 @@ class AuthenticatedSessionController extends Controller
 
         return redirect('/');
     }
+
+    /**
+     * End the current session and send the visitor straight to the login page
+     * so they can sign in with a different RONIX account.
+     */
+    public function switchAccount(Request $request)
+    {
+        Auth::guard('web')->logout();
+
+        $request->session()->invalidate();
+
+        $request->session()->regenerateToken();
+
+        return redirect('/login');
+    }
 }
