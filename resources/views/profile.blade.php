@@ -41,7 +41,7 @@
                     <img width=420 height=420 src="{{ $user }}">
                     <p style="font-size: 20;">{{ $description }}</p>
                     @php
-                        $socialLabels = ['twitter' => 'Twitter', 'discord' => 'Discord', 'telegram' => 'Telegram', 'tiktok' => 'TikTok', 'youtube' => 'YouTube', 'twitch' => 'Twitch', 'github' => 'GitHub', 'roblox' => 'ROBLOX'];
+                        $socialLabels = ['twitter' => 'Twitter', 'discord' => 'Discord', 'telegram' => 'Telegram', 'tiktok' => 'TikTok', 'youtube' => 'YouTube', 'twitch' => 'Twitch', 'roblox' => 'ROBLOX'];
                     @endphp
                     @if ($socialLinks)
                         <div style="margin-top:16px;text-align:left;">
