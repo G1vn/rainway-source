@@ -90,41 +90,31 @@
                     </form>
  
                     <?php
-                        $userid = Auth::user()->id;
-                        
-                        if(isset($_GET['filter']))
-                        {
-                            $filterset = true;
-                            $filterquery = $_GET['filter'];
-                        }
-                        else
-                        {
-                            $filterset = false;
-                            $filterquery = "";
+                        $userid = Auth::id();
+                        $filterquery = (string) request()->query('filter', '');
+                        $filterset = $filterquery !== '';
+                        $searchQuery = trim((string) request()->query('q', ''));
+
+                        // Always read the live inventory table. Do not replace it with
+                        // search results saved in the session; those can contain deleted items.
+                        $inventoryQuery = DB::table('owneditems')->where('user', $userid);
+
+                        if ($filterquery === 'clothing') {
+                            $inventoryQuery->where(function ($query) {
+                                $query->where('type', 'shirt')
+                                    ->orWhere('type', 't-shirt')
+                                    ->orWhere('type', 'pants');
+                            });
+                        } elseif ($filterset) {
+                            $inventoryQuery->where('type', $filterquery);
                         }
 
-                        if(isset($_GET['filter']))
-                        {
-                            $filter = $_GET['filter'];
-                            if($filter == "clothing")
-                            {
-                                $items = DB::table('owneditems')->where('user', $userid)->where(function ($q) {
-                                    $q->where('type',"shirt")->orWhere('type',"t-shirt")->orWhere('type',"pants");
-                                })->paginate(3);
-                            }
-                            else
-                                $items = DB::table('owneditems')->where('user', $userid)->where('type', $filter)->paginate(3);
-                            $items->setPath('/avatar?filter='.$filter);
+                        if ($searchQuery !== '') {
+                            $inventoryQuery->where('itemname', 'LIKE', '%' . $searchQuery . '%');
                         }
-                        else
-                            $items = DB::table('owneditems')->where('user', $userid)->paginate(3);
 
-                            $sessionvalue = session('avatarsearched');
-                            if($sessionvalue == 'true')
-                            {
-                                $items = session('avatardata');
-                                session(['avatarsearched' => 'false']);
-                            }
+                        $items = $inventoryQuery->orderBy('itemname')->paginate(3);
+                        $items->appends(request()->query());
                     ?>
 
                         @if (!empty($items))

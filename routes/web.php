@@ -512,50 +512,7 @@ Route::any('/itemsearch', function () {
 })->middleware(['auth', 'verified'])->name('itemsearch');
 
 Route::any('/avatarsearch', function () {
-    session(['avatarsearched' => 'true']);
-
-    $q = rainwayInput(Request::get('q', ''));
-    $filter = rainwayInput(Request::get('filter', ''));
-
-    $userid = Auth::user()->id;
-
-    if ($q != '') {
-        if ($filter != '') {
-            if ($filter == 'clothing') {
-                $items = DB::table('owneditems')
-                    ->where('user', $userid)
-                    ->where(function ($query) {
-                        $query->where('type', 'shirt')
-                            ->orWhere('type', 't-shirt')
-                            ->orWhere('type', 'pants');
-                    })
-                    ->where('itemname', 'LIKE', '%' . $q . '%')
-                    ->paginate(3);
-            } else {
-                $items = DB::table('owneditems')
-                    ->where('user', $userid)
-                    ->where('type', $filter)
-                    ->where('itemname', 'LIKE', '%' . $q . '%')
-                    ->paginate(3);
-            }
-
-            $items->setPath('/avatarsearch?q=' . urlencode($q) . '&filter=' . urlencode($filter));
-        } else {
-            $items = DB::table('owneditems')
-                ->where('user', $userid)
-                ->where('itemname', 'LIKE', '%' . $q . '%')
-                ->paginate(3);
-
-            $items->setPath('/avatarsearch?q=' . urlencode($q));
-        }
-
-        if ($items->isEmpty()) {
-            session(['avatardata' => '']);
-        } else {
-            session(['avatardata' => $items]);
-        }
-    }
-
+    // Search parameters remain in the URL; the Avatar view queries the live inventory.
     return view('avatar');
 })->middleware(['auth', 'verified'])->name('avatarsearch');
 
