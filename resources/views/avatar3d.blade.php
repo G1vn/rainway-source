@@ -36,7 +36,7 @@
 <body>
 <div class="preview-page">
     <section class="preview-card">
-        <h1 class="preview-title">Classic Roblox Bacon Avatar</h1>
+        
         <div id="wrap" aria-label="Interactive 3D Roblox avatar preview"><p class="hint">Loading the real Roblox avatar…</p></div>
         <div class="preview-controls">
             <button type="button" id="rotateToggle" aria-pressed="true">Pause Rotation</button>

@@ -33,6 +33,7 @@
             </div>
             @endif
             
+            <div class="avatar-editor-heading"><h1>Avatar Editor</h1><div style="display:flex;align-items:center;gap:12px"><p>Explore the catalog to find more clothes!</p><a href="/shop">Get More</a></div></div>
             <div class="col d-flex justify-content py-12">
                 <div class="card" style="width:360px;min-width:320px;overflow:hidden;">
                     <div class="card-header" style="background:#0875ad;color:#fff;font-weight:600;">Your RONIX Avatar</div>
@@ -339,7 +340,7 @@ font-size:7px;
 .avatar-scale-row input{width:100%;accent-color:#888}
 @media(max-width:700px){.py-12:has(> .card){grid-template-columns:1fr}.py-12:has(> .card)>.card:first-child{max-width:340px;margin:auto}.avatar-editor-heading{align-items:flex-start;flex-direction:column}}
 </style>
-<div class="avatar-editor-heading"><h1>Avatar Editor</h1><div style="display:flex;align-items:center;gap:12px"><p>Explore the catalog to find more clothes!</p><a href="/shop">Get More</a></div></div>
+
 <script>
 document.addEventListener('DOMContentLoaded',function(){
  const preview=document.querySelector('.py-12:has(> .card)>.card:first-child>.card-img-top');
