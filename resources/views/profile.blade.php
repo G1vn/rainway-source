@@ -18,7 +18,6 @@
                     $socialLinks[$label] = $url;
                 }
             }
-            $profileItems = DB::table('owneditems')->where('user', $profileId)->orderByDesc('itemid')->paginate(8);
             $profileBadges = [];
             if ((bool) ($profile->ronix_verified ?? false)) $profileBadges[] = 'Verified';
             if ((bool) ($profile->ronix_star_creator ?? false)) $profileBadges[] = 'Star Creator';
@@ -57,9 +56,6 @@
             .rx-statistics span{display:block;color:#999;font-size:11px}.rx-statistics strong{display:block;font-size:13px;font-weight:400;margin-top:7px}
             .rx-social{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
             .rx-social a{background:#0879bd;color:#fff;padding:7px 11px;text-decoration:none;font-size:12px}
-            .rx-creations{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px}
-            .rx-item{border:1px solid #e2e2e2;padding:9px;text-align:center;color:#333;text-decoration:none;font-size:12px}
-            .rx-item img{width:100%;height:112px;object-fit:contain;display:block;margin-bottom:7px}
             @media(max-width:620px){.rx-profile-head{align-items:flex-start;padding:14px}.rx-avatar{width:76px;height:76px}.rx-stats{gap:13px}.rx-wearing{grid-template-columns:1fr}.rx-wearing-side{min-height:72px}.rx-statistics{grid-template-columns:1fr 1fr;gap:18px}}
         </style>
 
@@ -90,7 +86,6 @@
 
             <nav class="rx-profile-tabs" aria-label="Profile sections">
                 <a href="#rx-about">About</a>
-                <a href="#rx-creations">Creations</a>
             </nav>
 
             <section class="rx-section" id="rx-about">
@@ -142,24 +137,7 @@
                 </div>
             </section>
 
-            <section class="rx-section" id="rx-creations">
-                <h2 class="rx-section-title">Creations</h2>
-                <div class="rx-panel">
-                    @if ($profileItems->count())
-                        <div class="rx-creations">
-                            @foreach ($profileItems as $item)
-                                @php $thumbnail = DB::table('shop')->where('itemid', $item->itemid)->value('thumbnail'); @endphp
-                                <a class="rx-item" href="{{ url('/item?id='.$item->itemid) }}">
-                                    @if ($thumbnail)<img src="{{ $thumbnail }}" alt="{{ $item->itemname }}">@endif
-                                    {{ $item->itemname }}
-                                </a>
-                            @endforeach
-                        </div>
-                        <div style="margin-top:14px">{{ $profileItems->onEachSide(1)->links() }}</div>
-                    @endif
-                </div>
-            </section>
-        </main>
+       </main>
     @else
         <div style="max-width:1000px;margin:30px auto;padding:20px;background:#fff">Player not found.</div>
     @endif
