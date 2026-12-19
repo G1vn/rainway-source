@@ -258,6 +258,51 @@ Route::post('/settings/password', function (\Illuminate\Http\Request $request) {
     return redirect()->route('settings')->with('settings_notice', 'Your password has been updated.');
 })->middleware(['auth', 'verified', 'throttle:5,1'])->name('settings.password');
 
+
+Route::get('/avatar-thumbnail/{id}', function ($id) {
+    $user = DB::table('users')->where('id', (int) $id)->first();
+    abort_unless($user, 404);
+
+    $palette = [
+        364=>'#5A4C42',217=>'#7C5C46',359=>'#AF9483',18=>'#CC8E69',125=>'#EAB892',
+        361=>'#564236',192=>'#694028',351=>'#BC9B5D',352=>'#C7AC78',5=>'#D7C59A',
+        153=>'#957977',1007=>'#A34B4B',101=>'#DA867A',1025=>'#FFC9C9',330=>'#FF98DC',
+        135=>'#74869D',305=>'#527CAE',11=>'#80BBDC',1026=>'#B1A7FF',321=>'#A75E9B',
+        107=>'#008F9C',310=>'#5B9A4C',317=>'#7C9C6B',29=>'#A1C48C',105=>'#E29B40',
+        24=>'#F5CD30',334=>'#F8D96D',199=>'#635F62',1002=>'#CDCDCD',1001=>'#F8F8F8',
+        26=>'#1B2A35',1016=>'#FF66CC',1004=>'#FF0000',21=>'#C4281C',1015=>'#AA00AA',
+        1010=>'#0000FF',1012=>'#2154B9',226=>'#FDEA8D',37=>'#4B974B'
+    ];
+    $color = function ($field) use ($user, $palette) {
+        $id = (int) ($user->{$field} ?? 0);
+        return $palette[$id] ?? '#CDCDCD';
+    };
+
+    $head = $color('Head');
+    $torso = $color('Torso');
+    $leftArm = $color('LeftArm');
+    $rightArm = $color('RightArm');
+    $leftLeg = $color('LeftLeg');
+    $rightLeg = $color('RightLeg');
+
+    $svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 280">'
+        . '<rect width="240" height="280" rx="12" fill="#f1f1f1"/>'
+        . '<g stroke="#777" stroke-width="1.5" stroke-linejoin="round">'
+        . '<rect x="72" y="30" width="96" height="82" rx="3" fill="' . $head . '"/>'
+        . '<circle cx="101" cy="65" r="5" fill="#222" stroke="none"/>'
+        . '<circle cx="139" cy="65" r="5" fill="#222" stroke="none"/>'
+        . '<path d="M103 87 Q120 101 137 87" fill="none" stroke="#333" stroke-width="3"/>'
+        . '<rect x="45" y="119" width="42" height="92" rx="2" fill="' . $leftArm . '"/>'
+        . '<rect x="153" y="119" width="42" height="92" rx="2" fill="' . $rightArm . '"/>'
+        . '<rect x="88" y="119" width="64" height="94" rx="2" fill="' . $torso . '"/>'
+        . '<rect x="88" y="218" width="30" height="54" rx="2" fill="' . $leftLeg . '"/>'
+        . '<rect x="122" y="218" width="30" height="54" rx="2" fill="' . $rightLeg . '"/>'
+        . '</g></svg>';
+
+    return response($svg, 200)->header('Content-Type', 'image/svg+xml')
+        ->header('Cache-Control', 'no-cache, no-store, must-revalidate');
+})->middleware(['auth', 'verified'])->name('avatar.thumbnail');
+
 Route::any('/avatar', function () {
     return view('avatar');
 })->middleware(['auth', 'verified'])->name('avatar');
