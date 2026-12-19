@@ -113,12 +113,16 @@
         const mesh = new THREE.Mesh(new THREE.SphereGeometry(radius,16,12), material(color));
         mesh.position.set(x,y,z); character.add(mesh);
     };
-    // Classic block proportions with small gaps so each limb reads clearly.
-    addBox(0.82,1.28,0.72,colorFor(parts.LeftLeg),-0.43,-1.43);
-    addBox(0.82,1.28,0.72,colorFor(parts.RightLeg),0.43,-1.43);
-    addBox(1.65,1.48,0.76,colorFor(parts.Torso),0,0.05);
-    addBox(0.58,1.42,0.66,colorFor(parts.LeftArm),-1.12,0.04);
-    addBox(0.58,1.42,0.66,colorFor(parts.RightArm),1.12,0.04);
+    // RONIX classic block body presets. Both keep the familiar blocky Roblox silhouette.
+    const isGirlBody = @json(($user->body_type ?? 'man') === 'girl');
+    const legWidth = isGirlBody ? 0.76 : 0.82;
+    const torsoWidth = isGirlBody ? 1.48 : 1.65;
+    const armWidth = isGirlBody ? 0.54 : 0.58;
+    addBox(legWidth,1.28,0.72,colorFor(parts.LeftLeg),-0.41,-1.43);
+    addBox(legWidth,1.28,0.72,colorFor(parts.RightLeg),0.41,-1.43);
+    addBox(torsoWidth,1.48,0.76,colorFor(parts.Torso),0,0.05);
+    addBox(armWidth,1.42,0.66,colorFor(parts.LeftArm),-1.08,0.04);
+    addBox(armWidth,1.42,0.66,colorFor(parts.RightArm),1.08,0.04);
     addBox(1.02,1.02,0.9,colorFor(parts.Head),0,1.32);
     // Simple friendly face on the front of the head.
     addSphere(0.065,'#292929',-0.22,1.43,0.47);
