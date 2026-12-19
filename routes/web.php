@@ -228,7 +228,6 @@ Route::post('/settings/social', function (\Illuminate\Http\Request $request) {
         'tiktok' => ['nullable', 'string', 'max:255', 'regex:/^https?:\/\//i', 'url'],
         'youtube' => ['nullable', 'string', 'max:255', 'regex:/^https?:\/\//i', 'url'],
         'twitch' => ['nullable', 'string', 'max:255', 'regex:/^https?:\/\//i', 'url'],
-        'github' => ['nullable', 'string', 'max:255', 'regex:/^https?:\/\//i', 'url'],
         'roblox' => ['nullable', 'string', 'max:255', 'regex:/^https?:\/\//i', 'url'],
     ]);
 
