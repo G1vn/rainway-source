@@ -967,6 +967,18 @@ Route::post('/admin/users/{user}/robux', function (\Illuminate\Http\Request $req
     return back()->with('admin_notice', 'Added ' . number_format((int) $validated['amount']) . ' Robux to the selected user.');
 })->middleware(['auth', 'verified'])->name('admin.users.robux');
 
+Route::post('/admin/users/{user}/robux/set', function (\Illuminate\Http\Request $request, $user) {
+    ronixRequireAdminKey();
+    $validated = $request->validate([
+        'balance' => ['required', 'integer', 'min:0', 'max:2147483647'],
+    ]);
+    $updated = DB::table('users')->where('id', $user)->update([
+        'ronix_robux' => (int) $validated['balance'],
+    ]);
+    abort_unless($updated, 404);
+    return back()->with('admin_notice', 'Set the selected user Robux balance to ' . number_format((int) $validated['balance']) . '.');
+})->middleware(['auth', 'verified'])->name('admin.users.robux.set');
+
 Route::post('/admin/catalog-items', function (\Illuminate\Http\Request $request) {
     ronixRequireAdminKey();
     $validated = $request->validate([

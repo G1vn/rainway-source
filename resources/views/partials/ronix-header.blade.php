@@ -10,7 +10,20 @@
     <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M12 22a2.25 2.25 0 0 0 2.24-2h-4.48A2.25 2.25 0 0 0 12 22Zm7-6-1.5-2V10a5.5 5.5 0 0 0-4.5-5.41V4a1 1 0 1 0-2 0v.59A5.5 5.5 0 0 0 6.5 10v4L5 16v1h14v-1Z"/></svg>
     <span style="position:absolute;top:0;right:0;min-width:12px;height:12px;padding:0 2px;border-radius:7px;background:#e53935;color:#fff;font-size:9px;line-height:12px;text-align:center;font-weight:700;">0</span>
    </a>
-   <a class="currency-link robux-link" href="#"><span class="robux-circle">R$</span><span class="robux-amount">{{ number_format((int) Auth::user()->ronix_robux) }}</span></a>
+   @php
+    $ronixExactRobux = max(0, (int) Auth::user()->ronix_robux);
+    if ($ronixExactRobux >= 1000000) {
+        $ronixCompactRobux = rtrim(rtrim(number_format($ronixExactRobux / 1000000, 1, '.', ''), '0'), '.') . 'M';
+    } elseif ($ronixExactRobux >= 1000) {
+        $ronixCompactRobux = rtrim(rtrim(number_format($ronixExactRobux / 1000, 1, '.', ''), '0'), '.') . 'K';
+    } else {
+        $ronixCompactRobux = number_format($ronixExactRobux);
+    }
+@endphp
+   <a class="currency-link robux-link" href="#" onclick="return false;" title="{{ number_format($ronixExactRobux) }} Robux" aria-label="{{ number_format($ronixExactRobux) }} Robux">
+    <span class="robux-circle">R$</span>
+    <span class="robux-amount"><span class="robux-short">{{ $ronixCompactRobux }}</span><span class="robux-exact">{{ number_format($ronixExactRobux) }}</span></span>
+   </a>
    <a class="ronix-settings-link" href="{{ route('settings') }}" title="Settings" aria-label="Settings" style="display:inline-flex!important;align-items:center;justify-content:center;flex:0 0 34px;width:34px;height:34px;color:#fff;background:transparent;border:0;border-radius:0;text-decoration:none;visibility:visible!important;" onmouseover="this.style.opacity='.8'" onmouseout="this.style.opacity='1'"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8.1a3.9 3.9 0 1 0 0 7.8 3.9 3.9 0 0 0 0-7.8Z"/><path d="M19.4 13.5a7.8 7.8 0 0 0 0-3l1.4-1.1-1.5-2.6-1.7.7a7.8 7.8 0 0 0-2.6-1.5L14.7 4h-3.1l-.3 2a7.8 7.8 0 0 0-2.6 1.5L7 6.8 5.5 9.4 6.9 10.5a7.8 7.8 0 0 0 0 3l-1.4 1.1L7 17.2l1.7-.7a7.8 7.8 0 0 0 2.6 1.5l.3 2h3.1l.3-2a7.8 7.8 0 0 0 2.6-1.5l1.7.7 1.5-2.6Z"/></svg></a>
   </div>
  </div>

@@ -348,3 +348,10 @@ a{color:#0788c8;text-decoration:none}a:hover{text-decoration:underline}
   .sidebar .side-nav a { gap: 5px !important; }
   .sidebar .side-nav a svg { flex-basis: 20px !important; width: 20px !important; height: 20px !important; }
 }
+
+/* Robux balance: compact until hover or keyboard focus. */
+.robux-link .robux-amount{display:inline-flex;align-items:center;min-width:0;font-variant-numeric:tabular-nums;white-space:nowrap}
+.robux-link .robux-exact{display:none}
+.robux-link:hover .robux-short,.robux-link:focus-visible .robux-short{display:none}
+.robux-link:hover .robux-exact,.robux-link:focus-visible .robux-exact{display:inline}
+.robux-link:focus-visible{outline:2px solid #fff;outline-offset:3px;border-radius:2px}
