@@ -1,31 +1,50 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RONIX | Redeem Codes</title>
-<link rel="stylesheet" href="{{ asset('css/ronix.css') }}?v=20261218-redeemblue">
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RONIX | Redeem Codes</title>
+<link rel="stylesheet" href="{{ asset('css/ronix.css') }}?v=20261218-redeem-layout">
 <style>
-.redeem-wrap{max-width:760px;margin:35px auto;padding:0 18px;color:#263244}.redeem-card{background:#fff;border:1px solid #e2e7ee;border-radius:16px;padding:30px;box-shadow:0 8px 25px #1720330c}.redeem-kicker{font-size:10px;font-weight:800;letter-spacing:1.5px;color:#1688c5}.redeem-card h1{margin:7px 0;color:#1d2939;font-size:28px}.redeem-card p{color:#778397;font-size:13px}.redeem-form{display:flex;gap:10px;margin-top:22px}.redeem-form input{flex:1;min-width:0;border:1px solid #d9e0e9;border-radius:9px;padding:13px;font-size:15px;text-transform:uppercase}html body .redeem-wrap .redeem-form button,html body .redeem-wrap .redeem-form button:hover,html body .redeem-wrap .redeem-form button:focus,html body .redeem-wrap .redeem-form button:focus-visible,html body .redeem-wrap .redeem-form button:active,html body .redeem-wrap .redeem-form button:visited{appearance:none!important;-webkit-appearance:none!important;border:1px solid #06699d!important;border-radius:9px!important;background:#087fbd!important;background-color:#087fbd!important;background-image:none!important;color:#fff!important;padding:0 22px;font-weight:750;cursor:pointer;box-shadow:none!important;outline-color:#087fbd;text-decoration:none!important}.redeem-alert{margin-top:16px;padding:12px 14px;border-radius:9px;font-size:13px}.redeem-ok{background:#eaf8ef;color:#176b3b}.redeem-error{background:#fff0f0;color:#aa292f}.redeem-foot{margin-top:18px;font-size:11px!important;color:#9aa3b1!important}@media(max-width:520px){.redeem-form{flex-direction:column}.redeem-form button{min-height:44px}}
-
-/* Keep the Redeem action blue in every interaction state, including after clicking. */
-html body .redeem-wrap .redeem-form > button[type="submit"],
-html body .redeem-wrap .redeem-form > button[type="submit"]:link,
-html body .redeem-wrap .redeem-form > button[type="submit"]:visited,
-html body .redeem-wrap .redeem-form > button[type="submit"]:hover,
-html body .redeem-wrap .redeem-form > button[type="submit"]:focus,
-html body .redeem-wrap .redeem-form > button[type="submit"]:focus-visible,
-html body .redeem-wrap .redeem-form > button[type="submit"]:active {
-    background: #087fbd !important;
-    background-color: #087fbd !important;
-    background-image: none !important;
-    color: #fff !important;
-    border-color: #06699d !important;
-    box-shadow: none !important;
-    filter: none !important;
-    opacity: 1 !important;
-    outline-color: #087fbd !important;
-}
-</style></head><body>
+html,body{min-height:100%;margin:0}
+body{background:#e5e5e5;color:#242424;font-family:Arial,Helvetica,sans-serif}
+.redeem-wrap{width:min(460px,calc(100% - 36px));margin:54px auto 70px}
+.redeem-card{background:transparent;border:0;border-radius:0;padding:0;box-shadow:none}
+.redeem-card h1{margin:0 0 8px;color:#242424;font-size:29px;line-height:1.2;font-weight:700}
+.redeem-intro{margin:0 0 24px;color:#555;font-size:14px;line-height:1.5}
+.redeem-label{display:block;margin:0 0 8px;color:#333;font-size:13px;font-weight:600}
+.redeem-code-input{display:block;width:100%;height:40px;box-sizing:border-box;padding:0 12px;border:1px solid #bcbcbc;border-radius:3px;background:#fff;color:#222;font:14px Arial,Helvetica,sans-serif;text-transform:uppercase;outline-color:#087fbd}
+.redeem-agreement{display:flex;align-items:flex-start;gap:10px;margin:16px 0 18px;color:#333;font-size:12px;line-height:1.5}
+.redeem-agreement input{width:13px;height:13px;margin:2px 0 0;flex:none;accent-color:#087fbd}
+.redeem-agreement strong{color:#087fbd;font-weight:700}
+.redeem-submit{display:block;width:100%;height:40px;border:1px solid #06699d!important;border-radius:3px!important;background:#087fbd!important;background-color:#087fbd!important;background-image:none!important;color:#fff!important;font-size:14px;font-weight:700;cursor:pointer;box-shadow:none!important;opacity:1!important}
+.redeem-submit:hover,.redeem-submit:focus,.redeem-submit:active{background:#066fa8!important;background-color:#066fa8!important;color:#fff!important;filter:none!important}
+.redeem-alert{margin:0 0 16px;padding:11px 13px;border-radius:3px;font-size:13px}
+.redeem-ok{background:#eaf8ef;color:#176b3b}
+.redeem-error{background:#fff0f0;color:#aa292f}
+@media(max-width:520px){.redeem-wrap{margin-top:38px}.redeem-card h1{font-size:25px}}
+</style>
+</head>
+<body>
 @include('partials.ronix-header')
-<div class="redeem-wrap"><div class="redeem-card"><span class="redeem-kicker">RONIX REWARDS</span><h1>Redeem Codes</h1><p>Have a RONIX code? Enter it below to claim your reward.</p>
-@if(session('redeem_success'))<div class="redeem-alert redeem-ok">{{ session('redeem_success') }}</div>@endif
-@if($errors->has('code'))<div class="redeem-alert redeem-error">{{ $errors->first('code') }}</div>@endif
-<form class="redeem-form" action="{{ route('redeem.submit') }}" method="POST">@csrf<input type="text" name="code" maxlength="64" placeholder="ENTER CODE" autocomplete="off" required><button type="submit" style="appearance:none!important;-webkit-appearance:none!important;background:#087fbd!important;background-color:#087fbd!important;background-image:none!important;color:#ffffff!important;border:1px solid #06699d!important;border-radius:9px!important;box-shadow:none!important;text-decoration:none!important;">Redeem</button></form>
-<p class="redeem-foot">Each code can only be used once per account. Codes may expire or have limited uses.</p></div></div></body></html>
+<main class="redeem-wrap">
+ <section class="redeem-card">
+  <h1>Redeem RONIX Codes</h1>
+  <p class="redeem-intro">Enter your gift card or promo code below.</p>
+  @if(session('redeem_success'))<div class="redeem-alert redeem-ok">{{ session('redeem_success') }}</div>@endif
+  @if($errors->has('code'))<div class="redeem-alert redeem-error">{{ $errors->first('code') }}</div>@endif
+  @if($errors->has('agreement'))<div class="redeem-alert redeem-error">{{ $errors->first('agreement') }}</div>@endif
+  <form action="{{ route('redeem.submit') }}" method="POST">
+   @csrf
+   <label class="redeem-label" for="redeem-code">Code</label>
+   <input class="redeem-code-input" id="redeem-code" type="text" name="code" maxlength="64" placeholder="Enter code" autocomplete="off" value="{{ old('code') }}" required>
+   <label class="redeem-agreement">
+    <input type="checkbox" name="agreement" value="1" required {{ old('agreement') ? 'checked' : '' }}>
+    <span>By checking this box and clicking Redeem, I agree to the RONIX <strong>Terms of Service</strong> and <strong>Privacy Policy</strong>.</span>
+   </label>
+   <button class="redeem-submit" type="submit">Redeem</button>
+  </form>
+ </section>
+</main>
+</body>
+</html>
