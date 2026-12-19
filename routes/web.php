@@ -251,9 +251,11 @@ Route::get('/settings/{section}', function ($section) {
 Route::post('/settings/account', function (\Illuminate\Http\Request $request) {
     $reserved = ['admin', 'administrator', 'rainway', 'moderator', 'mod', 'system', 'support', 'staff', 'roblox'];
 
+    $email = strtolower(trim((string) $request->input('email', '')));
+
     $request->merge([
         'name' => trim((string) $request->input('name', '')),
-        'email' => strtolower(trim((string) $request->input('email', ''))),
+        'email' => $email !== '' ? $email : null,
         'blurb' => trim((string) $request->input('blurb', '')),
     ]);
 
