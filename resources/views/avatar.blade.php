@@ -52,10 +52,10 @@
                 <div class="card" style="width:360px;min-width:320px;overflow:hidden;">
                     <div class="card-header" style="background:#0875ad;color:#fff;font-weight:600;">Your RONIX Avatar</div>
                     <iframe
-                        src="{{ route('avatar3d', ['embed' => 1]) }}"
+                        src="{{ route('avatar3d') }}"
                         title="Interactive 3D RONIX avatar"
                         loading="eager"
-                        style="display:block;width:100%;height:420px;border:0;background:#e8ecf2;"
+                        style="display:block;width:100%;height:600px;border:0;background:#e8ecf2;"
                         allow="fullscreen">
                     </iframe>
                     <div class="card-body d-flex justify-content-center flex-wrap" style="gap:6px;">
