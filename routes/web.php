@@ -222,14 +222,14 @@ Route::get('/settings/{section}', function ($section) {
 
 Route::post('/settings/social', function (\Illuminate\Http\Request $request) {
     $validated = $request->validate([
-        'twitter' => ['nullable', 'string', 'max:255'],
-        'discord' => ['nullable', 'string', 'max:255'],
-        'telegram' => ['nullable', 'string', 'max:255'],
-        'tiktok' => ['nullable', 'string', 'max:255'],
-        'youtube' => ['nullable', 'string', 'max:255'],
-        'twitch' => ['nullable', 'string', 'max:255'],
-        'github' => ['nullable', 'string', 'max:255'],
-        'roblox' => ['nullable', 'string', 'max:255'],
+        'twitter' => ['nullable', 'string', 'max:255', 'regex:/^https?:\/\//i', 'url'],
+        'discord' => ['nullable', 'string', 'max:255', 'regex:/^https?:\/\//i', 'url'],
+        'telegram' => ['nullable', 'string', 'max:255', 'regex:/^https?:\/\//i', 'url'],
+        'tiktok' => ['nullable', 'string', 'max:255', 'regex:/^https?:\/\//i', 'url'],
+        'youtube' => ['nullable', 'string', 'max:255', 'regex:/^https?:\/\//i', 'url'],
+        'twitch' => ['nullable', 'string', 'max:255', 'regex:/^https?:\/\//i', 'url'],
+        'github' => ['nullable', 'string', 'max:255', 'regex:/^https?:\/\//i', 'url'],
+        'roblox' => ['nullable', 'string', 'max:255', 'regex:/^https?:\/\//i', 'url'],
     ]);
 
     DB::table('users')->where('id', Auth::id())->update($validated);
