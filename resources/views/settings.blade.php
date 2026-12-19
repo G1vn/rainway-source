@@ -53,7 +53,7 @@
             <h2 class="ronix-social-title">Social Networks</h2>
             <form class="ronix-social-form" action="{{ route('settings.social.save') }}" method="POST">
                 @csrf
-                @foreach (['twitter' => 'Twitter', 'discord' => 'Discord', 'telegram' => 'Telegram', 'tiktok' => 'TikTok', 'youtube' => 'YouTube', 'twitch' => 'Twitch', 'github' => 'GitHub', 'roblox' => 'ROBLOX'] as $field => $label)
+                @foreach (['twitter' => 'Twitter', 'discord' => 'Discord', 'telegram' => 'Telegram', 'tiktok' => 'TikTok', 'youtube' => 'YouTube', 'twitch' => 'Twitch', 'roblox' => 'ROBLOX'] as $field => $label)
                     <div class="ronix-social-field">
                         <label for="social_{{ $field }}">{{ $label }}</label>
                         <input id="social_{{ $field }}" name="{{ $field }}" type="text" maxlength="255" value="{{ old($field, Auth::user()->{$field} ?? '') }}" placeholder="e.g. @RONIX">
