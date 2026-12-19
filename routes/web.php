@@ -65,6 +65,7 @@ function ronixRobloxThumbnailUrl($assetId)
  * The hash is tied to the currently configured server-side key, so rotating
  * RONIX_ADMIN_KEY invalidates existing unlock sessions.
  */
+if (!function_exists('ronixAdminKeyIsValid')) {
 function ronixAdminKeyIsValid()
 {
     $expectedKey = (string) config('services.ronix_admin_key', '');
@@ -75,9 +76,14 @@ function ronixAdminKeyIsValid()
         && hash_equals(hash('sha256', $expectedKey), $sessionHash);
 }
 
+}
+
+if (!function_exists('ronixRequireAdminKey')) {
 function ronixRequireAdminKey()
 {
     abort_unless(ronixAdminKeyIsValid(), 403, 'RONIX Admin key required.');
+}
+
 }
 
 /**
