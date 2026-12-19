@@ -293,7 +293,7 @@ a{color:#0788c8;text-decoration:none}a:hover{text-decoration:underline}
 .side-nav a:hover,.side-nav a.active{background:#e8f4fb!important;color:#0875ad!important}
 .sidebar-bottom{border-top:1px solid #e1e6e9;padding:11px}
 .ronix-upgrade-link{display:block;padding:9px 6px;background:#087db8;color:#fff!important;text-align:center;text-decoration:none!important;font-weight:bold;border-radius:4px}
-.ronix-upgrade-link:hover{background:#06699d}
+.ronix-upgrade-link:hover,.ronix-upgrade-link:focus,.ronix-upgrade-link:active,.ronix-upgrade-link:visited{background:#087db8;color:#fff!important}
 @media(max-width:760px){.site-wrap{grid-template-columns:160px minmax(0,1fr)!important}.sidebar{width:160px!important}}
 @media(max-width:520px){.site-wrap{grid-template-columns:125px minmax(0,1fr)!important}.sidebar{width:125px!important}.side-nav a{padding:0 7px!important;font-size:11px!important}}
 
