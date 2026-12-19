@@ -63,7 +63,7 @@
                     </svg>
                     <span style="position:absolute;top:1px;right:0;min-width:12px;height:12px;padding:0 2px;border-radius:7px;background:#e53935;color:#fff;font-size:9px;line-height:12px;text-align:center;font-weight:700;">0</span>
                 </a>
-                <span style="color:#0875ad;font-weight:800;">R$</span>
+                <span style="color:#fff;font-weight:800;">R$</span>
                 <span style="color:#333;">{{ number_format((int) Auth::user()->ronix_robux) }}</span>
                 <a href="{{ route('settings') }}" title="Settings" aria-label="Settings"
                    style="display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;color:#fff;background:transparent;border:0;border-radius:0;text-decoration:none;">
