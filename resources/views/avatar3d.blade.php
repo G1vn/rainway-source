@@ -197,7 +197,7 @@
             hair.name = 'RONIX_Default_Pal_Hair';
             // The exported mesh is centered above the block head and faces the avatar.
             hair.rotation.y = Math.PI;
-            hair.position.set(0, 2.15, 0);
+            hair.position.set(0, 1.62, 0);
             character.add(hair);
         } catch (error) {
             console.error('RONIX default Pal Hair could not be loaded:', error);
