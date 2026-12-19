@@ -66,7 +66,7 @@
         <div class="site-wrap rx-profile-layout">
             <aside class="sidebar menu-open rx-profile-sidebar" id="side-menu">
                 <div class="side-user">
-                    <div class="avatar bacon-avatar"><img class="avatar-svg roblox-bacon-image" src="{{ $profile->avatar }}" alt="{{ $profile->name }} avatar"></div>
+                    <div class="avatar bacon-avatar"><img class="avatar-svg roblox-bacon-image" src="{{ route('avatar.thumbnail', ['id' => $profile->id]) }}" alt="{{ $profile->name }} avatar"></div>
                     <div><b>{{ $profile->name }}</b><small><span class="online-dot"></span>Online</small></div>
                 </div>
                 <nav class="side-nav" aria-label="Main navigation">
@@ -85,7 +85,7 @@
             <div class="content">
         <main class="rx-profile">
             <section class="rx-profile-head">
-                <img class="rx-avatar" src="{{ $profile->avatar }}" alt="{{ $profile->name }} avatar">
+                <img class="rx-avatar" src="{{ route('avatar.thumbnail', ['id' => $profile->id]) }}" alt="{{ $profile->name }} avatar">
                 <div class="rx-identity">
                     <h1 class="rx-name">{{ $profile->name }}@if ($isRonixVerified)<span class="rx-verified" title="Verified" aria-label="Verified">✓</span>@endif</h1>
                     <div class="rx-stats">
@@ -118,7 +118,7 @@
                 <h2 class="rx-section-title">Currently Wearing</h2>
                 <div class="rx-wearing">
                     <a class="rx-wearing-preview" href="{{ route('avatar3d.user', ['id' => $profileId]) }}" aria-label="Open 3D avatar preview">
-                        <img src="{{ $profile->avatar }}" alt="{{ $profile->name }} currently wearing">
+                        <img src="{{ route('avatar.thumbnail', ['id' => $profile->id]) }}" alt="{{ $profile->name }} currently wearing">
                     </a>
                     <a class="rx-wearing-side" href="{{ route('avatar3d.user', ['id' => $profileId]) }}" style="color:#fff;text-decoration:none;font-size:13px">View 3D Avatar</a>
                 </div>
