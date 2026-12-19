@@ -24,6 +24,7 @@ function rainwayInput($data)
 }
 }
 
+if (!function_exists('ronixRobloxThumbnailUrl')) {
 function ronixRobloxThumbnailUrl($assetId)
 {
     $assetId = (string) $assetId;
@@ -55,6 +56,8 @@ function ronixRobloxThumbnailUrl($assetId)
     }
 
     return null;
+}
+
 }
 
 /**
