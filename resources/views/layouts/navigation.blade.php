@@ -1,7 +1,15 @@
 <html>
+<style>
+.ronix-primary-nav a { color:#fff !important; }
+.ronix-primary-nav a:hover { color:#eaf6ff !important; }
+.ronix-primary-nav .border-indigo-400,
+.ronix-primary-nav .border-indigo-500,
+.ronix-primary-nav .border-b-2 { border-color:#fff !important; }
+</style>
+
 <head>
 @yield('title')
-<nav x-data="{ open: false }" class="bg-white border-b border-gray-100">
+<nav x-data="{ open: false }" class="ronix-primary-nav border-b" style="background:#087eae;border-color:#066b96;">
     <!-- Primary Navigation Menu -->
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="flex justify-between h-16">
@@ -71,8 +79,8 @@
                 <span style="color:#0875ad;font-weight:800;">R$</span>
                 <span style="color:#333;">{{ number_format((int) Auth::user()->ronix_robux) }}</span>
                 <a href="{{ route('settings') }}" title="Settings" aria-label="Settings"
-                   style="display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;color:#333;background:#f2f2f2;border:1px solid #ccc;border-radius:4px;text-decoration:none;font-size:22px;line-height:1;">
-                    ⚙
+                   style="display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;color:#fff;background:transparent;border:0;border-radius:0;text-decoration:none;">
+                    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8.2a3.8 3.8 0 1 0 0 7.6 3.8 3.8 0 0 0 0-7.6Z"/><path d="M19.4 13.5a7.8 7.8 0 0 0 0-3l1.4-1.1-1.5-2.6-1.7.7a7.8 7.8 0 0 0-2.6-1.5L14.7 4h-3.1l-.3 2a7.8 7.8 0 0 0-2.6 1.5L7 6.8 5.5 9.4 6.9 10.5a7.8 7.8 0 0 0 0 3l-1.4 1.1L7 17.2l1.7-.7a7.8 7.8 0 0 0 2.6 1.5l.3 2h3.1l.3-2a7.8 7.8 0 0 0 2.6-1.5l1.7.7 1.5-2.6Z"/></svg>
                 </a>
             </div>
 
@@ -169,31 +177,6 @@
                 <x-responsive-nav-link href="https://discord.gg/B7KsMcEY4A">
                     {{ __('Discord') }}
                 </x-responsive-nav-link>
-            </div>
-        </div>
-    </div>
-</nav>
-
-<nav x-data="{ open: false }" class="bg-white border-b border-gray-100 py-0 py-md-0">
-    <!-- Primary Navigation Menu -->
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="flex justify-between h-16">
-            <div class="flex">
-            <div class="flex-shrink-0 flex items-center">
-                    <x-nav-link href="/shop" :active="request()->is('shop')">
-                        Catalog
-                    </x-nav-link>
-                </div>
-                <div class="flex-shrink-0 flex items-center">
-                    <x-nav-link style="position:relative; left:7px;" :href="route('avatar')" :active="request()->routeIs('avatar')">
-                        Avatar
-                    </x-nav-link>
-                </div>
-                <div class="flex-shrink-0 flex items-center">
-                    <x-nav-link style="position:relative; left:14px;" href="/public/profile?id={{ Auth::user()->id }}" :active="request()->routeIs('profile')">
-                        Profile
-                    </x-nav-link>
-                </div>
             </div>
         </div>
     </div>
