@@ -31,11 +31,31 @@
 
         @if($section === 'account')
             <section class="ronix-settings-panel">
-                <h2>Account Info</h2><p class="ronix-settings-help">Manage the basic information shown on your RONIX account.</p>
-                <div class="ronix-settings-row"><label>Username</label><div>{{ Auth::user()->name }}</div></div>
-                <div class="ronix-settings-row"><label>Email Address</label><div>{{ Auth::user()->email }} <span style="color:#888;font-size:12px;">(email changes are not available here)</span></div></div>
-                <form action="{{ route('changeblurb') }}" method="POST">@csrf
-                    <div class="ronix-settings-row"><label for="blurb">Profile Blurb</label><div><textarea rows="5" id="blurb" name="blurb" maxlength="765">{{ Auth::user()->blurb }}</textarea><div class="ronix-settings-help">Up to 765 characters. This appears on your profile.</div></div></div>
+                <h2>Account Info</h2>
+                <p class="ronix-settings-help">Edit the information shown on your RONIX account. Email is optional.</p>
+                <form action="{{ route('settings.account.save') }}" method="POST">
+                    @csrf
+                    <div class="ronix-settings-row">
+                        <label for="account_name">Username</label>
+                        <div>
+                            <input id="account_name" name="name" type="text" maxlength="32" minlength="3" autocomplete="username" value="{{ old('name', Auth::user()->name) }}" required>
+                            <div class="ronix-settings-help">3–32 letters or numbers. Usernames must be unique.</div>
+                        </div>
+                    </div>
+                    <div class="ronix-settings-row">
+                        <label for="account_email">Email Address</label>
+                        <div>
+                            <input id="account_email" name="email" type="email" maxlength="255" autocomplete="email" value="{{ old('email', Auth::user()->email ?? '') }}" placeholder="Optional">
+                            <div class="ronix-settings-help">You can leave this blank or update it later.</div>
+                        </div>
+                    </div>
+                    <div class="ronix-settings-row">
+                        <label for="blurb">Description</label>
+                        <div>
+                            <textarea rows="5" id="blurb" name="blurb" maxlength="765">{{ old('blurb', Auth::user()->blurb ?? '') }}</textarea>
+                            <div class="ronix-settings-help">Up to 765 characters. This appears on your profile.</div>
+                        </div>
+                    </div>
                     <button class="ronix-settings-button" type="submit">Save Changes</button>
                 </form>
             </section>

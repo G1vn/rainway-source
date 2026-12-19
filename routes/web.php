@@ -248,6 +248,71 @@ Route::get('/settings/{section}', function ($section) {
     return view('settings', ['section' => $section]);
 })->middleware(['auth', 'verified'])->name('settings.section');
 
+Route::post('/settings/account', function (\Illuminate\Http\Request $request) {
+    $reserved = ['admin', 'administrator', 'rainway', 'moderator', 'mod', 'system', 'support', 'staff', 'roblox'];
+
+    $request->merge([
+        'name' => trim((string) $request->input('name', '')),
+        'email' => strtolower(trim((string) $request->input('email', ''))),
+        'blurb' => trim((string) $request->input('blurb', '')),
+    ]);
+
+    $validated = $request->validate([
+        'name' => [
+            'required',
+            'string',
+            'min:3',
+            'max:32',
+            'alpha_num',
+            function ($attribute, $value, $fail) use ($reserved) {
+                $lower = strtolower((string) $value);
+                $duplicate = DB::table('users')
+                    ->whereRaw('LOWER(name) = ?', [$lower])
+                    ->where('id', '<>', Auth::id())
+                    ->exists();
+
+                if ($duplicate) {
+                    $fail('That username is already taken.');
+                }
+
+                if (in_array($lower, $reserved, true)) {
+                    $fail('That username is reserved.');
+                }
+            },
+        ],
+        'email' => [
+            'nullable',
+            'string',
+            'email',
+            'max:255',
+            function ($attribute, $value, $fail) {
+                if ($value === null || $value === '') {
+                    return;
+                }
+
+                $duplicate = DB::table('users')
+                    ->whereRaw('LOWER(email) = ?', [strtolower((string) $value)])
+                    ->where('id', '<>', Auth::id())
+                    ->exists();
+
+                if ($duplicate) {
+                    $fail('That email address is already in use.');
+                }
+            },
+        ],
+        'blurb' => ['nullable', 'string', 'max:765'],
+    ]);
+
+    DB::table('users')->where('id', Auth::id())->update([
+        'name' => $validated['name'],
+        'email' => ($validated['email'] ?? '') !== '' ? $validated['email'] : null,
+        'blurb' => $validated['blurb'] ?? '',
+    ]);
+
+    return redirect()->route('settings.section', ['section' => 'account'])
+        ->with('settings_notice', 'Your account information has been saved.');
+})->middleware(['auth', 'verified'])->name('settings.account.save');
+
 Route::post('/settings/social', function (\Illuminate\Http\Request $request) {
     $validated = $request->validate([
         'twitter' => ['nullable', 'string', 'max:255', 'regex:/^https?:\/\//i', 'url'],
