@@ -12,6 +12,8 @@
         @php
             $socialLabels = ['twitter' => 'Twitter', 'discord' => 'Discord', 'telegram' => 'Telegram', 'tiktok' => 'TikTok', 'youtube' => 'YouTube', 'twitch' => 'Twitch', 'roblox' => 'ROBLOX'];
             $socialLinks = [];
+            $isRonixVerified = (bool) ($profile->ronix_verified ?? false);
+            $buildersClub = trim((string) ($profile->ronix_builders_club ?? ''));
             foreach ($socialLabels as $field => $label) {
                 $url = trim((string) ($profile->{$field} ?? ''));
                 if ($url !== '' && preg_match('/^https?:\\/\\//i', $url) && filter_var($url, FILTER_VALIDATE_URL)) {
@@ -27,7 +29,9 @@
             .rx-profile-head{display:flex;align-items:center;gap:18px;padding:18px 20px;min-height:112px}
             .rx-avatar{width:104px;height:104px;object-fit:cover;background:#e5e5e5;border-radius:50%;border:1px solid #d5d5d5}
             .rx-identity{min-width:0;flex:1}
-            .rx-name{font-size:25px;font-weight:700;margin:0 0 13px;overflow-wrap:anywhere}
+            .rx-name{font-size:25px;font-weight:700;margin:0 0 5px;overflow-wrap:anywhere}
+            .rx-verified{display:inline-flex;align-items:center;justify-content:center;margin-left:6px;width:17px;height:17px;border-radius:50%;background:#0879bd;color:#fff;font-size:11px;vertical-align:middle}
+            .rx-membership{display:block;color:#0879bd;font-size:12px;font-weight:600;margin:0 0 12px}
             .rx-verified{display:inline-block;margin-left:6px;color:#0879bd;font-size:13px;vertical-align:middle}
             .rx-stats{display:flex;gap:30px;flex-wrap:wrap}
             .rx-stat{text-align:center;min-width:54px}.rx-stat span{display:block;color:#999;font-size:12px}.rx-stat strong{display:block;color:#0879bd;font-size:14px;font-weight:400;margin-top:4px}
@@ -60,8 +64,10 @@
             <section class="rx-profile-head">
                 <img class="rx-avatar" src="{{ $profile->avatar }}" alt="{{ $profile->name }} avatar">
                 <div class="rx-identity">
-                    <h1 class="rx-name">{{ $profile->name }}
-                    </h1>
+                    <h1 class="rx-name">{{ $profile->name }}@if ($isRonixVerified)<span class="rx-verified" title="Verified" aria-label="Verified">✓</span>@endif</h1>
+                    @if ($buildersClub !== '')
+                        <div class="rx-membership">{{ $buildersClub }}</div>
+                    @endif
                     <div class="rx-stats">
                         <div class="rx-stat"><span>Friends</span><strong>0</strong></div>
                         <div class="rx-stat"><span>Followers</span><strong>0</strong></div>
