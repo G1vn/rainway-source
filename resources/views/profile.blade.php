@@ -13,7 +13,6 @@
             $socialLabels = ['twitter' => 'Twitter', 'discord' => 'Discord', 'telegram' => 'Telegram', 'tiktok' => 'TikTok', 'youtube' => 'YouTube', 'twitch' => 'Twitch', 'roblox' => 'ROBLOX'];
             $socialLinks = [];
             $isRonixVerified = (bool) ($profile->ronix_verified ?? false);
-            $buildersClub = trim((string) ($profile->ronix_builders_club ?? ''));
             foreach ($socialLabels as $field => $label) {
                 $url = trim((string) ($profile->{$field} ?? ''));
                 if ($url !== '' && preg_match('/^https?:\\/\\//i', $url) && filter_var($url, FILTER_VALIDATE_URL)) {
@@ -64,9 +63,6 @@
                 <img class="rx-avatar" src="{{ $profile->avatar }}" alt="{{ $profile->name }} avatar">
                 <div class="rx-identity">
                     <h1 class="rx-name">{{ $profile->name }}@if ($isRonixVerified)<span class="rx-verified" title="Verified" aria-label="Verified">✓</span>@endif</h1>
-                    @if ($buildersClub !== '')
-                        <div class="rx-membership">{{ $buildersClub }}</div>
-                    @endif
                     <div class="rx-stats">
                         <div class="rx-stat"><span>Friends</span><strong>0</strong></div>
                         <div class="rx-stat"><span>Followers</span><strong>0</strong></div>
