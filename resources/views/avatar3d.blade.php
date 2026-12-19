@@ -140,15 +140,30 @@
             if (!response.ok) throw new Error('Hair mesh request failed: ' + response.status);
             if (!('DecompressionStream' in window)) throw new Error('This browser cannot unpack the hair mesh.');
 
-            const compressed = await response.arrayBuffer();
-            const unpackedStream = new Blob([compressed]).stream().pipeThrough(new DecompressionStream('deflate'));
-            const bytes = await new Response(unpackedStream).arrayBuffer();
-            const data = new DataView(bytes);
+            const compressed = new Uint8Array(await response.arrayBuffer());
+            let bytes = null;
+            let unpackError = null;
 
-            if (data.byteLength < 8 ||
-                String.fromCharCode(data.getUint8(0), data.getUint8(1), data.getUint8(2), data.getUint8(3)) !== 'RNXH') {
-                throw new Error('The hair mesh file is invalid.');
+            // A small trailing padding difference can occur when binary assets are stored.
+            // Try the original bytes first, then trim at most four trailing bytes.
+            for (let trim = 0; trim <= 4 && trim < compressed.length; trim++) {
+                try {
+                    const candidate = compressed.subarray(0, compressed.length - trim);
+                    const stream = new Blob([candidate]).stream().pipeThrough(new DecompressionStream('deflate'));
+                    const unpacked = await new Response(stream).arrayBuffer();
+                    const probe = new DataView(unpacked);
+                    const validHeader = unpacked.byteLength >= 8 &&
+                        String.fromCharCode(probe.getUint8(0), probe.getUint8(1), probe.getUint8(2), probe.getUint8(3)) === 'RNXH';
+                    if (validHeader) {
+                        bytes = unpacked;
+                        break;
+                    }
+                } catch (error) {
+                    unpackError = error;
+                }
             }
+            if (!bytes) throw unpackError || new Error('The hair mesh file could not be unpacked.');
+            const data = new DataView(bytes);
 
             const vertexCount = data.getUint16(4, true);
             const faceCount = data.getUint16(6, true);
