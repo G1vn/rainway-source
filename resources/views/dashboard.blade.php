@@ -121,3 +121,4 @@
 <script src="{{ asset('js/ronix.js') }}"></script>
 </body>
 </html>
+<!-- Render redeploy trigger: 2026-12-18 -->
