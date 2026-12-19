@@ -4,7 +4,7 @@
         .ronix-settings-title{font-size:32px;font-weight:400;margin:0 0 22px}
         .ronix-settings-tabs{display:flex;flex-wrap:wrap;background:#fff;border-bottom:1px solid #ddd;margin-bottom:22px}
         .ronix-settings-tabs a{flex:1 1 150px;text-align:center;padding:13px 12px;color:#333;text-decoration:none;font-size:16px;border-bottom:4px solid transparent}
-        .ronix-settings-tabs a.active{border-bottom-color:#b32632;font-weight:600}
+        .ronix-settings-tabs a.active{border-bottom-color:#087eae;font-weight:600}
         .ronix-settings-panel{background:#fff;padding:24px;min-height:190px}
         .ronix-settings-panel h2{font-size:21px;margin:0 0 8px;font-weight:600}
         .ronix-settings-help{font-size:14px;color:#777;margin:0 0 18px}
