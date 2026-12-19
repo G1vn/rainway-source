@@ -74,31 +74,39 @@
 (function () {
     const wrap = document.getElementById("wrap");
     const apiUrl = @json(route("roblox.bacon-avatar"));
+    const assetBaseUrl = @json(url("/api/ronix-bacon-assets"));
     if (!window.THREE || !THREE.MTLLoader || !THREE.OBJLoader) {
         wrap.innerHTML = '<p class="preview-error">The 3D viewer could not load. Please refresh the page.</p>';
         return;
     }
+
     const scene = new THREE.Scene();
     scene.background = new THREE.Color("#e8ecf2");
     const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 2000);
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.outputEncoding = THREE.sRGBEncoding;
     wrap.innerHTML = "";
     wrap.appendChild(renderer.domElement);
-    scene.add(new THREE.AmbientLight(0xffffff, 1.8));
-    scene.add(new THREE.HemisphereLight(0xffffff, 0x8794a5, 1.1));
-    const keyLight = new THREE.DirectionalLight(0xffffff, 1.1);
-    keyLight.position.set(-5, 8, 10); keyLight.intensity = 1.6; scene.add(keyLight);
-    const fillLight = new THREE.DirectionalLight(0xffffff, 0.55);
-    fillLight.position.set(5, 3, -7); fillLight.intensity = 0.9; scene.add(fillLight);
+
+    // Use soft, balanced lighting so the avatar textures retain their intended colors.
+    scene.add(new THREE.AmbientLight(0xffffff, 0.45));
+    scene.add(new THREE.HemisphereLight(0xffffff, 0x777777, 0.35));
+    const keyLight = new THREE.DirectionalLight(0xffffff, 0.45);
+    keyLight.position.set(-4, 6, 8);
+    scene.add(keyLight);
+    const fillLight = new THREE.DirectionalLight(0xffffff, 0.12);
+    fillLight.position.set(5, 2, -6);
+    scene.add(fillLight);
+
     const character = new THREE.Group();
     scene.add(character);
     const wait = ms => new Promise(resolve => window.setTimeout(resolve, ms));
-    function cdnUrl(hash) {
-        if (typeof hash !== "string" || !/^[A-Za-z0-9_-]{20,80}$/.test(hash)) throw new Error("Roblox returned an invalid avatar asset reference.");
-        let server = 31;
-        for (let i = 0; i < 38 && i < hash.length; i++) server ^= hash.charCodeAt(i);
-        return "https://t" + (server % 8) + ".rbxcdn.com/" + hash;
+    function assetUrl(hash, type) {
+        if (typeof hash !== "string" || !/^[a-f0-9]{32}$/i.test(hash)) {
+            throw new Error("Roblox returned an invalid avatar asset reference.");
+        }
+        return assetBaseUrl + "/" + type + "/" + hash;
     }
     function loadWith(loader, url) {
         return new Promise((resolve, reject) => loader.load(url, resolve, undefined, reject));
@@ -108,39 +116,37 @@
             const response = await fetch(apiUrl, { credentials: "same-origin", cache: "no-store" });
             const payload = await response.json().catch(() => ({}));
             if (!response.ok) throw new Error(payload.message || ("Avatar service returned HTTP " + response.status));
-            if (payload.state === "Completed" && payload.imageUrl) return payload.imageUrl;
-            if (payload.state !== "Pending" && payload.state !== "InReview") throw new Error("Roblox avatar status: " + (payload.state || "Unavailable"));
+            if (payload.state === "Completed" && payload.model) return payload.model;
+            if (payload.state !== "Pending" && payload.state !== "InReview") {
+                throw new Error("Roblox avatar status: " + (payload.state || "Unavailable"));
+            }
             wrap.querySelector(".hint")?.replaceChildren(document.createTextNode("Roblox is preparing the avatar…"));
             await wait(1200);
         }
         throw new Error("Roblox is still preparing this avatar. Please try again shortly.");
     }
+
     async function loadAvatar() {
         try {
-            const imageUrl = await getCompletedAvatar();
-            const parsedUrl = new URL(imageUrl);
-            if (parsedUrl.protocol !== "https:" || !/^t[0-7]\.rbxcdn\.com$/i.test(parsedUrl.hostname)) throw new Error("Roblox returned an unexpected avatar model address.");
-            const detailsResponse = await fetch(imageUrl, { cache: "force-cache" });
-            if (!detailsResponse.ok) throw new Error("Could not retrieve the Roblox avatar model details.");
-            const details = await detailsResponse.json();
-            if (!details.obj || !details.mtl || !details.aabb || !details.camera) throw new Error("Roblox returned incomplete 3D avatar data.");
-            const assetManager = new THREE.LoadingManager();
-            assetManager.setURLModifier(url => {
-                const cleanUrl = String(url).split(/[?#]/)[0];
-                const hash = cleanUrl.substring(cleanUrl.lastIndexOf("/") + 1);
-                return cdnUrl(hash);
-            });
-            const materialLoader = new THREE.MTLLoader(assetManager);
+            const details = await getCompletedAvatar();
+            const manager = new THREE.LoadingManager();
+            const materialLoader = new THREE.MTLLoader(manager);
             materialLoader.setCrossOrigin("anonymous");
-            const materials = await loadWith(materialLoader, cdnUrl(details.mtl));
+            const materials = await loadWith(materialLoader, assetUrl(details.mtl, "mtl"));
+
+            // Roblox textures are separate CDN files. Resolve every MTL texture through
+            // the same-origin proxy so no texture silently falls back to the wrong host.
+            materials.manager.setURLModifier(url => {
+                const cleanUrl = String(url).split(/[?#]/)[0];
+                let hash = cleanUrl.substring(cleanUrl.lastIndexOf("/") + 1);
+                hash = hash.replace(/\\.(png|jpe?g|webp)$/i, "");
+                return assetUrl(hash, "texture");
+            });
             materials.preload();
-            // MTLLoader creates the materials during preload, so change alpha and texture
-            // settings only after preload has populated materials.materials.
             Object.keys(materials.materials).forEach(name => {
                 const material = materials.materials[name];
                 material.transparent = false;
                 material.opacity = 1;
-                material.alphaMap = null;
                 material.alphaTest = 0;
                 if (material.map) {
                     material.map.encoding = THREE.sRGBEncoding;
@@ -148,26 +154,49 @@
                 }
                 material.needsUpdate = true;
             });
-            const objectLoader = new THREE.OBJLoader(assetManager);
+
+            const objectLoader = new THREE.OBJLoader();
             objectLoader.setMaterials(materials);
-            const object = await loadWith(objectLoader, cdnUrl(details.obj));
+            const object = await loadWith(objectLoader, assetUrl(details.obj, "obj"));
             const min = details.aabb.min, max = details.aabb.max;
-            const center = new THREE.Vector3((min.x + max.x) / 2, (min.y + max.y) / 2, (min.z + max.z) / 2);
+            const center = new THREE.Vector3(
+                (min.x + max.x) / 2,
+                (min.y + max.y) / 2,
+                (min.z + max.z) / 2
+            );
             object.position.sub(center);
             object.traverse(node => {
                 if (!node.isMesh) return;
-                const mats = Array.isArray(node.material) ? node.material : [node.material];
-                mats.forEach(material => { if (material) { material.side = THREE.DoubleSide; material.transparent = false; material.opacity = 1; material.needsUpdate = true; } });
+                const list = Array.isArray(node.material) ? node.material : [node.material];
+                list.forEach(material => {
+                    if (!material) return;
+                    material.side = THREE.DoubleSide;
+                    material.transparent = false;
+                    material.opacity = 1;
+                    material.needsUpdate = true;
+                });
             });
             character.add(object);
-            const cam = details.camera.position;
-            const baseCamera = new THREE.Vector3(cam.x - center.x, cam.y - center.y, cam.z - center.z);
+
+            const cameraData = details.camera.position;
+            const baseCamera = new THREE.Vector3(
+                cameraData.x - center.x,
+                cameraData.y - center.y,
+                cameraData.z - center.z
+            );
             camera.fov = Math.max(18, Math.min(55, Number(details.camera.fov) || 32));
             const zoom = document.getElementById("zoom");
-            function applyZoom(value) { camera.position.copy(baseCamera).multiplyScalar(12 / Number(value)); camera.lookAt(0, 0, 0); }
+            function applyZoom(value) {
+                camera.position.copy(baseCamera).multiplyScalar(12 / Number(value));
+                camera.lookAt(0, 0, 0);
+            }
             applyZoom(zoom.value);
             zoom.addEventListener("input", event => applyZoom(event.target.value));
-            document.getElementById("resetView").addEventListener("click", () => { character.rotation.set(0, 0, 0); zoom.value = 12; applyZoom(12); });
+            document.getElementById("resetView").addEventListener("click", () => {
+                character.rotation.set(0, 0, 0);
+                zoom.value = 12;
+                applyZoom(12);
+            });
             camera.updateProjectionMatrix();
         } catch (error) {
             console.error("RONIX real Roblox avatar failed to load:", error);
@@ -175,27 +204,47 @@
             wrap.querySelector(".preview-error").textContent = error.message || "The real Roblox avatar could not be loaded.";
         }
     }
+
     function resize() {
-        const width = Math.max(1, wrap.clientWidth), height = Math.max(1, wrap.clientHeight);
-        renderer.setSize(width, height, false); camera.aspect = width / height; camera.updateProjectionMatrix();
+        const width = Math.max(1, wrap.clientWidth);
+        const height = Math.max(1, wrap.clientHeight);
+        renderer.setSize(width, height, false);
+        camera.aspect = width / height;
+        camera.updateProjectionMatrix();
     }
-    window.addEventListener("resize", resize); resize();
+    window.addEventListener("resize", resize);
+    resize();
+
     let dragging = false, lastX = 0, lastY = 0, autoRotate = true;
     const canvas = renderer.domElement;
-    canvas.addEventListener("pointerdown", event => { dragging = true; lastX = event.clientX; lastY = event.clientY; canvas.setPointerCapture(event.pointerId); });
+    canvas.addEventListener("pointerdown", event => {
+        dragging = true;
+        lastX = event.clientX;
+        lastY = event.clientY;
+        canvas.setPointerCapture(event.pointerId);
+    });
     canvas.addEventListener("pointermove", event => {
         if (!dragging) return;
         character.rotation.y += (event.clientX - lastX) * 0.01;
         character.rotation.x = Math.max(-0.35, Math.min(0.35, character.rotation.x + (event.clientY - lastY) * 0.005));
-        lastX = event.clientX; lastY = event.clientY;
+        lastX = event.clientX;
+        lastY = event.clientY;
     });
     const stopDrag = () => { dragging = false; };
-    canvas.addEventListener("pointerup", stopDrag); canvas.addEventListener("pointercancel", stopDrag);
+    canvas.addEventListener("pointerup", stopDrag);
+    canvas.addEventListener("pointercancel", stopDrag);
     document.getElementById("rotateToggle").addEventListener("click", function () {
-        autoRotate = !autoRotate; this.textContent = autoRotate ? "Pause Rotation" : "Resume Rotation"; this.setAttribute("aria-pressed", String(autoRotate));
+        autoRotate = !autoRotate;
+        this.textContent = autoRotate ? "Pause Rotation" : "Resume Rotation";
+        this.setAttribute("aria-pressed", String(autoRotate));
     });
-    function animate() { requestAnimationFrame(animate); if (autoRotate && !dragging) character.rotation.y += 0.004; renderer.render(scene, camera); }
-    animate(); loadAvatar();
+    function animate() {
+        requestAnimationFrame(animate);
+        if (autoRotate && !dragging) character.rotation.y += 0.004;
+        renderer.render(scene, camera);
+    }
+    animate();
+    loadAvatar();
 })();
 </script>
 </body>

@@ -325,27 +325,77 @@ Route::get('/api/ronix-bacon-avatar', function () {
             ->get('https://thumbnails.roblox.com/v1/users/avatar-3d', ['userId' => 12207076713]);
 
         if (!$response->successful()) {
-            report(new \RuntimeException('Roblox avatar endpoint returned HTTP ' . $response->status()));
+            report(new \\RuntimeException('Roblox avatar endpoint returned HTTP ' . $response->status()));
             return response()->json(['message' => 'Roblox could not provide the reference avatar.', 'status' => $response->status()], 502);
         }
 
         $data = $response->json() ?: [];
-        $imageUrl = $data['imageUrl'] ?? null;
-        $imageHost = is_string($imageUrl) ? parse_url($imageUrl, PHP_URL_HOST) : null;
-        if ($imageUrl && (!is_string($imageHost) || !preg_match('/^t[0-7]\.rbxcdn\.com$/i', $imageHost))) {
-            return response()->json(['message' => 'Roblox returned an unexpected avatar asset address.'], 502);
+        $state = $data['state'] ?? 'Error';
+        $model = null;
+        if ($state === 'Completed' && !empty($data['imageUrl'])) {
+            $imageHost = parse_url($data['imageUrl'], PHP_URL_HOST);
+            if (!is_string($imageHost) || !preg_match('/^t[0-7]\\.rbxcdn\\.com$/i', $imageHost)) {
+                return response()->json(['message' => 'Roblox returned an unexpected avatar asset address.'], 502);
+            }
+            $modelResponse = Http::timeout(20)->get($data['imageUrl']);
+            if (!$modelResponse->successful()) {
+                return response()->json(['message' => 'Roblox avatar model details could not be downloaded.'], 502);
+            }
+            $candidate = $modelResponse->json() ?: [];
+            $validHash = function ($value) {
+                return is_string($value) && preg_match('/^[a-f0-9]{32}$/i', $value);
+            };
+            if (!$validHash($candidate['obj'] ?? null) || !$validHash($candidate['mtl'] ?? null) || !is_array($candidate['textures'] ?? null)) {
+                return response()->json(['message' => 'Roblox returned incomplete 3D avatar assets.'], 502);
+            }
+            foreach ($candidate['textures'] as $textureHash) {
+                if (!$validHash($textureHash)) {
+                    return response()->json(['message' => 'Roblox returned an invalid avatar texture reference.'], 502);
+                }
+            }
+            $model = $candidate;
         }
 
         return response()->json([
             'targetId' => $data['targetId'] ?? 12207076713,
-            'state' => $data['state'] ?? 'Error',
-            'imageUrl' => $imageUrl,
+            'state' => $state,
+            'model' => $model,
         ])->header('Cache-Control', 'private, max-age=30');
-    } catch (\Throwable $exception) {
+    } catch (\\Throwable $exception) {
         report($exception);
         return response()->json(['message' => 'The Roblox avatar service could not be reached.'], 502);
     }
 })->middleware(['auth', 'verified', 'throttle:20,1'])->name('roblox.bacon-avatar');
+
+Route::get('/api/ronix-bacon-assets/{type}/{hash}', function ($type, $hash) {
+    abort_unless(in_array($type, ['obj', 'mtl', 'texture'], true), 404);
+    abort_unless(preg_match('/^[a-f0-9]{32}$/i', $hash), 404);
+
+    $hash = strtolower($hash);
+    $server = 31;
+    for ($i = 0; $i < 38 && $i < strlen($hash); $i++) {
+        $server ^= ord($hash[$i]);
+    }
+    $assetUrl = 'https://t' . ($server % 8) . '.rbxcdn.com/' . $hash;
+
+    try {
+        $asset = Http::timeout(25)->get($assetUrl);
+        if (!$asset->successful()) {
+            return response('Roblox avatar asset could not be downloaded.', 502);
+        }
+        $contentType = $type === 'texture' ? 'image/png' : 'text/plain; charset=utf-8';
+        return response($asset->body(), 200, [
+            'Content-Type' => $contentType,
+            'Cache-Control' => 'public, max-age=86400',
+            'X-Content-Type-Options' => 'nosniff',
+        ]);
+    } catch (\\Throwable $exception) {
+        report($exception);
+        return response('Roblox avatar asset service is unavailable.', 502);
+    }
+})->where(['type' => 'obj|mtl|texture', 'hash' => '[a-fA-F0-9]{32}'])
+  ->middleware(['auth', 'verified', 'throttle:120,1'])
+  ->name('roblox.bacon-asset');
 
 Route::get('/avatar3d', function () {
     $user = Auth::user();
