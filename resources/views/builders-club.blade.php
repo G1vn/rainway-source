@@ -83,15 +83,7 @@
 </style>
 </head>
 <body>
-<header class="topbar">
- <div class="top-inner">
-  <a class="brand" href="{{ route('dashboard') }}"><span class="brand-wordmark">RONIX</span></a>
-  <nav class="top-nav"><a href="{{ route('dashboard') }}">Games</a><a href="#">Catalog</a><a href="#">Develop</a></nav>
-  <div class="search" role="search"><input type="search" aria-label="Search RONIX" placeholder="Search"><button type="button" aria-label="Submit search">⌕</button></div>
-  <a class="admin-link" href="{{ route('adminpanel') }}" aria-label="Admin">Admin</a>
-  <div class="currency-balances"><a class="currency-link robux-link" href="#"><span class="robux-circle">R$</span><span class="robux-amount">{{ number_format((int) Auth::user()->ronix_robux) }}</span></a></div>
- </div>
-</header>
+@include('layouts.navigation')
 <div class="bc-layout">
 <aside class="sidebar" id="side-menu">
   <div class="side-user"><div class="avatar bacon-avatar"><img class="avatar-svg roblox-bacon-image" src="https://tr.rbxcdn.com/30DAY-Avatar-CD86CE66FD0EE45B119F4F48B405AD9F-Png/720/720/Avatar/Webp/noFilter" alt="Classic Roblox bacon-hair avatar"></div><div><b>{{ Auth::user()->name }}</b><small><span class="online-dot"></span>Online</small></div></div>
