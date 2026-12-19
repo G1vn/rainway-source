@@ -1,139 +1,166 @@
-<!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
-    <head>
-        <meta charset="utf-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1">
-        <title>{{ config('app.name'); }} - Profile</title>
-    </head>
-</html>
+@php
+    $profileId = (int) request()->query('id', 0);
+    $profile = DB::table('users')
+        ->where('id', $profileId)
+        ->whereNotNull('email_verified_at')
+        ->where('status', 1)
+        ->first();
+@endphp
 
-<x-app-layout> 
-    <?php
-        if(isset($_GET['id']))
-            $profileid = $_GET['id'];
-        else
-            $profileid = 0;
-        $user = DB::table('users')->where('id', $profileid)->whereNotNull('email_verified_at')->value('avatar');
-        $status = DB::table('users')->where('id', $profileid)->whereNotNull('email_verified_at')->value('status');
-        $name = DB::table('users')->where('id', $profileid)->whereNotNull('email_verified_at')->value('name');
-        $description = DB::table('users')->where('id', $profileid)->whereNotNull('email_verified_at')->value('blurb');
-        $profileVerified = DB::table('users')->where('id', $profileid)->value('ronix_verified');
-        $profileStarCreator = DB::table('users')->where('id', $profileid)->value('ronix_star_creator');
-        $socialLinks = DB::table('users')->where('id', $profileid)->first(['twitter','discord','telegram','tiktok','youtube','twitch','github','roblox']);
-    ?>
-    @if (!empty($user) && $status == 1)
-    <div class="col d-flex justify-content-center" style="padding:10px;">
-        <div class="card" style="width:420px;">
-            <div class="card-body">
-                <div class="card-block text-center">
-                    <p class="card-title font-weight-bold" style="font-size: 26px;">{{ $name }}
-                    @if ($profileVerified || $profileStarCreator)
-                        <span style="display:inline-flex;align-items:center;gap:3px;vertical-align:baseline;position:relative;top:3px">
-                            @if ($profileVerified)
-                                <svg viewBox="0 0 32 32" role="img" aria-label="Verified" title="Verified" style="width:17px;height:17px"><rect width="32" height="32" rx="2" fill="#fff"/><path d="M7 0 32 6 25 32 0 26Z" fill="#0866f5"/><path d="m9 15 5.7 5.7L25 9.5" fill="none" stroke="#fff" stroke-width="4.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                            @endif
-                            @if ($profileStarCreator)
-                                <svg viewBox="0 0 42 40" role="img" aria-label="Star Creator" title="Star Creator" style="width:18px;height:17px"><path d="M3 7h15c-4 4-7 10-10 16-2.5 5-3.5 9.5-3.5 14 5-7 11-13 18-17l2-2c2.5 3 3.5 6.5 3.5 10l4-6c6-2 9-7 9-13C41 3 36-2 30-2 23-2 18 2 17 7Z" fill="#fff"/><circle cx="30" cy="9" r="10.3" fill="#fff"/><path d="m30 1.3 2.3 5.2 5.7.4-4.4 3.7 1.4 5.5-5-3-4.9 3 1.3-5.5-4.3-3.7 5.6-.4Z" fill="#1b1b1f"/></svg>
-                            @endif
-                        </span>
-                    @endif
-                </p>
-                    <img width=420 height=420 src="{{ $user }}">
-                    <p style="font-size: 20;">{{ $description }}</p>
-                    @php
-                        $socialLabels = ['twitter' => 'Twitter', 'discord' => 'Discord', 'telegram' => 'Telegram', 'tiktok' => 'TikTok', 'youtube' => 'YouTube', 'twitch' => 'Twitch', 'roblox' => 'ROBLOX'];
-                    @endphp
-                    @if ($socialLinks)
-                        <div style="margin-top:16px;text-align:left;">
-                            <h3 style="font-size:20px;font-weight:700;margin-bottom:8px;">Social Links</h3>
-                            <div style="display:flex;flex-wrap:wrap;gap:8px;">
-                                @foreach ($socialLabels as $field => $label)
-                                    @php $socialUrl = trim((string) ($socialLinks->{$field} ?? '')); @endphp
-                                    @if ($socialUrl !== '' && preg_match('/^https?:\/\//i', $socialUrl) && filter_var($socialUrl, FILTER_VALIDATE_URL))
-                                        <a href="{{ $socialUrl }}" target="_blank" rel="noopener noreferrer" style="display:inline-block;padding:7px 12px;background:#087eae;color:#fff;border-radius:3px;text-decoration:none;">{{ $label }}</a>
-                                    @endif
-                                @endforeach
-                            </div>
-                        </div>
-                    @endif
-                </div>
-            </div>
-        </div>
+<x-app-layout>
+    @if ($profile)
+        @php
+            $socialLabels = ['twitter' => 'Twitter', 'discord' => 'Discord', 'telegram' => 'Telegram', 'tiktok' => 'TikTok', 'youtube' => 'YouTube', 'twitch' => 'Twitch', 'roblox' => 'ROBLOX'];
+            $socialLinks = [];
+            foreach ($socialLabels as $field => $label) {
+                $url = trim((string) ($profile->{$field} ?? ''));
+                if ($url !== '' && preg_match('/^https?:\\/\\//i', $url) && filter_var($url, FILTER_VALIDATE_URL)) {
+                    $socialLinks[$label] = $url;
+                }
+            }
+            $profileItems = DB::table('owneditems')->where('user', $profileId)->orderByDesc('itemid')->paginate(8);
+            $profileBadges = [];
+            if ((bool) ($profile->ronix_verified ?? false)) $profileBadges[] = 'Verified';
+            if ((bool) ($profile->ronix_star_creator ?? false)) $profileBadges[] = 'Star Creator';
+        @endphp
 
-        <div class="card">
-            <div class="card-body">
-                <div class="card-block text-center" style="position:relative; left:3px;">
-                    <p class="card-title font-weight-bold" style="font-size: 26px;">Places</p>
-                    <p class="card-title font-weight-bold" style="font-size: 26px;">Coming soon..</p>
-                </div>
-            </div>
-        </div>
-    </div>
-    <div class="col d-flex justify-content-center" style="padding:10px;">
-    <div class="card">
-            <div class="card-body">
-                <div class="card-block text-center">
-                    <p class="card-title font-weight-bold" style="font-size: 26px;">Inventory</p>
-                    <?php
-                        $items = DB::table('owneditems')->where('user', $profileid)->paginate(3);
-                        $itemscheck = DB::table('owneditems')->where('user', $profileid)->value("itemname");
-                        $items->setPath('/profile?id='.$profileid);
-                    ?>
+        <style>
+            .rx-profile{max-width:1000px;margin:22px auto 48px;padding:0 14px;color:#242424;font-family:Arial,sans-serif}
+            .rx-profile *{box-sizing:border-box}
+            .rx-profile-head,.rx-profile-tabs,.rx-panel{background:#fff}
+            .rx-profile-head{display:flex;align-items:center;gap:18px;padding:18px 20px;min-height:112px}
+            .rx-avatar{width:104px;height:104px;object-fit:cover;background:#e5e5e5;border-radius:50%;border:1px solid #d5d5d5}
+            .rx-identity{min-width:0;flex:1}
+            .rx-name{font-size:25px;font-weight:700;margin:0 0 13px;overflow-wrap:anywhere}
+            .rx-verified{display:inline-block;margin-left:6px;color:#0879bd;font-size:13px;vertical-align:middle}
+            .rx-stats{display:flex;gap:30px;flex-wrap:wrap}
+            .rx-stat{text-align:center;min-width:54px}.rx-stat span{display:block;color:#999;font-size:12px}.rx-stat strong{display:block;color:#0879bd;font-size:14px;font-weight:400;margin-top:4px}
+            .rx-profile-tabs{display:flex;margin:10px 0 7px;border-bottom:3px solid #0879bd}
+            .rx-profile-tabs a{flex:1;text-align:center;padding:12px 8px;color:#333;text-decoration:none;font-size:13px}
+            .rx-profile-tabs a:first-child{border-bottom:3px solid #0879bd;margin-bottom:-3px}
+            .rx-section{margin-top:9px}.rx-section-title{font-size:14px;font-weight:700;margin:0 0 7px}
+            .rx-panel{padding:16px;border:1px solid #e3e3e3;min-height:48px}
+            .rx-about{min-height:58px;white-space:pre-wrap;overflow-wrap:anywhere}
+            .rx-report{display:block;text-align:right;font-size:10px;color:#0879bd;margin-top:8px;text-decoration:none}
+            .rx-wearing{display:grid;grid-template-columns:1fr 1fr;min-height:205px;overflow:hidden}
+            .rx-wearing-preview{display:flex;align-items:center;justify-content:center;background:#fff;min-height:205px}
+            .rx-wearing-preview img{width:100%;height:205px;object-fit:contain}
+            .rx-wearing-side{background:#287ca9;min-height:205px;display:flex;align-items:center;justify-content:center}
+            .rx-blue-link{color:#0879bd;text-decoration:none;font-size:12px}
+            .rx-section-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:7px}
+            .rx-empty-strip{height:22px;background:#fff;border:1px solid #e3e3e3}
+            .rx-group-empty{min-height:52px;background:#fff;border:1px solid #e3e3e3}
+            .rx-favorites-empty{height:36px;background:#fff;border:1px solid #e3e3e3}
+            .rx-badges{display:flex;gap:8px;flex-wrap:wrap}
+            .rx-badge{background:#eaf5fc;color:#0879bd;border:1px solid #b8dcef;padding:6px 10px;font-size:12px}
+            .rx-statistics{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;padding:13px 8px}
+            .rx-statistics span{display:block;color:#999;font-size:11px}.rx-statistics strong{display:block;font-size:13px;font-weight:400;margin-top:7px}
+            .rx-social{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+            .rx-social a{background:#0879bd;color:#fff;padding:7px 11px;text-decoration:none;font-size:12px}
+            .rx-creations{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px}
+            .rx-item{border:1px solid #e2e2e2;padding:9px;text-align:center;color:#333;text-decoration:none;font-size:12px}
+            .rx-item img{width:100%;height:112px;object-fit:contain;display:block;margin-bottom:7px}
+            @media(max-width:620px){.rx-profile-head{align-items:flex-start;padding:14px}.rx-avatar{width:76px;height:76px}.rx-stats{gap:13px}.rx-wearing{grid-template-columns:1fr}.rx-wearing-side{min-height:72px}.rx-statistics{grid-template-columns:1fr 1fr;gap:18px}}
+        </style>
 
-                    @if (!empty($itemscheck))
-                        <div class="container">
-                        <div class="mt-3">
-                            @foreach($items as $data)
-                            <div class="container-fluid col d-flex justify-content">
-                                <div class="row">
-                                    <div class="card" style="width: 15rem; height: auto;">
-                                    <?php 
-                                        $itemid = $data->itemid;
-                                        $thumbnail = DB::table('shop')->where('itemid', $itemid)->value('thumbnail'); 
-                                    ?>
-
-                                    
-                                    <div class="card-body">
-                                        <a href="/item?id={{ $data->itemid }}"> <img class="card-img-top" src="{{ $thumbnail }}"> </a>
-                                        <div class="card-text">
-                                            <a href="/item?id={{ $data->itemid }}"> <h5 class="card-title font-weight-bold">{{ $data->itemname }}</h5> </a>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                            @endforeach
-                            </div>
-                        </div>
-                        </div>
-                        {{-- Pagination --}}
-                            <div class="d-flex justify-content-center">
-                                {!! $items->onEachSide(2)->links() !!}
-                            </div>
-                        @else
-                            <div class="py-12">
-                                <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
-                                    <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
-                                        <div class="p-6 bg-white border-b border-gray-200">
-                                            Items not found.
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
+        <main class="rx-profile">
+            <section class="rx-profile-head">
+                <img class="rx-avatar" src="{{ $profile->avatar }}" alt="{{ $profile->name }} avatar">
+                <div class="rx-identity">
+                    <h1 class="rx-name">{{ $profile->name }}
+                        @if (!empty($profileBadges))
+                            <span class="rx-verified" title="{{ implode(', ', $profileBadges) }}">◆</span>
                         @endif
+                    </h1>
+                    <div class="rx-stats">
+                        <div class="rx-stat"><span>Friends</span><strong>0</strong></div>
+                        <div class="rx-stat"><span>Followers</span><strong>0</strong></div>
+                        <div class="rx-stat"><span>Following</span><strong>0</strong></div>
+                        <div class="rx-stat"><span>RAP</span><strong>0</strong></div>
+                    </div>
+                    @if (!empty($socialLinks))
+                        <div class="rx-social">
+                            @foreach ($socialLinks as $label => $url)
+                                <a href="{{ $url }}" target="_blank" rel="noopener noreferrer">{{ $label }}</a>
+                            @endforeach
                         </div>
+                    @endif
                 </div>
-            </div>
-        </div>
-    </div>
+            </section>
+
+            <nav class="rx-profile-tabs" aria-label="Profile sections">
+                <a href="#rx-about">About</a>
+                <a href="#rx-creations">Creations</a>
+            </nav>
+
+            <section class="rx-section" id="rx-about">
+                <h2 class="rx-section-title">About</h2>
+                <div class="rx-panel rx-about">{{ $profile->blurb }}</div>
+                <a class="rx-report" href="mailto:support@ronix.local?subject=Report%20Profile">Report Abuse</a>
+            </section>
+
+            <section class="rx-section">
+                <h2 class="rx-section-title">Currently Wearing</h2>
+                <div class="rx-wearing">
+                    <a class="rx-wearing-preview" href="{{ route('avatar3d.user', ['id' => $profileId]) }}" aria-label="Open 3D avatar preview">
+                        <img src="{{ $profile->avatar }}" alt="{{ $profile->name }} currently wearing">
+                    </a>
+                    <a class="rx-wearing-side" href="{{ route('avatar3d.user', ['id' => $profileId]) }}" style="color:#fff;text-decoration:none;font-size:13px">View 3D Avatar</a>
+                </div>
+            </section>
+
+            <section class="rx-section">
+                <div class="rx-section-row"><h2 class="rx-section-title" style="margin:0">Friends (0)</h2></div>
+                <div class="rx-empty-strip"></div>
+            </section>
+
+            <section class="rx-section">
+                <h2 class="rx-section-title">Groups</h2>
+                <div class="rx-group-empty"></div>
+            </section>
+
+            <section class="rx-section">
+                <div class="rx-section-row"><h2 class="rx-section-title" style="margin:0">Favorite Games</h2></div>
+                <div class="rx-favorites-empty"></div>
+            </section>
+
+            <section class="rx-section">
+                <div class="rx-section-row"><h2 class="rx-section-title" style="margin:0">Badges</h2></div>
+                <div class="rx-panel rx-badges">
+                    @foreach ($profileBadges as $badge)
+                        <span class="rx-badge">{{ $badge }}</span>
+                    @endforeach
+                </div>
+            </section>
+
+            <section class="rx-section">
+                <h2 class="rx-section-title">Statistics</h2>
+                <div class="rx-panel rx-statistics">
+                    <div><span>Join Date</span><strong>{{ $profile->created_at ? \Illuminate\Support\Carbon::parse($profile->created_at)->format('m/d/Y') : '—' }}</strong></div>
+                    <div><span>Place Visits</span><strong>0</strong></div>
+                    <div><span>Forum Posts</span><strong>0</strong></div>
+                </div>
+            </section>
+
+            <section class="rx-section" id="rx-creations">
+                <h2 class="rx-section-title">Creations</h2>
+                <div class="rx-panel">
+                    @if ($profileItems->count())
+                        <div class="rx-creations">
+                            @foreach ($profileItems as $item)
+                                @php $thumbnail = DB::table('shop')->where('itemid', $item->itemid)->value('thumbnail'); @endphp
+                                <a class="rx-item" href="{{ url('/item?id='.$item->itemid) }}">
+                                    @if ($thumbnail)<img src="{{ $thumbnail }}" alt="{{ $item->itemname }}">@endif
+                                    {{ $item->itemname }}
+                                </a>
+                            @endforeach
+                        </div>
+                        <div style="margin-top:14px">{{ $profileItems->onEachSide(1)->links() }}</div>
+                    @endif
+                </div>
+            </section>
+        </main>
     @else
-    <div class="py-12">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
-            <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
-                <div class="p-6 bg-white border-b border-gray-200">
-                    Player not found.
-                </div>
-            </div>
-        </div>
-    </div>
+        <div style="max-width:1000px;margin:30px auto;padding:20px;background:#fff">Player not found.</div>
     @endif
 </x-app-layout>
