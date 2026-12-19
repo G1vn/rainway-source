@@ -23,7 +23,7 @@ html body .redeem-wrap .redeem-form > button[type="submit"]:active {
     outline-color: #087fbd !important;
 }
 </style></head><body>
-<header class="topbar"><div class="top-inner"><a class="brand" href="{{ route('dashboard') }}"><span class="brand-wordmark">RONIX</span></a><a href="{{ route('dashboard') }}" style="color:#fff;text-decoration:none">Home</a></div></header>
+@include('partials.ronix-header')
 <div class="redeem-wrap"><div class="redeem-card"><span class="redeem-kicker">RONIX REWARDS</span><h1>Redeem Codes</h1><p>Have a RONIX code? Enter it below to claim your reward.</p>
 @if(session('redeem_success'))<div class="redeem-alert redeem-ok">{{ session('redeem_success') }}</div>@endif
 @if($errors->has('code'))<div class="redeem-alert redeem-error">{{ $errors->first('code') }}</div>@endif
