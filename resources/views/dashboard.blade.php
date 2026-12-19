@@ -13,6 +13,20 @@
 .ronix-home-announcement-message{font-size:14px;font-weight:600}
 @media(max-width:600px){.ronix-home-announcement{align-items:flex-start;flex-direction:column;gap:4px;padding:10px 14px}}
 </style>
+<style>
+/* Keep notification and settings controls visible in the homepage header. */
+.currency-balances > a[aria-label="Notifications"],
+.currency-balances > a[aria-label="Settings"] {
+ display:inline-flex !important;
+ visibility:visible !important;
+ opacity:1 !important;
+ position:relative;
+ z-index:5;
+ flex:0 0 auto !important;
+}
+.currency-balances > a[aria-label="Notifications"] { min-width:30px; }
+.currency-balances > a[aria-label="Settings"] { min-width:34px; }
+</style>
 </head>
 <body>
 <header class="topbar">
