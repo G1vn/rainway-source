@@ -1093,7 +1093,7 @@ Route::get('/avatar3d/{id}', function ($id) {
         )
         ->get();
 
-    return view('avatar3d', ['user' => $user, 'wornItems' => $wornItems, 'embed' => request()->boolean('embed')]);
+    return view('avatar3d', ['user' => $user, 'wornItems' => $wornItems]);
 })->middleware(['auth', 'verified'])->name('avatar3d.user');
 
 
