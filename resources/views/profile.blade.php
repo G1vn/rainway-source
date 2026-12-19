@@ -22,6 +22,8 @@
         @endphp
 
         <style>
+            .rx-profile-layout{grid-template-columns:180px minmax(0,1fr);max-width:1120px}
+            .rx-profile-layout .rx-profile-sidebar{display:block;position:static;width:auto;max-height:none;overflow:visible;box-shadow:none;z-index:auto;align-self:start}
             .rx-profile{max-width:1000px;margin:22px auto 48px;padding:0 14px;color:#242424;font-family:Arial,sans-serif}
             .rx-profile *{box-sizing:border-box}
             .rx-profile-head,.rx-profile-tabs,.rx-panel{background:#fff}
@@ -55,9 +57,32 @@
             .rx-statistics span{display:block;color:#999;font-size:11px}.rx-statistics strong{display:block;font-size:13px;font-weight:400;margin-top:7px}
             .rx-social{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
             .rx-social a{background:#0879bd;color:#fff;padding:7px 11px;text-decoration:none;font-size:12px}
+            @media(max-width:760px){.rx-profile-layout{grid-template-columns:150px minmax(0,1fr);gap:8px}}
+            @media(max-width:520px){.rx-profile-layout{grid-template-columns:1fr}.rx-profile-layout .rx-profile-sidebar{display:block;position:static;width:100%}}
             @media(max-width:620px){.rx-profile-head{align-items:flex-start;padding:14px}.rx-avatar{width:76px;height:76px}.rx-stats{gap:13px}.rx-wearing{grid-template-columns:1fr}.rx-wearing-side{min-height:72px}.rx-statistics{grid-template-columns:1fr 1fr;gap:18px}}
         </style>
 
+
+        <div class="site-wrap rx-profile-layout">
+            <aside class="sidebar menu-open rx-profile-sidebar" id="side-menu">
+                <div class="side-user">
+                    <div class="avatar bacon-avatar"><img class="avatar-svg roblox-bacon-image" src="{{ $profile->avatar }}" alt="{{ $profile->name }} avatar"></div>
+                    <div><b>{{ $profile->name }}</b><small><span class="online-dot"></span>Online</small></div>
+                </div>
+                <nav class="side-nav" aria-label="Main navigation">
+                    <a href="{{ route('dashboard') }}"><span>Home</span></a>
+                    <a class="active" href="{{ route('profile', ['id' => Auth::id()]) }}"><span>Profile</span></a>
+                    <a href="#"><span>Messages</span></a>
+                    <a href="#"><span>Friends</span></a>
+                    <a href="{{ route('avatar') }}"><span>Avatar</span></a>
+                    <a href="#"><span>Inventory</span></a>
+                    <a href="#"><span>Trade</span></a>
+                    <a href="#"><span>Groups</span></a>
+                    <a href="{{ route('redeem') }}"><span>Redeem</span></a>
+                </nav>
+                <div class="sidebar-bottom"><a class="ronix-upgrade-link" href="{{ route('builders-club') }}">Upgrade Now</a></div>
+            </aside>
+            <div class="content">
         <main class="rx-profile">
             <section class="rx-profile-head">
                 <img class="rx-avatar" src="{{ $profile->avatar }}" alt="{{ $profile->name }} avatar">
@@ -129,6 +154,8 @@
             </section>
 
        </main>
+            </div>
+        </div>
     @else
         <div style="max-width:1000px;margin:30px auto;padding:20px;background:#fff">Player not found.</div>
     @endif
