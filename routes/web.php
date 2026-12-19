@@ -220,6 +220,23 @@ Route::get('/settings/{section}', function ($section) {
     return view('settings', ['section' => $section]);
 })->middleware(['auth', 'verified'])->name('settings.section');
 
+Route::post('/settings/social', function (\Illuminate\Http\Request $request) {
+    $validated = $request->validate([
+        'twitter' => ['nullable', 'string', 'max:255'],
+        'discord' => ['nullable', 'string', 'max:255'],
+        'telegram' => ['nullable', 'string', 'max:255'],
+        'tiktok' => ['nullable', 'string', 'max:255'],
+        'youtube' => ['nullable', 'string', 'max:255'],
+        'twitch' => ['nullable', 'string', 'max:255'],
+        'github' => ['nullable', 'string', 'max:255'],
+        'roblox' => ['nullable', 'string', 'max:255'],
+    ]);
+
+    DB::table('users')->where('id', Auth::id())->update($validated);
+
+    return redirect()->route('settings.section', ['section' => 'social'])->with('settings_notice', 'Social links saved.');
+})->middleware(['auth', 'verified'])->name('settings.social.save');
+
 Route::post('/settings/password', function (\Illuminate\Http\Request $request) {
     $validated = $request->validate([
         'current_password' => ['required', 'current_password'],
