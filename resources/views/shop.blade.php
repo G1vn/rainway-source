@@ -42,7 +42,7 @@
     @endphp
 
     <style>
-        .rx-catalog{width:100%;max-width:1000px;margin:22px auto 0;padding:0 12px 48px;color:#222;font-family:Arial,Helvetica,sans-serif}
+        .rx-catalog{width:100%;max-width:1000px;margin:22px auto 0;padding:0 12px 48px;color:#222;font-family:Arial,Helvetica,sans-serif}\n        .rx-catalog-adspace{width:min(728px,100%);height:90px;margin:0 auto 20px;background:transparent}
         .rx-catalog *{box-sizing:border-box}
         .rx-catalog-heading{display:flex;align-items:center;justify-content:space-between;gap:18px;margin:0 0 10px}
         .rx-catalog-heading h1{font-size:32px;line-height:1.2;font-weight:700;margin:0;color:#20242a}
@@ -137,7 +137,7 @@
                 <div class="rx-catalog-sectionline">
                     <span class="rx-catalog-breadcrumb">{{ $filter !== '' ? ucfirst(str_replace(['-'], ' ', $filter)) : 'Featured' }} &gt; All</span>
                 </div>
-                <p class="rx-catalog-results">{{ $catalogItems->firstItem() ?? 0 }} - {{ $catalogItems->lastItem() ?? 0 }} of {{ $catalogItems->total() }} Results</p>
+                <p class="rx-catalog-results">0 - 0 of 0 Results</p>
                 <div class="rx-catalog-sortline">
                     <select class="rx-catalog-sort" aria-label="Sort items" onchange="window.location.href=this.value">
                         @foreach(['newest' => 'Relevance', 'price-low' => 'Price: Low to High', 'price-high' => 'Price: High to Low'] as $value => $label)
@@ -146,52 +146,7 @@
                     </select>
                 </div>
 
-                <div class="rx-catalog-grid" aria-label="Marketplace items">
-                    @forelse($catalogItems as $item)
-                        <a class="rx-catalog-card" href="{{ url('/item') }}?id={{ $item->itemid }}">
-                            @if(!empty($item->limited))
-                                <span class="rx-catalog-limited">LIMITED</span>
-                            @elseif(!empty($item->published_at) && \Carbon\Carbon::parse($item->published_at)->greaterThanOrEqualTo(now()->subDays(30)))
-                                <span class="rx-catalog-badge">NEW</span>
-                            @endif
-                            <div class="rx-catalog-image">
-                                @php
-                                    $thumbnailValue = $item->thumbnail ?? '';
-                                    $thumbnailSrc = '';
-                                    if (is_string($thumbnailValue) && $thumbnailValue !== '') {
-                                        if (\Illuminate\Support\Str::startsWith($thumbnailValue, ['http://', 'https://', '//', 'data:image/', '/storage/'])) {
-                                            $thumbnailSrc = $thumbnailValue;
-                                        } else {
-                                            $imageInfo = @getimagesizefromstring($thumbnailValue);
-                                            if ($imageInfo !== false && !empty($imageInfo['mime'])) {
-                                                $thumbnailSrc = 'data:' . $imageInfo['mime'] . ';base64,' . base64_encode($thumbnailValue);
-                                            }
-                                        }
-                                    }
-                                    if (!empty($item->robloxid) && ctype_digit((string) $item->robloxid)) {
-                                        $thumbnailSrc = route('roblox.thumbnail', ['assetId' => $item->robloxid]);
-                                    }
-                                @endphp
-                                @if($thumbnailSrc !== '')
-                                    <img src="{{ $thumbnailSrc }}" alt="{{ $item->name }}" loading="lazy">
-                                @endif
-                            </div>
-                            <div class="rx-catalog-name" title="{{ $item->name }}">{{ $item->name }}</div>
-                            <div class="rx-catalog-creator">By <strong>{{ $item->creator_name ?? 'RONIX' }}</strong> ✓</div>
-                            <div class="rx-catalog-price">{{ ($item->currency ?? 'rainbux') === 'robux' ? 'R$' : 'RB$' }} {{ number_format((int) $item->price) }}</div>
-                        </a>
-                    @empty
-                        <div class="rx-catalog-empty">
-                            <strong>No items found</strong>
-                            Try another search or choose a different category.
-                        </div>
-                    @endforelse
-                </div>
-
-                @if($catalogItems->hasPages())
-                    <div class="rx-catalog-pagination">{{ $catalogItems->links() }}</div>
-                @endif
-            </section>
+                <div class="rx-catalog-grid" aria-label="Marketplace items"></div>\n\n            </section>
         </div>
     </main>
 </x-app-layout>
