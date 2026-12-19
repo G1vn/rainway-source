@@ -22,11 +22,6 @@ class RegisteredUserController extends Controller
 
     public function store(Request $request)
     {
-        // Treat emails case-insensitively
-        $request->merge([
-            'email' => Str::lower(trim((string) $request->input('email', ''))),
-        ]);
-
         $reserved = ['admin', 'administrator', 'rainway', 'moderator', 'mod', 'system', 'support', 'staff', 'roblox'];
 
         $rules = [
@@ -49,13 +44,6 @@ class RegisteredUserController extends Controller
                     }
                 },
             ],
-            'email' => [
-                'required',
-                'string',
-                'email',
-                'max:255',
-                'unique:users,email',
-            ],
             'password' => [
                 'required',
                 'confirmed',
@@ -73,7 +61,6 @@ class RegisteredUserController extends Controller
 
         $user = User::create([
             'name' => $validated['name'],
-            'email' => $validated['email'],
             'password' => Hash::make($validated['password']),
         ]);
 
@@ -81,12 +68,6 @@ class RegisteredUserController extends Controller
         if ($discordId !== '') {
             DB::table('users')->where('id', $user->id)->update(['discord_id' => $discordId]);
             $request->session()->forget(['discord_verified_id', 'discord_verified_name', 'discord_oauth_state']);
-        }
-
-        // Render's free plan blocks SMTP, so if no real mail service is set up
-        // (MAIL_MAILER=log) accounts are verified automatically.
-        if (! $this->emailDeliveryConfigured()) {
-            $user->markEmailAsVerified();
         }
 
         event(new Registered($user));
@@ -109,8 +90,4 @@ class RegisteredUserController extends Controller
             && $sitekey !== 'yoursitekey';
     }
 
-    private function emailDeliveryConfigured(): bool
-    {
-        return ! in_array(config('mail.default'), ['log', 'array'], true);
-    }
 }
