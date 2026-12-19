@@ -36,12 +36,12 @@
 <body>
 <div class="preview-page">
     <section class="preview-card">
-        <h1 class="preview-title">{{ $user->name }}'s Avatar</h1>
-        <div id="wrap" aria-label="Interactive block-style avatar preview"><p class="hint">Loading avatar preview…</p></div>
+        <h1 class="preview-title">Classic Roblox Bacon Avatar</h1>
+        <div id="wrap" aria-label="Interactive 3D Roblox avatar preview"><p class="hint">Loading the real Roblox avatar…</p></div>
         <div class="preview-controls">
             <button type="button" id="rotateToggle" aria-pressed="true">Pause Rotation</button>
             <button type="button" id="resetView">Reset View</button>
-            <label for="zoom">Zoom <input id="zoom" type="range" min="5" max="11" step="0.2" value="8"></label>
+            <label for="zoom">Zoom <input id="zoom" type="range" min="6" max="18" step="0.2" value="12"></label>
         </div>
         <section class="equipped">
             <h2>Equipped Items</h2>
@@ -63,179 +63,123 @@
                 </div>
             @endif
         </section>
-        <p class="hint">Drag the avatar to rotate it. Body colors are shown on the model; equipped catalog items are listed below.</p>
+        <p class="hint">This preview loads the actual 3D avatar worn by Roblox profile 12207076713. Drag to rotate.</p>
         <a class="back" href="{{ route('avatar') }}">Back to Avatar</a>
     </section>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/MTLLoader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/OBJLoader.js"></script>
 <script>
 (function () {
-    const wrap = document.getElementById('wrap');
-    if (!window.THREE) {
-        wrap.innerHTML = '<p class="preview-error">The 3D library could not load. Please refresh the page or check your connection.</p>';
+    const wrap = document.getElementById("wrap");
+    const apiUrl = @json(route("roblox.bacon-avatar"));
+    if (!window.THREE || !THREE.MTLLoader || !THREE.OBJLoader) {
+        wrap.innerHTML = '<p class="preview-error">The 3D viewer could not load. Please refresh the page.</p>';
         return;
     }
-    const PALETTE = {
-        364:'#5A4C42',217:'#7C5C46',359:'#AF9483',18:'#CC8E69',125:'#EAB892',
-        361:'#564236',192:'#694028',351:'#BC9B5D',352:'#C7AC78',5:'#D7C59A',
-        153:'#957977',1007:'#A34B4B',101:'#DA867A',1025:'#FFC9C9',330:'#FF98DC',
-        135:'#74869D',305:'#527CAE',11:'#80BBDC',1026:'#B1A7FF',321:'#A75E9B',
-        107:'#008F9C',310:'#5B9A4C',317:'#7C9C6B',29:'#A1C48C',105:'#E29B40',
-        24:'#F5CD30',334:'#F8D96D',199:'#635F62',1002:'#CDCDCD',1001:'#F8F8F8',
-        26:'#1B2A35',1016:'#FF66CC',1004:'#FF0000',21:'#C4281C',1015:'#AA00AA',
-        1010:'#0000FF',1012:'#2154B9',226:'#FDEA8D',37:'#4B974B'
-    };
-    const parts = {
-        Head: {{ (int) $user->Head }},
-        Torso: {{ (int) $user->Torso }},
-        LeftArm: {{ (int) $user->LeftArm }},
-        RightArm: {{ (int) $user->RightArm }},
-        LeftLeg: {{ (int) $user->LeftLeg }},
-        RightLeg: {{ (int) $user->RightLeg }}
-    };
-    const colorFor = value => PALETTE[String(value)] || '#EAB892';
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color('#e8ecf2');
-    const camera = new THREE.PerspectiveCamera(35, 1, 0.1, 100);
-    const defaultCameraZ = 8;
-    camera.position.set(0, 0.35, defaultCameraZ);
-    const renderer = new THREE.WebGLRenderer({antialias:true, alpha:false});
+    scene.background = new THREE.Color("#e8ecf2");
+    const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 2000);
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-    wrap.innerHTML = '';
+    wrap.innerHTML = "";
     wrap.appendChild(renderer.domElement);
-    scene.add(new THREE.HemisphereLight(0xffffff, 0x8794a5, 1.15));
-    const light = new THREE.DirectionalLight(0xffffff, 1.0);
-    light.position.set(-3, 6, 8); scene.add(light);
+    scene.add(new THREE.HemisphereLight(0xffffff, 0x8794a5, 1.35));
+    const keyLight = new THREE.DirectionalLight(0xffffff, 1.1);
+    keyLight.position.set(-5, 8, 10); scene.add(keyLight);
+    const fillLight = new THREE.DirectionalLight(0xffffff, 0.55);
+    fillLight.position.set(5, 3, -7); scene.add(fillLight);
     const character = new THREE.Group();
-    const material = color => new THREE.MeshLambertMaterial({color});
-    const addBox = (w,h,d,color,x,y,z=0) => {
-        const mesh = new THREE.Mesh(new THREE.BoxGeometry(w,h,d), material(color));
-        mesh.position.set(x,y,z); character.add(mesh); return mesh;
-    };
-    const addSphere = (radius,color,x,y,z) => {
-        const mesh = new THREE.Mesh(new THREE.SphereGeometry(radius,16,12), material(color));
-        mesh.position.set(x,y,z); character.add(mesh);
-    };
-    // RONIX classic block body presets. Both keep the familiar blocky Roblox silhouette.
-    const isGirlBody = @json(($user->body_type ?? 'man') === 'girl');
-    const legWidth = isGirlBody ? 0.76 : 0.82;
-    const torsoWidth = isGirlBody ? 1.48 : 1.65;
-    const armWidth = isGirlBody ? 0.54 : 0.58;
-    addBox(legWidth,1.28,0.72,colorFor(parts.LeftLeg),-0.41,-1.43);
-    addBox(legWidth,1.28,0.72,colorFor(parts.RightLeg),0.41,-1.43);
-    addBox(torsoWidth,1.48,0.76,colorFor(parts.Torso),0,0.05);
-    addBox(armWidth,1.42,0.66,colorFor(parts.LeftArm),-1.08,0.04);
-    addBox(armWidth,1.42,0.66,colorFor(parts.RightArm),1.08,0.04);
-    addBox(1.02,1.02,0.9,colorFor(parts.Head),0,1.32);
-    // Simple friendly face on the front of the head.
-    addSphere(0.065,'#292929',-0.22,1.43,0.47);
-    addSphere(0.065,'#292929',0.22,1.43,0.47);
-    addBox(0.28,0.045,0.025,'#713f35',0,1.12,0.47);
-    // Neck connector, mostly hidden between head and torso.
-    addBox(0.34,0.22,0.34,colorFor(parts.Torso),0,0.86);
     scene.add(character);
-
-    // Load the real Pal Hair mesh exported from Roblox Studio.
-    // The source PNG texture was not included, so use a natural brown material.
-    async function addDefaultBaconHair() {
+    const wait = ms => new Promise(resolve => window.setTimeout(resolve, ms));
+    function cdnUrl(hash) {
+        if (typeof hash !== "string" || !/^[A-Za-z0-9_-]{20,80}$/.test(hash)) throw new Error("Roblox returned an invalid avatar asset reference.");
+        let server = 31;
+        for (let i = 0; i < 38 && i < hash.length; i++) server ^= hash.charCodeAt(i);
+        return "https://t" + (server % 8) + ".rbxcdn.com/" + hash;
+    }
+    function loadWith(loader, url) {
+        return new Promise((resolve, reject) => loader.load(url, resolve, undefined, reject));
+    }
+    async function getCompletedAvatar() {
+        for (let attempt = 0; attempt < 10; attempt++) {
+            const response = await fetch(apiUrl, { credentials: "same-origin", cache: "no-store" });
+            const payload = await response.json().catch(() => ({}));
+            if (!response.ok) throw new Error(payload.message || ("Avatar service returned HTTP " + response.status));
+            if (payload.state === "Completed" && payload.imageUrl) return payload.imageUrl;
+            if (payload.state !== "Pending" && payload.state !== "InReview") throw new Error("Roblox avatar status: " + (payload.state || "Unavailable"));
+            wrap.querySelector(".hint")?.replaceChildren(document.createTextNode("Roblox is preparing the avatar…"));
+            await wait(1200);
+        }
+        throw new Error("Roblox is still preparing this avatar. Please try again shortly.");
+    }
+    async function loadAvatar() {
         try {
-            const response = await fetch('/models/palhair.mesh.deflate', { cache: 'no-cache' });
-            if (!response.ok) throw new Error('Hair mesh request failed: ' + response.status);
-            if (!('DecompressionStream' in window)) throw new Error('This browser cannot unpack the hair mesh.');
-
-            const compressed = new Uint8Array(await response.arrayBuffer());
-            let bytes = null;
-            let unpackError = null;
-
-            // A small trailing padding difference can occur when binary assets are stored.
-            // Try the original bytes first, then trim at most four trailing bytes.
-            for (let trim = 0; trim <= 4 && trim < compressed.length; trim++) {
-                try {
-                    const candidate = compressed.subarray(0, compressed.length - trim);
-                    const stream = new Blob([candidate]).stream().pipeThrough(new DecompressionStream('deflate'));
-                    const unpacked = await new Response(stream).arrayBuffer();
-                    const probe = new DataView(unpacked);
-                    const validHeader = unpacked.byteLength >= 8 &&
-                        String.fromCharCode(probe.getUint8(0), probe.getUint8(1), probe.getUint8(2), probe.getUint8(3)) === 'RNXH';
-                    if (validHeader) {
-                        bytes = unpacked;
-                        break;
-                    }
-                } catch (error) {
-                    unpackError = error;
-                }
-            }
-            if (!bytes) throw unpackError || new Error('The hair mesh file could not be unpacked.');
-            const data = new DataView(bytes);
-
-            const vertexCount = data.getUint16(4, true);
-            const faceCount = data.getUint16(6, true);
-            const expectedLength = 8 + (vertexCount * 6) + (faceCount * 6);
-            if (data.byteLength !== expectedLength || !vertexCount || !faceCount) {
-                throw new Error('The hair mesh data is incomplete.');
-            }
-
-            const positions = new Float32Array(vertexCount * 3);
-            let offset = 8;
-            for (let i = 0; i < positions.length; i++, offset += 2) {
-                positions[i] = (data.getInt16(offset, true) / 32767) * 1.22;
-            }
-
-            const indices = new Uint16Array(faceCount * 3);
-            for (let i = 0; i < indices.length; i++, offset += 2) {
-                indices[i] = data.getUint16(offset, true);
-            }
-
-            const hairGeometry = new THREE.BufferGeometry();
-            hairGeometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-            hairGeometry.setIndex(new THREE.BufferAttribute(indices, 1));
-            hairGeometry.computeVertexNormals();
-            hairGeometry.computeBoundingSphere();
-
-            const hairMaterial = new THREE.MeshLambertMaterial({
-                color: 0x8b572f,
-                side: THREE.DoubleSide
+            const imageUrl = await getCompletedAvatar();
+            const parsedUrl = new URL(imageUrl);
+            if (parsedUrl.protocol !== "https:" || !/^t[0-7]\.rbxcdn\.com$/i.test(parsedUrl.hostname)) throw new Error("Roblox returned an unexpected avatar model address.");
+            const detailsResponse = await fetch(imageUrl, { cache: "force-cache" });
+            if (!detailsResponse.ok) throw new Error("Could not retrieve the Roblox avatar model details.");
+            const details = await detailsResponse.json();
+            if (!details.obj || !details.mtl || !details.aabb || !details.camera) throw new Error("Roblox returned incomplete 3D avatar data.");
+            const materialLoader = new THREE.MTLLoader();
+            materialLoader.setCrossOrigin("anonymous");
+            const materials = await loadWith(materialLoader, cdnUrl(details.mtl));
+            materials.manager.setURLModifier(url => cdnUrl(String(url).split("/").pop().split("?")[0]));
+            Object.keys(materials.materials).forEach(name => {
+                const material = materials.materials[name];
+                material.transparent = false; material.opacity = 1; material.alphaMap = null; material.needsUpdate = true;
             });
-            const hair = new THREE.Mesh(hairGeometry, hairMaterial);
-            hair.name = 'RONIX_Default_Pal_Hair';
-            // The exported mesh is centered above the block head and faces the avatar.
-            hair.rotation.y = Math.PI;
-            hair.position.set(0, 1.62, 0);
-            character.add(hair);
+            materials.preload();
+            const objectLoader = new THREE.OBJLoader();
+            objectLoader.setMaterials(materials);
+            const object = await loadWith(objectLoader, cdnUrl(details.obj));
+            const min = details.aabb.min, max = details.aabb.max;
+            const center = new THREE.Vector3((min.x + max.x) / 2, (min.y + max.y) / 2, (min.z + max.z) / 2);
+            object.position.sub(center);
+            object.traverse(node => {
+                if (!node.isMesh) return;
+                const mats = Array.isArray(node.material) ? node.material : [node.material];
+                mats.forEach(material => { if (material) { material.side = THREE.DoubleSide; material.transparent = false; material.opacity = 1; material.needsUpdate = true; } });
+            });
+            character.add(object);
+            const cam = details.camera.position;
+            const baseCamera = new THREE.Vector3(cam.x - center.x, cam.y - center.y, cam.z - center.z);
+            camera.fov = Math.max(18, Math.min(55, Number(details.camera.fov) || 32));
+            const zoom = document.getElementById("zoom");
+            function applyZoom(value) { camera.position.copy(baseCamera).multiplyScalar(12 / Number(value)); camera.lookAt(0, 0, 0); }
+            applyZoom(zoom.value);
+            zoom.addEventListener("input", event => applyZoom(event.target.value));
+            document.getElementById("resetView").addEventListener("click", () => { character.rotation.set(0, 0, 0); zoom.value = 12; applyZoom(12); });
+            camera.updateProjectionMatrix();
         } catch (error) {
-            console.error('RONIX default Pal Hair could not be loaded:', error);
+            console.error("RONIX real Roblox avatar failed to load:", error);
+            wrap.innerHTML = '<p class="preview-error"></p>';
+            wrap.querySelector(".preview-error").textContent = error.message || "The real Roblox avatar could not be loaded.";
         }
     }
-    addDefaultBaconHair();
     function resize() {
-        const w=Math.max(1,wrap.clientWidth), h=Math.max(1,wrap.clientHeight);
-        renderer.setSize(w,h,false); camera.aspect=w/h; camera.updateProjectionMatrix();
+        const width = Math.max(1, wrap.clientWidth), height = Math.max(1, wrap.clientHeight);
+        renderer.setSize(width, height, false); camera.aspect = width / height; camera.updateProjectionMatrix();
     }
-    window.addEventListener('resize',resize); resize();
-    let dragging=false,lastX=0,lastY=0,autoRotate=true;
-    const canvas=renderer.domElement;
-    canvas.addEventListener('pointerdown',e=>{dragging=true;lastX=e.clientX;lastY=e.clientY;canvas.setPointerCapture(e.pointerId);});
-    canvas.addEventListener('pointermove',e=>{
-        if(!dragging)return;
-        character.rotation.y+=(e.clientX-lastX)*0.01;
-        character.rotation.x=Math.max(-0.35,Math.min(0.35,character.rotation.x+(e.clientY-lastY)*0.005));
-        lastX=e.clientX;lastY=e.clientY;
+    window.addEventListener("resize", resize); resize();
+    let dragging = false, lastX = 0, lastY = 0, autoRotate = true;
+    const canvas = renderer.domElement;
+    canvas.addEventListener("pointerdown", event => { dragging = true; lastX = event.clientX; lastY = event.clientY; canvas.setPointerCapture(event.pointerId); });
+    canvas.addEventListener("pointermove", event => {
+        if (!dragging) return;
+        character.rotation.y += (event.clientX - lastX) * 0.01;
+        character.rotation.x = Math.max(-0.35, Math.min(0.35, character.rotation.x + (event.clientY - lastY) * 0.005));
+        lastX = event.clientX; lastY = event.clientY;
     });
-    const stopDrag=()=>dragging=false;
-    canvas.addEventListener('pointerup',stopDrag);canvas.addEventListener('pointercancel',stopDrag);
-    canvas.addEventListener('wheel',e=>{
-        e.preventDefault();camera.position.z=Math.max(5,Math.min(11,camera.position.z+Math.sign(e.deltaY)*0.45));
-        document.getElementById('zoom').value=camera.position.z;
-    },{passive:false});
-    document.getElementById('rotateToggle').addEventListener('click',function(){
-        autoRotate=!autoRotate;this.textContent=autoRotate?'Pause Rotation':'Resume Rotation';this.setAttribute('aria-pressed',String(autoRotate));
+    const stopDrag = () => { dragging = false; };
+    canvas.addEventListener("pointerup", stopDrag); canvas.addEventListener("pointercancel", stopDrag);
+    document.getElementById("rotateToggle").addEventListener("click", function () {
+        autoRotate = !autoRotate; this.textContent = autoRotate ? "Pause Rotation" : "Resume Rotation"; this.setAttribute("aria-pressed", String(autoRotate));
     });
-    document.getElementById('resetView').addEventListener('click',()=>{
-        character.rotation.set(0,0,0);camera.position.set(0,0.35,defaultCameraZ);document.getElementById('zoom').value=defaultCameraZ;
-    });
-    document.getElementById('zoom').addEventListener('input',e=>{camera.position.z=Number(e.target.value);});
-    function animate(){requestAnimationFrame(animate);if(autoRotate&&!dragging)character.rotation.y+=0.004;renderer.render(scene,camera);}
-    animate();
+    function animate() { requestAnimationFrame(animate); if (autoRotate && !dragging) character.rotation.y += 0.004; renderer.render(scene, camera); }
+    animate(); loadAvatar();
 })();
 </script>
 </body>

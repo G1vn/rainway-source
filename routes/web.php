@@ -313,6 +313,40 @@ Route::any('/avatar', function () {
     return view('avatar', ['userBodyType' => DB::table('users')->where('id', Auth::id())->value('body_type') ?: 'man']);
 })->middleware(['auth', 'verified'])->name('avatar');
 
+Route::get('/api/ronix-bacon-avatar', function () {
+    $apiKey = (string) config('services.roblox.thumbnails_api_key', '');
+    if ($apiKey === '') {
+        return response()->json(['message' => 'The Roblox avatar API key is not configured on this service.'], 503);
+    }
+
+    try {
+        $response = Http::timeout(20)
+            ->withHeaders(['x-api-key' => $apiKey])
+            ->get('https://thumbnails.roblox.com/v1/users/avatar-3d', ['userId' => 12207076713]);
+
+        if (!$response->successful()) {
+            report(new \RuntimeException('Roblox avatar endpoint returned HTTP ' . $response->status()));
+            return response()->json(['message' => 'Roblox could not provide the reference avatar.', 'status' => $response->status()], 502);
+        }
+
+        $data = $response->json() ?: [];
+        $imageUrl = $data['imageUrl'] ?? null;
+        $imageHost = is_string($imageUrl) ? parse_url($imageUrl, PHP_URL_HOST) : null;
+        if ($imageUrl && (!is_string($imageHost) || !preg_match('/^t[0-7]\.rbxcdn\.com$/i', $imageHost))) {
+            return response()->json(['message' => 'Roblox returned an unexpected avatar asset address.'], 502);
+        }
+
+        return response()->json([
+            'targetId' => $data['targetId'] ?? 12207076713,
+            'state' => $data['state'] ?? 'Error',
+            'imageUrl' => $imageUrl,
+        ])->header('Cache-Control', 'private, max-age=30');
+    } catch (\Throwable $exception) {
+        report($exception);
+        return response()->json(['message' => 'The Roblox avatar service could not be reached.'], 502);
+    }
+})->middleware(['auth', 'verified', 'throttle:20,1'])->name('roblox.bacon-avatar');
+
 Route::get('/avatar3d', function () {
     $user = Auth::user();
     $wornItems = DB::table('owneditems')

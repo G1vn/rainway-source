@@ -32,4 +32,8 @@ return [
 
     'ronix_admin_key' => env('RONIX_ADMIN_KEY'),
 
+    'roblox' => [
+        'thumbnails_api_key' => env('ROBLOX_THUMBNAILS_API_KEY'),
+    ],
+
 ];
