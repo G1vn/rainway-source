@@ -35,7 +35,7 @@
             
             <div class="col d-flex justify-content py-12">
                 <div class="card">
-                    <img class="card-img-top" src="<?php echo Auth::user()->avatar; ?>">
+                    <img class="card-img-top" src="{{ route('avatar.thumbnail', ['id' => Auth::id()]) }}">
                     <div class="card-body col d-flex justify-content-center">
                         <a style="height: 38px; position: relative; right: 8px;" href="{{ route('redraw') }}" class="btn btn-info">Redraw</a>
                         <a style="height: 38px; margin-left: 6px;" href="{{ route('avatar3d') }}" class="btn btn-primary">3D Preview</a>
