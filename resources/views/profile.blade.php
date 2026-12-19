@@ -19,6 +19,7 @@
         $description = DB::table('users')->where('id', $profileid)->whereNotNull('email_verified_at')->value('blurb');
         $profileVerified = DB::table('users')->where('id', $profileid)->value('ronix_verified');
         $profileStarCreator = DB::table('users')->where('id', $profileid)->value('ronix_star_creator');
+        $socialLinks = DB::table('users')->where('id', $profileid)->first(['twitter','discord','telegram','tiktok','youtube','twitch','github','roblox']);
     ?>
     @if (!empty($user) && $status == 1)
     <div class="col d-flex justify-content-center" style="padding:10px;">
@@ -39,6 +40,22 @@
                 </p>
                     <img width=420 height=420 src="{{ $user }}">
                     <p style="font-size: 20;">{{ $description }}</p>
+                    @php
+                        $socialLabels = ['twitter' => 'Twitter', 'discord' => 'Discord', 'telegram' => 'Telegram', 'tiktok' => 'TikTok', 'youtube' => 'YouTube', 'twitch' => 'Twitch', 'github' => 'GitHub', 'roblox' => 'ROBLOX'];
+                    @endphp
+                    @if ($socialLinks)
+                        <div style="margin-top:16px;text-align:left;">
+                            <h3 style="font-size:20px;font-weight:700;margin-bottom:8px;">Social Links</h3>
+                            <div style="display:flex;flex-wrap:wrap;gap:8px;">
+                                @foreach ($socialLabels as $field => $label)
+                                    @php $socialUrl = trim((string) ($socialLinks->{$field} ?? '')); @endphp
+                                    @if ($socialUrl !== '' && preg_match('/^https?:\/\//i', $socialUrl) && filter_var($socialUrl, FILTER_VALIDATE_URL))
+                                        <a href="{{ $socialUrl }}" target="_blank" rel="noopener noreferrer" style="display:inline-block;padding:7px 12px;background:#087eae;color:#fff;border-radius:3px;text-decoration:none;">{{ $label }}</a>
+                                    @endif
+                                @endforeach
+                            </div>
+                        </div>
+                    @endif
                 </div>
             </div>
         </div>
