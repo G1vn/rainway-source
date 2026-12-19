@@ -24,7 +24,18 @@
         : null;
     $currentAnnouncement = DB::table('site_announcements')->orderByDesc('id')->value('message');
     $catalogItems = DB::table('shop')->where('currency', 'robux')->orderByDesc('itemid')->limit(6)->get();
-    $catalogItemsForDeletion = DB::table('shop')->orderByDesc('itemid')->get();
+    $deleteSearch = trim((string) request()->query('delete_search', ''));
+    $catalogItemsForDeletion = DB::table('shop')
+        ->when($deleteSearch !== '', function ($query) use ($deleteSearch) {
+            $query->where(function ($searchQuery) use ($deleteSearch) {
+                $searchQuery->where('name', 'like', '%' . $deleteSearch . '%');
+                if (ctype_digit($deleteSearch)) {
+                    $searchQuery->orWhere('itemid', (int) $deleteSearch);
+                }
+            });
+        })
+        ->orderByDesc('itemid')
+        ->get();
     $totalUsers = DB::table('users')->count();
     $totalCatalogItems = DB::table('shop')->count();
     $totalBannedUsers = DB::table('users')->where('status', 0)->count();
@@ -324,6 +335,13 @@
                     </div>
                     <span class="rw-admin-section-tag">Catalog management</span>
                 </div>
+                <form method="GET" action="{{ route('adminpanel') }}#rw-admin-delete-items" class="rw-admin-search" role="search" style="margin-bottom:15px">
+                    <input type="search" name="delete_search" value="{{ $deleteSearch }}" placeholder="Search item name or item ID..." aria-label="Search catalog items to delete">
+                    <button class="rw-admin-button primary" type="submit">Search</button>
+                    @if ($deleteSearch !== '')
+                        <a class="rw-admin-button soft" href="{{ route('adminpanel') }}#rw-admin-delete-items">Clear</a>
+                    @endif
+                </form>
                 @forelse ($catalogItemsForDeletion as $item)
                     <div class="rw-admin-item">
                         <div>
