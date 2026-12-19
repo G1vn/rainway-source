@@ -5,7 +5,7 @@
         .ronix-settings-tabs{display:flex;flex-wrap:wrap;background:#fff;border-bottom:1px solid #ddd;margin-bottom:22px}
         .ronix-settings-tabs a{flex:1 1 150px;text-align:center;padding:13px 12px;color:#333;text-decoration:none;font-size:16px;border-bottom:4px solid transparent}
         .ronix-settings-tabs a.active{border-bottom-color:#087eae;font-weight:600}
-        .ronix-settings-panel{background:#fff;padding:24px;min-height:190px}
+        .ronix-settings-panel{background:#fff;padding:14px;min-height:190px}\n        .ronix-social-title{font-size:23px;font-weight:300;margin:0 0 6px}\n        .ronix-social-form{background:#fff;padding:14px}\n        .ronix-social-field{margin:0 0 9px}\n        .ronix-social-field label{display:block;color:#777;font-size:14px;margin-bottom:2px}\n        .ronix-social-field input{display:block;width:100%;height:38px;border:1px solid #bbb;border-radius:3px;padding:7px 11px;font-size:14px;color:#333}\n        .ronix-social-save{display:flex;justify-content:flex-end;margin-top:6px}\n        .ronix-settings-button{background:#087eae;color:#fff;border:1px solid #066b96;border-radius:3px;padding:9px 28px;font-weight:400;cursor:pointer}
         .ronix-settings-panel h2{font-size:21px;margin:0 0 8px;font-weight:600}
         .ronix-settings-help{font-size:14px;color:#777;margin:0 0 18px}
         .ronix-settings-row{display:grid;grid-template-columns:190px minmax(0,1fr);gap:15px;align-items:center;padding:13px 0;border-top:1px solid #eee}
@@ -50,7 +50,17 @@
                 </form>
             </section>
         @elseif($section === 'social')
-            <section class="ronix-settings-panel"><h2>Social</h2><p class="ronix-settings-help">Social account connections.</p><div class="ronix-settings-note">Social connections are not available on RONIX yet.</div></section>
+            <h2 class="ronix-social-title">Social Networks</h2>
+            <form class="ronix-social-form" action="{{ route('settings.social.save') }}" method="POST">
+                @csrf
+                @foreach (['twitter' => 'Twitter', 'discord' => 'Discord', 'telegram' => 'Telegram', 'tiktok' => 'TikTok', 'youtube' => 'YouTube', 'twitch' => 'Twitch', 'github' => 'GitHub', 'roblox' => 'ROBLOX'] as $field => $label)
+                    <div class="ronix-social-field">
+                        <label for="social_{{ $field }}">{{ $label }}</label>
+                        <input id="social_{{ $field }}" name="{{ $field }}" type="text" maxlength="255" value="{{ old($field, Auth::user()->{$field} ?? '') }}" placeholder="e.g. @RONIX">
+                    </div>
+                @endforeach
+                <div class="ronix-social-save"><button class="ronix-settings-button" type="submit">Save</button></div>
+            </form>
         @elseif($section === 'privacy')
             <section class="ronix-settings-panel"><h2>Privacy</h2><p class="ronix-settings-help">Privacy information for your RONIX account.</p><div class="ronix-settings-note">Your profile and public activity may be visible to other RONIX users. Additional privacy controls are not available yet.</div></section>
         @elseif($section === 'billing')
