@@ -98,7 +98,7 @@ Route::get('/redeem', function () {
 })->middleware(['auth', 'verified'])->name('redeem');
 
 Route::post('/redeem', function (\Illuminate\Http\Request $request) {
-    $validated = $request->validate(['code' => ['required', 'string', 'max:64']]);
+    $validated = $request->validate(['code' => ['required', 'string', 'max:64'], 'agreement' => ['accepted']]);
     $codeText = strtoupper(trim($validated['code']));
     $userId = Auth::id();
 
