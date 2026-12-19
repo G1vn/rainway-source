@@ -85,11 +85,14 @@
         26:'#1B2A35',1016:'#FF66CC',1004:'#FF0000',21:'#C4281C',1015:'#AA00AA',
         1010:'#0000FF',1012:'#2154B9',226:'#FDEA8D',37:'#4B974B'
     };
-    const parts = @json([
-        'Head' => $user->Head, 'Torso' => $user->Torso,
-        'LeftArm' => $user->LeftArm, 'RightArm' => $user->RightArm,
-        'LeftLeg' => $user->LeftLeg, 'RightLeg' => $user->RightLeg
-    ]);
+    const parts = {
+        Head: {{ (int) $user->Head }},
+        Torso: {{ (int) $user->Torso }},
+        LeftArm: {{ (int) $user->LeftArm }},
+        RightArm: {{ (int) $user->RightArm }},
+        LeftLeg: {{ (int) $user->LeftLeg }},
+        RightLeg: {{ (int) $user->RightLeg }}
+    };
     const colorFor = value => PALETTE[String(value)] || '#EAB892';
     const scene = new THREE.Scene();
     scene.background = new THREE.Color('#e8ecf2');
