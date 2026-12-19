@@ -95,6 +95,8 @@ if (!function_exists('ronixRequireOwner')) {
         $user = Auth::user();
         abort_unless($user && (bool) ($user->is_owner ?? false), 403, 'RONIX owner access required.');
     }
+}
+
 if (!function_exists('ronixPurgeOrphanedInventory')) {
     function ronixPurgeOrphanedInventory($userId)
     {
@@ -112,8 +114,6 @@ if (!function_exists('ronixPurgeOrphanedInventory')) {
             })
             ->delete();
     }
-}
-
 }
 
 Route::any('/', function () {
