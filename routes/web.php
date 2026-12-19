@@ -328,7 +328,7 @@ Route::get('/avatar3d', function () {
         )
         ->get();
 
-    return view('avatar3d', ['user' => $user, 'wornItems' => $wornItems]);
+    return view('avatar3d', ['user' => $user, 'wornItems' => $wornItems, 'embed' => request()->boolean('embed')]);
 })->middleware(['auth', 'verified'])->name('avatar3d');
 
 Route::any('/profile', function () {
@@ -1093,7 +1093,7 @@ Route::get('/avatar3d/{id}', function ($id) {
         )
         ->get();
 
-    return view('avatar3d', ['user' => $user, 'wornItems' => $wornItems]);
+    return view('avatar3d', ['user' => $user, 'wornItems' => $wornItems, 'embed' => request()->boolean('embed')]);
 })->middleware(['auth', 'verified'])->name('avatar3d.user');
 
 

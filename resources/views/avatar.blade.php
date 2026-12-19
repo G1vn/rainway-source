@@ -49,12 +49,19 @@
             @endif
             
             <div class="col d-flex justify-content py-12">
-                <div class="card">
-                    <img class="card-img-top" src="{{ route('avatar.thumbnail', ['id' => Auth::id()]) }}">
-                    <div class="card-body col d-flex justify-content-center">
-                        <a style="height: 38px; position: relative; right: 8px;" href="{{ route('redraw') }}" class="btn btn-info">Redraw</a>
-                        <a style="height: 38px; margin-left: 6px;" href="{{ route('avatar3d') }}" class="btn btn-primary">3D Preview</a>
-                        <button style="height: 38px;" type="button" class="btn btn-secondary" data-bs-toggle="modal" data-bs-target="#bodycolors" style="position: relative; left: 6.5px;">
+                <div class="card" style="width:360px;min-width:320px;overflow:hidden;">
+                    <div class="card-header" style="background:#0875ad;color:#fff;font-weight:600;">Your RONIX Avatar</div>
+                    <iframe
+                        src="{{ route('avatar3d', ['embed' => 1]) }}"
+                        title="Interactive 3D RONIX avatar"
+                        loading="eager"
+                        style="display:block;width:100%;height:420px;border:0;background:#e8ecf2;"
+                        allow="fullscreen">
+                    </iframe>
+                    <div class="card-body d-flex justify-content-center flex-wrap" style="gap:6px;">
+                        <a style="height:38px;" href="{{ route('redraw') }}" class="btn btn-info">Redraw</a>
+                        <a style="height:38px;" href="{{ route('avatar3d') }}" class="btn btn-primary">Full 3D Preview</a>
+                        <button style="height:38px;" type="button" class="btn btn-secondary" data-bs-toggle="modal" data-bs-target="#bodycolors">
                             Body Colors
                         </button>
                     </div>

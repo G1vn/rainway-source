@@ -31,9 +31,23 @@
         .equipped-item small { color: #777; margin-top: 3px; }
         .item-placeholder { height: 110px; display: grid; place-items: center; color: #888; }
         @media(max-width:600px) { .preview-page { margin: 8px auto; padding: 8px; } #wrap { min-height: 300px; } }
+        @if (!empty($embed))
+        html, body { width:100%; height:100%; min-height:0; margin:0; overflow:hidden; background:#e8ecf2; }
+        body.avatar-embed .preview-page { width:100%; max-width:none; height:100%; margin:0; padding:0; }
+        body.avatar-embed .preview-card { width:100%; height:100%; padding:0; border:0; background:transparent; }
+        body.avatar-embed .preview-title,
+        body.avatar-embed .equipped,
+        body.avatar-embed .preview-card > .hint,
+        body.avatar-embed .back { display:none !important; }
+        body.avatar-embed #wrap { width:100%; height:370px; min-height:370px; border:0; border-radius:0; }
+        body.avatar-embed .preview-controls { margin:6px 4px; gap:6px; }
+        body.avatar-embed .preview-controls button { padding:6px 9px; font-size:12px; }
+        body.avatar-embed .preview-controls label { font-size:12px; }
+        body.avatar-embed .preview-controls input { width:82px; }
+        @endif
     </style>
 </head>
-<body>
+<body class="{{ !empty($embed) ? 'avatar-embed' : '' }}">
 <div class="preview-page">
     <section class="preview-card">
         <h1 class="preview-title">{{ $user->name }}'s Avatar</h1>
