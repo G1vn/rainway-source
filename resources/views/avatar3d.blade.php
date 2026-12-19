@@ -131,6 +131,64 @@
     // Neck connector, mostly hidden between head and torso.
     addBox(0.34,0.22,0.34,colorFor(parts.Torso),0,0.86);
     scene.add(character);
+
+    // Load the real Pal Hair mesh exported from Roblox Studio.
+    // The source PNG texture was not included, so use a natural brown material.
+    async function addDefaultBaconHair() {
+        try {
+            const response = await fetch('/models/palhair.mesh.deflate', { cache: 'no-cache' });
+            if (!response.ok) throw new Error('Hair mesh request failed: ' + response.status);
+            if (!('DecompressionStream' in window)) throw new Error('This browser cannot unpack the hair mesh.');
+
+            const compressed = await response.arrayBuffer();
+            const unpackedStream = new Blob([compressed]).stream().pipeThrough(new DecompressionStream('deflate'));
+            const bytes = await new Response(unpackedStream).arrayBuffer();
+            const data = new DataView(bytes);
+
+            if (data.byteLength < 8 ||
+                String.fromCharCode(data.getUint8(0), data.getUint8(1), data.getUint8(2), data.getUint8(3)) !== 'RNXH') {
+                throw new Error('The hair mesh file is invalid.');
+            }
+
+            const vertexCount = data.getUint16(4, true);
+            const faceCount = data.getUint16(6, true);
+            const expectedLength = 8 + (vertexCount * 6) + (faceCount * 6);
+            if (data.byteLength !== expectedLength || !vertexCount || !faceCount) {
+                throw new Error('The hair mesh data is incomplete.');
+            }
+
+            const positions = new Float32Array(vertexCount * 3);
+            let offset = 8;
+            for (let i = 0; i < positions.length; i++, offset += 2) {
+                positions[i] = (data.getInt16(offset, true) / 32767) * 1.22;
+            }
+
+            const indices = new Uint16Array(faceCount * 3);
+            for (let i = 0; i < indices.length; i++, offset += 2) {
+                indices[i] = data.getUint16(offset, true);
+            }
+
+            const hairGeometry = new THREE.BufferGeometry();
+            hairGeometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+            hairGeometry.setIndex(new THREE.BufferAttribute(indices, 1));
+            hairGeometry.computeVertexNormals();
+            hairGeometry.computeBoundingSphere();
+
+            const hairMaterial = new THREE.MeshLambertMaterial({
+                color: 0x8b572f,
+                side: THREE.DoubleSide
+            });
+            const hair = new THREE.Mesh(hairGeometry, hairMaterial);
+            hair.name = 'RONIX_Default_Pal_Hair';
+            // The exported mesh is centered above the block head and faces the avatar.
+            hair.rotation.y = Math.PI;
+            hair.position.set(0, 2.15, 0);
+            character.add(hair);
+        } catch (error) {
+            console.error('RONIX default Pal Hair could not be loaded:', error);
+        }
+    }
+    addDefaultBaconHair();
     function resize() {
         const w=Math.max(1,wrap.clientWidth), h=Math.max(1,wrap.clientHeight);
         renderer.setSize(w,h,false); camera.aspect=w/h; camera.updateProjectionMatrix();
