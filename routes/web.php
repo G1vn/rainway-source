@@ -303,8 +303,14 @@ Route::get('/avatar-thumbnail/{id}', function ($id) {
         ->header('Cache-Control', 'no-cache, no-store, must-revalidate');
 })->middleware(['auth', 'verified'])->name('avatar.thumbnail');
 
+Route::post('/avatar/body-type', function (\Illuminate\Http\Request $request) {
+    $validated = $request->validate(['body_type' => ['required', 'in:man,girl']]);
+    DB::table('users')->where('id', Auth::id())->update(['body_type' => $validated['body_type']]);
+    return redirect()->route('avatar')->with('avatar_notice', 'Your body type has been saved.');
+})->middleware(['auth', 'verified'])->name('avatar.body-type');
+
 Route::any('/avatar', function () {
-    return view('avatar');
+    return view('avatar', ['userBodyType' => DB::table('users')->where('id', Auth::id())->value('body_type') ?: 'man']);
 })->middleware(['auth', 'verified'])->name('avatar');
 
 Route::get('/avatar3d', function () {
