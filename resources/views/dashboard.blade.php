@@ -25,7 +25,19 @@
   </div>
  </div>
 </header>
-@include('partials.site-announcement')
+@php
+    $homepageAnnouncement = DB::table('site_announcements')
+        ->whereNotNull('message')
+        ->where('message', '!=', '')
+        ->orderByDesc('id')
+        ->value('message');
+@endphp
+@if (is_string($homepageAnnouncement) && trim($homepageAnnouncement) !== '')
+ <section class="ronix-home-announcement" role="status" aria-live="polite">
+  <span class="ronix-home-announcement-label">RONIX ANNOUNCEMENT</span>
+  <span class="ronix-home-announcement-message">{{ $homepageAnnouncement }}</span>
+ </section>
+@endif
 <div class="site-wrap">
  <aside class="sidebar" id="side-menu">
   <div class="side-user"><div class="avatar bacon-avatar"><img class="avatar-svg roblox-bacon-image" src="https://tr.rbxcdn.com/30DAY-Avatar-CD86CE66FD0EE45B119F4F48B405AD9F-Png/720/720/Avatar/Webp/noFilter" alt="Classic Roblox bacon-hair avatar"></div><div><b>{{ Auth::user()->name }}</b><small><span class="online-dot"></span>Online</small></div></div>
