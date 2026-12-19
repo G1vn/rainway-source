@@ -325,7 +325,7 @@ Route::get('/api/ronix-bacon-avatar', function () {
             ->get('https://thumbnails.roblox.com/v1/users/avatar-3d', ['userId' => 12207076713]);
 
         if (!$response->successful()) {
-            report(new \\RuntimeException('Roblox avatar endpoint returned HTTP ' . $response->status()));
+            report(new \RuntimeException('Roblox avatar endpoint returned HTTP ' . $response->status()));
             return response()->json(['message' => 'Roblox could not provide the reference avatar.', 'status' => $response->status()], 502);
         }
 
@@ -361,7 +361,7 @@ Route::get('/api/ronix-bacon-avatar', function () {
             'state' => $state,
             'model' => $model,
         ])->header('Cache-Control', 'private, max-age=30');
-    } catch (\\Throwable $exception) {
+    } catch (\Throwable $exception) {
         report($exception);
         return response()->json(['message' => 'The Roblox avatar service could not be reached.'], 502);
     }
@@ -389,7 +389,7 @@ Route::get('/api/ronix-bacon-assets/{type}/{hash}', function ($type, $hash) {
             'Cache-Control' => 'public, max-age=86400',
             'X-Content-Type-Options' => 'nosniff',
         ]);
-    } catch (\\Throwable $exception) {
+    } catch (\Throwable $exception) {
         report($exception);
         return response('Roblox avatar asset service is unavailable.', 502);
     }
