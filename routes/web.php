@@ -95,6 +95,25 @@ if (!function_exists('ronixRequireOwner')) {
         $user = Auth::user();
         abort_unless($user && (bool) ($user->is_owner ?? false), 403, 'RONIX owner access required.');
     }
+if (!function_exists('ronixPurgeOrphanedInventory')) {
+    function ronixPurgeOrphanedInventory($userId)
+    {
+        // Remove inventory rows that no longer point to any live catalog item.
+        // Match by both the RONIX item ID and Roblox asset ID to handle legacy rows.
+        return DB::table('owneditems')
+            ->where('user', $userId)
+            ->whereNotExists(function ($query) {
+                $query->select(DB::raw(1))
+                    ->from('shop')
+                    ->where(function ($match) {
+                        $match->whereColumn('shop.itemid', 'owneditems.itemid')
+                            ->orWhereColumn('shop.robloxid', 'owneditems.robloxid');
+                    });
+            })
+            ->delete();
+    }
+}
+
 }
 
 Route::any('/', function () {
@@ -310,6 +329,7 @@ Route::post('/avatar/body-type', function (\Illuminate\Http\Request $request) {
 })->middleware(['auth', 'verified'])->name('avatar.body-type');
 
 Route::any('/avatar', function () {
+    ronixPurgeOrphanedInventory(Auth::id());
     return view('avatar', ['userBodyType' => DB::table('users')->where('id', Auth::id())->value('body_type') ?: 'man']);
 })->middleware(['auth', 'verified'])->name('avatar');
 
@@ -513,6 +533,7 @@ Route::any('/itemsearch', function () {
 
 Route::any('/avatarsearch', function () {
     // Search parameters remain in the URL; the Avatar view queries the live inventory.
+    ronixPurgeOrphanedInventory(Auth::id());
     return view('avatar');
 })->middleware(['auth', 'verified'])->name('avatarsearch');
 
@@ -1033,19 +1054,22 @@ Route::post('/admin/catalog-items/delete', function (\Illuminate\Http\Request $r
     ]);
     $itemId = (int) $validated['item_id'];
 
-    // Removing a catalog listing also removes every user's owned copy so
-    // deleted items cannot remain in inventories or equipped-avatar records.
-    $removedCopies = DB::transaction(function () use ($itemId) {
+    // Also clean up orphaned inventory if the catalog row was removed earlier.
+    DB::transaction(function () use ($itemId) {
         $item = DB::table('shop')->where('itemid', $itemId)->lockForUpdate()->first();
-        abort_unless($item, 404);
 
-        DB::table('owneditems')->where('itemid', $itemId)->delete();
-        DB::table('shop')->where('itemid', $itemId)->delete();
+        $ownedItems = DB::table('owneditems')->where('itemid', $itemId);
+        if ($item && !empty($item->robloxid)) {
+            $ownedItems->orWhere('robloxid', (string) $item->robloxid);
+        }
+        $ownedItems->delete();
 
-        return true;
+        if ($item) {
+            DB::table('shop')->where('itemid', $itemId)->delete();
+        }
     });
 
-    return redirect('/adminpanel#rw-admin-catalog')->with('admin_notice', 'Catalog item and all owned copies deleted from inventories.');
+    return redirect('/adminpanel#rw-admin-catalog')->with('admin_notice', 'Catalog item and matching owned copies removed.');
 })->middleware(['auth', 'verified'])->name('admin.catalog-items.delete');
 
 
