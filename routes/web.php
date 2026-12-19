@@ -343,7 +343,7 @@ Route::get('/api/ronix-bacon-avatar', function () {
             }
             $candidate = $modelResponse->json() ?: [];
             $validHash = function ($value) {
-                return is_string($value) && preg_match('/^[a-f0-9]{32}$/i', $value);
+                return is_string($value) && preg_match('/^(?:[1-9][0-9]*DAY-)?(?:[A-Za-z]+-)?[a-f0-9]{32,64}(?:-[A-Za-z]+)?$/i', $value);
             };
             if (!$validHash($candidate['obj'] ?? null) || !$validHash($candidate['mtl'] ?? null) || !is_array($candidate['textures'] ?? null)) {
                 return response()->json(['message' => 'Roblox returned incomplete 3D avatar assets.'], 502);
@@ -369,11 +369,12 @@ Route::get('/api/ronix-bacon-avatar', function () {
 
 Route::get('/api/ronix-bacon-assets/{type}/{hash}', function ($type, $hash) {
     abort_unless(in_array($type, ['obj', 'mtl', 'texture'], true), 404);
-    abort_unless(preg_match('/^[a-f0-9]{32}$/i', $hash), 404);
+    abort_unless(preg_match('/^(?:[1-9][0-9]*DAY-)?(?:[A-Za-z]+-)?[a-f0-9]{32,64}(?:-[A-Za-z]+)?$/i', $hash), 404);
 
-    $hash = strtolower($hash);
     $server = 31;
-    for ($i = 0; $i < 38 && $i < strlen($hash); $i++) {
+    // Roblox CDN references may include a lifetime prefix and asset labels.
+    // The shard is calculated from the entire reference string.
+    for ($i = 0; $i < strlen($hash); $i++) {
         $server ^= ord($hash[$i]);
     }
     $assetUrl = 'https://t' . ($server % 8) . '.rbxcdn.com/' . $hash;
@@ -393,7 +394,7 @@ Route::get('/api/ronix-bacon-assets/{type}/{hash}', function ($type, $hash) {
         report($exception);
         return response('Roblox avatar asset service is unavailable.', 502);
     }
-})->where(['type' => 'obj|mtl|texture', 'hash' => '[a-fA-F0-9]{32}'])
+})->where(['type' => 'obj|mtl|texture', 'hash' => '(?:[1-9][0-9]*DAY-)?(?:[A-Za-z]+-)?[a-fA-F0-9]{32,64}(?:-[A-Za-z]+)?'])
   ->middleware(['auth', 'verified', 'throttle:120,1'])
   ->name('roblox.bacon-asset');
 

@@ -103,7 +103,7 @@
     scene.add(character);
     const wait = ms => new Promise(resolve => window.setTimeout(resolve, ms));
     function assetUrl(hash, type) {
-        if (typeof hash !== "string" || !/^[a-f0-9]{32}$/i.test(hash)) {
+        if (typeof hash !== "string" || !/^(?:[1-9][0-9]*DAY-)?(?:[A-Za-z]+-)?[a-f0-9]{32,64}(?:-[A-Za-z]+)?$/i.test(hash)) {
             throw new Error("Roblox returned an invalid avatar asset reference.");
         }
         return assetBaseUrl + "/" + type + "/" + hash;
@@ -139,7 +139,7 @@
             materials.manager.setURLModifier(url => {
                 const cleanUrl = String(url).split(/[?#]/)[0];
                 let hash = cleanUrl.substring(cleanUrl.lastIndexOf("/") + 1);
-                hash = hash.replace(/\\.(png|jpe?g|webp)$/i, "");
+                hash = hash.replace(/\.(png|jpe?g|webp)$/i, "");
                 return assetUrl(hash, "texture");
             });
             materials.preload();
