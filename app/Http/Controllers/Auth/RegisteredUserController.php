@@ -77,6 +77,12 @@ class RegisteredUserController extends Controller
             'password' => Hash::make($validated['password']),
         ]);
 
+        $discordId = (string) $request->session()->get('discord_verified_id', '');
+        if ($discordId !== '') {
+            DB::table('users')->where('id', $user->id)->update(['discord_id' => $discordId]);
+            $request->session()->forget(['discord_verified_id', 'discord_verified_name', 'discord_oauth_state']);
+        }
+
         // Render's free plan blocks SMTP, so if no real mail service is set up
         // (MAIL_MAILER=log) accounts are verified automatically.
         if (! $this->emailDeliveryConfigured()) {
