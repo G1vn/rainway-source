@@ -29,7 +29,7 @@ fi
 
 # Bind Apache explicitly to all IPv4 interfaces on Render's assigned port.
 sed -i -E "s|^[[:space:]]*Listen[[:space:]]+80[[:space:]]*$|Listen 0.0.0.0:${PORT}|" "$PORTS_CONF"
-sed -i "s|<VirtualHost *:80>|<VirtualHost *:${PORT}>|" "$VHOST_CONF"
+sed -i "s|<VirtualHost \\*:80>|<VirtualHost *:${PORT}>|" "$VHOST_CONF"
 
 echo "RONIX: validating Apache; expected listener is 0.0.0.0:${PORT}"
 apache2ctl configtest
