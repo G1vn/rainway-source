@@ -28,7 +28,7 @@ RUN composer install --no-dev --optimize-autoloader --no-interaction --no-script
 ENV APACHE_DOCUMENT_ROOT=/var/www/html/public
 RUN sed -ri -e 's!/var/www/html!/var/www/html/public!g' \
         /etc/apache2/sites-available/*.conf /etc/apache2/apache2.conf /etc/apache2/conf-available/*.conf \
-    && printf '%s\\n' \
+    && printf '%s\n' \
         '' \
         '<Directory /var/www/html/public>' \
         '    Options FollowSymLinks' \
