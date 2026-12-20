@@ -299,7 +299,9 @@ font-size:7px;
 .avatar-editor-heading p{margin:0;color:#555;font-size:13px}
 .avatar-editor-heading a{display:inline-block;background:#08b35b;color:#fff;text-decoration:none;padding:10px 15px;border-radius:3px}
 .py-12:has(> .card){max-width:1120px;margin:0 auto!important;padding:0 12px 35px!important;display:grid!important;grid-template-columns:278px minmax(0,1fr);gap:14px;align-items:start}
-.py-12:has(> .card)>.card:first-child{width:100%!important;border:1px solid #ccc;border-radius:0;box-shadow:0 1px 3px #0002;overflow:hidden}
+.py-12:has(> .card)>.card:first-child{width:100%!important;border:1px solid #ccc;border-radius:0;box-shadow:0 1px 3px #0002;overflow:hidden;background:#fff}
+.py-12:has(> .card)>.card:first-child>.card-header{display:none}
+.py-12:has(> .card)>.card:first-child iframe{height:350px!important;background:linear-gradient(135deg,#d5b58e,#936c45)!important}
 .py-12:has(> .card)>.card:first-child>.card-img-top{height:350px;object-fit:contain;background:linear-gradient(135deg,#d5b58e,#936c45);padding:12px}
 .py-12:has(> .card)>.card:first-child .card-body{padding:10px;gap:6px;flex-wrap:wrap}
 .py-12:has(> .card)>.card:first-child .card-body .btn{font-size:13px;padding:7px 9px}
@@ -307,10 +309,11 @@ font-size:7px;
 .py-12:has(> .card)>.card:nth-child(2)>.col{display:block!important;padding:0!important}
 .py-12:has(> .card)>.card:nth-child(2) .list-group{display:flex;flex-direction:row;overflow-x:auto;background:#fff;border:1px solid #ccc;border-bottom:2px solid #ccc;margin-bottom:12px}
 .py-12:has(> .card)>.card:nth-child(2) .list-group-item{white-space:nowrap;border:0;border-radius:0!important;color:#333;padding:13px 18px;text-align:center}
-.py-12:has(> .card)>.card:nth-child(2) .list-group-item.active{background:#fff;color:#333;border-bottom:4px solid #b52e3a;font-weight:600}
+.py-12:has(> .card)>.card:nth-child(2) .list-group-item.active{background:#fff;color:#333;border-bottom:4px solid #0875ad;font-weight:600}
 .py-12:has(> .card)>.card:nth-child(2) .list-group .btn-group{display:flex}
 .py-12:has(> .card)>.card:nth-child(2)>.col>.container{background:transparent;padding:0}
 .py-12:has(> .card)>.card:nth-child(2) form[role=search]{margin:0 0 12px;background:#fff;border:1px solid #ccc;padding:10px}
+.py-12:has(> .card)>.card:nth-child(2) form[role=search] .btn{background:#0875ad;border-color:#0875ad}
 .py-12:has(> .card)>.card:nth-child(2) .container-fluid{display:inline-flex!important;vertical-align:top;width:150px!important;padding:0 6px 12px}
 .py-12:has(> .card)>.card:nth-child(2) .container-fluid>.row{width:100%;margin:0}
 .py-12:has(> .card)>.card:nth-child(2) .container-fluid .card{width:100%!important;height:190px!important;border:1px solid #ccc;border-radius:0;box-shadow:0 1px 3px #0002}
@@ -321,21 +324,21 @@ font-size:7px;
 .avatar-scaling h3{font-size:25px;font-weight:400;color:#222;margin:0 0 12px}
 .avatar-scale-row{margin:12px 0}
 .avatar-scale-row label{display:flex;justify-content:space-between;color:#777;font-size:13px;margin-bottom:4px}
-.avatar-scale-row input{width:100%;accent-color:#888}
+.avatar-scale-row input{width:100%;accent-color:#0875ad}
 @media(max-width:700px){.py-12:has(> .card){grid-template-columns:1fr}.py-12:has(> .card)>.card:first-child{max-width:340px;margin:auto}.avatar-editor-heading{align-items:flex-start;flex-direction:column}}
 </style>
 
 <script>
 document.addEventListener('DOMContentLoaded',function(){
- const preview=document.querySelector('.py-12:has(> .card)>.card:first-child>.card-img-top');
- const card=document.querySelector('.py-12:has(> .card)>.card:first-child');
- if(!preview||!card)return;
- const panel=document.createElement('section');panel.className='avatar-scaling';
- panel.innerHTML='<h3>Scaling</h3>'+[['Height',100,50,150],['Width',100,50,150],['Head',100,50,150],['Proportion',0,0,100],['Body Type',0,0,100]].map(([n,v,min,max],i)=>'<div class="avatar-scale-row"><label><span>'+n+'</span><span data-value="'+i+'">'+v+'%</span></label><input type="range" min="'+min+'" max="'+max+'" value="'+v+'" data-scale="'+i+'"></div>').join('');
- card.appendChild(panel);
- const sliders=[...panel.querySelectorAll('input')];
- function update(){const vals=sliders.map(s=>Number(s.value));sliders.forEach((s,i)=>panel.querySelector('[data-value="'+i+'"]').textContent=s.value+'%');preview.style.transform='scale('+((vals[0]/100)*(.9+vals[4]/1000))+','+(vals[0]/100)+')';preview.style.transformOrigin='center bottom';preview.style.objectFit='contain';}
- sliders.forEach(s=>s.addEventListener('input',update));update();
+  const preview=document.querySelector('.py-12:has(> .card)>.card:first-child iframe');
+  const card=document.querySelector('.py-12:has(> .card)>.card:first-child');
+  if(!preview||!card)return;
+  const panel=document.createElement('section');panel.className='avatar-scaling';
+  panel.innerHTML='<h3>Scaling</h3>'+[['Height',100,50,150],['Width',100,50,150],['Head',100,50,150],['Proportion',0,0,100],['Body Type',0,0,100]].map(([n,v,min,max],i)=>'<div class="avatar-scale-row"><label><span>'+n+'</span><span data-value="'+i+'">'+v+'%</span></label><input type="range" min="'+min+'" max="'+max+'" value="'+v+'" data-scale="'+i+'"></div>').join('');
+  card.appendChild(panel);
+  panel.querySelectorAll('input').forEach(s=>s.addEventListener('input',function(){
+    panel.querySelector('[data-value="'+s.dataset.scale+'"]').textContent=s.value+'%';
+  }));
 });
 </script>
 
