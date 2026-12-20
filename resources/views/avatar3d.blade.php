@@ -81,29 +81,57 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#c5a078;fon
     headAccessoryTargets.forEach(object=>object.scale.setScalar(head));
   }
 
+  function addClassicFace(headBounds){
+    const headSize=headBounds.getSize(new THREE.Vector3());
+    const headCenter=headBounds.getCenter(new THREE.Vector3());
+    const faceTexture=new THREE.TextureLoader().load('/models/ronix-face.png');
+    faceTexture.encoding=THREE.sRGBEncoding;
+    const faceMaterial=new THREE.MeshBasicMaterial({
+      map:faceTexture,
+      transparent:true,
+      alphaTest:0.02,
+      depthWrite:false,
+      side:THREE.DoubleSide
+    });
+    const face=new THREE.Mesh(
+      new THREE.PlaneGeometry(headSize.x*.68,headSize.y*.66),
+      faceMaterial
+    );
+    face.name='ClassicFaceDecal';
+    face.position.set(headCenter.x,headCenter.y,headBounds.max.z+.008);
+    face.renderOrder=5;
+    avatar.add(face);
+    headTargets.push({object:face,scale:face.scale.clone()});
+  }
+
   function loadPalHair(headBounds){
     if(!wearsPalHair)return;
     loader.load('/models/palhair.glb',function(hairGltf){
       const hair=hairGltf.scene;
+      hair.updateMatrixWorld(true);
       const hairBounds=new THREE.Box3().setFromObject(hair);
       const hairCenter=hairBounds.getCenter(new THREE.Vector3());
+      const hairSize=hairBounds.getSize(new THREE.Vector3());
+      const headCenter=headBounds.getCenter(new THREE.Vector3());
+      const headSize=headBounds.getSize(new THREE.Vector3());
       const anchor=new THREE.Group();
       anchor.name='PalHairAttachment';
-      const headCenter=headBounds.getCenter(new THREE.Vector3());
-      const hairSize=hairBounds.getSize(new THREE.Vector3());
+
       hair.scale.setScalar(baseScale);
       hair.position.set(-hairCenter.x*baseScale,-hairCenter.y*baseScale,-hairCenter.z*baseScale);
-      anchor.position.set(headCenter.x,headBounds.max.y+(hairSize.y*baseScale*.5)-.04,headCenter.z);
+      // Center the original mesh over the head and sit its lower edge on the crown.
+      anchor.position.set(
+        headCenter.x,
+        headBounds.max.y+(hairSize.y*baseScale*.5)-.015,
+        headCenter.z
+      );
       anchor.add(hair);
       avatar.add(anchor);
       headAccessoryTargets.push(anchor);
 
-      // Load Roblox's original Pal Hair texture separately so a texture-service
-      // failure never prevents the exact uploaded mesh from appearing.
       const hairTextureLoader=new THREE.TextureLoader();
       hairTextureLoader.load('/api/ronix-palhair-texture',function(texture){
         texture.encoding=THREE.sRGBEncoding;
-        texture.flipY=false;
         hair.traverse(part=>{
           if(!part.isMesh)return;
           const materials=Array.isArray(part.material)?part.material:[part.material];
@@ -113,12 +141,12 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#c5a078;fon
           });
         });
       },undefined,function(){
-        console.warn('The original Pal Hair texture could not be loaded; keeping the exported material color.');
+        console.warn('The original Pal Hair texture could not be loaded; keeping the mesh material.');
       });
 
       applyScaling({height:100,width:100,head:100,proportion:0,bodyType:0});
     },undefined,function(){
-      console.warn('The saved Pal Hair model could not be loaded.');
+      console.warn('The uploaded Pal Hair mesh could not be loaded.');
     });
   }
 
@@ -138,29 +166,34 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#c5a078;fon
     model.traverse(object=>{
       if(!object.isMesh)return;
       if(!bodyMesh || /Rig1Mtl|ronixboy/i.test(object.name||''))bodyMesh=object;
-      const objectBounds=new THREE.Box3().setFromObject(object);
-      const objectCenter=objectBounds.getCenter(new THREE.Vector3());
-      const normalizedTop=center.y+size.y*.24;
-      if(/head/i.test(object.name||'')||objectCenter.y>=normalizedTop){
-        headTargets.push({object,scale:object.scale.clone()});
-      }
       if(object.material){
         const materials=Array.isArray(object.material)?object.material:[object.material];
         materials.forEach(material=>{material.needsUpdate=true});
       }
     });
 
-    if(wearsPalHair&&bodyMesh&&bodyMesh.geometry&&bodyMesh.geometry.attributes.position){
+    if(bodyMesh&&bodyMesh.geometry&&bodyMesh.geometry.attributes.position){
+      const geometry=bodyMesh.geometry;
+      geometry.computeBoundingBox();
+      const bodyBounds=geometry.boundingBox;
+      const bodySize=bodyBounds.getSize(new THREE.Vector3());
+      const bodyCenter=bodyBounds.getCenter(new THREE.Vector3());
       const headBounds=new THREE.Box3();
-      const positions=bodyMesh.geometry.attributes.position;
-      const headThreshold=center.y+size.y*.30;
+      const positions=geometry.attributes.position;
+      const headFloor=bodyBounds.min.y+bodySize.y*.76;
+      const halfHeadWidth=bodySize.x*.18;
+
       for(let i=0;i<positions.count;i++){
         const localPoint=new THREE.Vector3().fromBufferAttribute(positions,i);
-        if(localPoint.y>=headThreshold){
+        if(localPoint.y>=headFloor&&Math.abs(localPoint.x-bodyCenter.x)<=halfHeadWidth){
           headBounds.expandByPoint(localPoint.applyMatrix4(bodyMesh.matrixWorld));
         }
       }
-      if(!headBounds.isEmpty())loadPalHair(headBounds);
+
+      if(!headBounds.isEmpty()){
+        addClassicFace(headBounds);
+        loadPalHair(headBounds);
+      }
     }
     applyScaling({height:100,width:100,head:100,proportion:0,bodyType:0});
   },undefined,function(){
