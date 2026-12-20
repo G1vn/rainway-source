@@ -81,7 +81,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#c5a078;fon
     headAccessoryTargets.forEach(object=>object.scale.setScalar(head));
   }
 
-  function loadPalHair(headCenter){
+  function loadPalHair(headBounds){
     if(!wearsPalHair)return;
     loader.load('/models/palhair.glb',function(hairGltf){
       const hair=hairGltf.scene;
@@ -89,9 +89,11 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#c5a078;fon
       const hairCenter=hairBounds.getCenter(new THREE.Vector3());
       const anchor=new THREE.Group();
       anchor.name='PalHairAttachment';
-      anchor.position.copy(headCenter);
+      const headCenter=headBounds.getCenter(new THREE.Vector3());
+      const hairSize=hairBounds.getSize(new THREE.Vector3());
       hair.scale.setScalar(baseScale);
       hair.position.set(-hairCenter.x*baseScale,-hairCenter.y*baseScale,-hairCenter.z*baseScale);
+      anchor.position.set(headCenter.x,headBounds.max.y+(hairSize.y*baseScale*.5)-.04,headCenter.z);
       anchor.add(hair);
       avatar.add(anchor);
       headAccessoryTargets.push(anchor);
@@ -131,7 +133,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#c5a078;fon
 
     if(wearsPalHair&&headObject){
       const headBounds=new THREE.Box3().setFromObject(headObject);
-      loadPalHair(headBounds.getCenter(new THREE.Vector3()));
+      loadPalHair(headBounds);
     }
     applyScaling({height:100,width:100,head:100,proportion:0,bodyType:0});
   },undefined,function(){
