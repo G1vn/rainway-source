@@ -97,6 +97,25 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#c5a078;fon
       anchor.add(hair);
       avatar.add(anchor);
       headAccessoryTargets.push(anchor);
+
+      // Load Roblox's original Pal Hair texture separately so a texture-service
+      // failure never prevents the exact uploaded mesh from appearing.
+      const hairTextureLoader=new THREE.TextureLoader();
+      hairTextureLoader.load('/api/ronix-palhair-texture',function(texture){
+        texture.encoding=THREE.sRGBEncoding;
+        texture.flipY=false;
+        hair.traverse(part=>{
+          if(!part.isMesh)return;
+          const materials=Array.isArray(part.material)?part.material:[part.material];
+          materials.forEach(material=>{
+            material.map=texture;
+            material.needsUpdate=true;
+          });
+        });
+      },undefined,function(){
+        console.warn('The original Pal Hair texture could not be loaded; keeping the exported material color.');
+      });
+
       applyScaling({height:100,width:100,head:100,proportion:0,bodyType:0});
     },undefined,function(){
       console.warn('The saved Pal Hair model could not be loaded.');
