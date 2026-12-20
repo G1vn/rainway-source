@@ -1,224 +1,62 @@
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{{ $user->name }} - RONIX Avatar Preview</title>
-    <style>
-        * { box-sizing: border-box; }
-        html, body { margin: 0; width: 100%; height: 100%; min-height: 0; overflow: hidden !important; scrollbar-width: none; -ms-overflow-style: none; font-family: Arial, sans-serif; background: #fff; color: #444; }
-        html::-webkit-scrollbar, body::-webkit-scrollbar { display: none; width: 0; height: 0; }
-        .preview-page { width: 100%; height: 100%; max-width: none; margin: 0; padding: 0; overflow: hidden; scrollbar-width: none; }
-        .preview-page::-webkit-scrollbar { display: none; }
-        .preview-card { width: 100%; height: 100%; background: #fff; border: 0; padding: 0; overflow: hidden; display: flex; flex-direction: column; }
-        .preview-title { font-size: 21px; margin: 0 0 12px; }
-        #wrap { width: 100%; flex: 1 1 auto; min-height: 0; background: radial-gradient(circle at 50% 35%, #ffffff, #dce5f0); border: 1px solid #d5dce5; border-radius: 0; overflow: hidden; }
-        .preview-controls { flex: 0 0 auto; display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:10px; margin:8px 0; }
-        .preview-controls button { border:0; border-radius:5px; padding:9px 13px; background:#0875ad; color:#fff; cursor:pointer; }
-        .preview-controls button[aria-pressed="true"] { background:#24516b; }
-        .preview-controls label { display:flex; align-items:center; gap:8px; color:#555; font-size:13px; }
-        .preview-controls input { width:120px; }
-        .preview-error { padding:24px; text-align:center; color:#8a3030; }
-        #wrap canvas { display: block; width: 100%; height: 100%; touch-action: none; }
-        .hint { color: #666; text-align: center; margin: 10px 0 14px; }
-        .back { display: inline-block; padding: 9px 14px; background: #0875ad; color: white; text-decoration: none; border-radius: 3px; }
-
-        .equipped { margin-top: 18px; padding-top: 14px; border-top: 1px solid #ddd; }
-        .equipped h2 { font-size: 18px; margin: 0 0 12px; }
-        .equipped-grid { display: grid; grid-template-columns: repeat(auto-fill,minmax(110px,1fr)); gap: 12px; }
-        .equipped-item { min-width: 0; padding: 8px; border: 1px solid #ddd; border-radius: 6px; text-align: center; background: #fafafa; }
-        .equipped-item img { width: 100%; max-width: 110px; aspect-ratio: 1; object-fit: contain; display: block; margin: 0 auto 6px; }
-        .equipped-item strong, .equipped-item small { display: block; overflow-wrap: anywhere; }
-        .equipped-item strong { font-size: 13px; }
-        .equipped-item small { color: #777; margin-top: 3px; }
-        .item-placeholder { height: 110px; display: grid; place-items: center; color: #888; }
-        @media(max-width:600px) { #wrap { min-height: 0; } }
-    </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ $user->name }} - RONIX Avatar Preview</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden!important;scrollbar-width:none;background:#fff;font-family:Arial,sans-serif}html::-webkit-scrollbar,body::-webkit-scrollbar{display:none}
+.preview-card{width:100%;height:100%;display:flex;flex-direction:column;overflow:hidden}#wrap{flex:1;min-height:0;width:100%;overflow:hidden;background:radial-gradient(circle at 50% 35%,#fff,#dce5f0)}#wrap canvas{display:block;width:100%;height:100%;touch-action:none}
+.preview-controls{flex:none;display:flex;justify-content:center;align-items:center;gap:14px;padding:8px}.preview-controls button{border:0;border-radius:4px;padding:9px 13px;background:#0875ad;color:white;cursor:pointer}.preview-controls label{display:flex;align-items:center;gap:8px;color:#555;font-size:13px}.preview-controls input{width:120px}
+</style>
 </head>
 <body>
-<div class="preview-page">
-    <section class="preview-card">
-        
-        <div id="wrap" aria-label="Interactive 3D Roblox avatar preview"><p class="hint">Loading the real Roblox avatar…</p></div>
-        <div class="preview-controls">
-            <button type="button" id="rotateToggle" aria-pressed="true">Pause Rotation</button>
-            <label for="zoom">Zoom <input id="zoom" type="range" min="6" max="18" step="0.2" value="12"></label>
-        </div>
-    </section>
+<div class="preview-card">
+<div id="wrap" aria-label="Classic RONIX avatar preview"></div>
+<div class="preview-controls">
+<button type="button" id="rotateToggle" aria-pressed="true">Pause Rotation</button>
+<label for="zoom">Zoom <input id="zoom" type="range" min="6" max="18" step=".2" value="12"></label>
+</div>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/MTLLoader.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/OBJLoader.js"></script>
 <script>
-(function () {
-    const wrap = document.getElementById("wrap");
-    const apiUrl = @json(route("roblox.bacon-avatar"));
-    const assetBaseUrl = @json(url("/api/ronix-bacon-assets"));
-    if (!window.THREE || !THREE.MTLLoader || !THREE.OBJLoader) {
-        wrap.innerHTML = '<p class="preview-error">The 3D viewer could not load. Please refresh the page.</p>';
-        return;
-    }
-
-    const scene = new THREE.Scene();
-    scene.background = new THREE.Color("#e8ecf2");
-    const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 2000);
-    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-    renderer.outputEncoding = THREE.sRGBEncoding;
-    wrap.innerHTML = "";
-    wrap.appendChild(renderer.domElement);
-
-    // Use soft, balanced lighting so the avatar textures retain their intended colors.
-    scene.add(new THREE.AmbientLight(0xffffff, 0.45));
-    scene.add(new THREE.HemisphereLight(0xffffff, 0x777777, 0.35));
-    const keyLight = new THREE.DirectionalLight(0xffffff, 0.45);
-    keyLight.position.set(-4, 6, 8);
-    scene.add(keyLight);
-    const fillLight = new THREE.DirectionalLight(0xffffff, 0.12);
-    fillLight.position.set(5, 2, -6);
-    scene.add(fillLight);
-
-    const character = new THREE.Group();
-    scene.add(character);
-    const wait = ms => new Promise(resolve => window.setTimeout(resolve, ms));
-    function assetUrl(hash, type) {
-        if (typeof hash !== "string" || !/^(?:[1-9][0-9]*DAY-)?(?:[A-Za-z]+-)?[a-f0-9]{32,64}(?:-[A-Za-z]+)?$/i.test(hash)) {
-            throw new Error("Roblox returned an invalid avatar asset reference.");
-        }
-        return assetBaseUrl + "/" + type + "/" + hash;
-    }
-    function loadWith(loader, url) {
-        return new Promise((resolve, reject) => loader.load(url, resolve, undefined, reject));
-    }
-    async function getCompletedAvatar() {
-        for (let attempt = 0; attempt < 10; attempt++) {
-            const response = await fetch(apiUrl, { credentials: "same-origin", cache: "no-store" });
-            const payload = await response.json().catch(() => ({}));
-            if (!response.ok) throw new Error(payload.message || ("Avatar service returned HTTP " + response.status));
-            if (payload.state === "Completed" && payload.model) return payload.model;
-            if (payload.state !== "Pending" && payload.state !== "InReview") {
-                throw new Error("Roblox avatar status: " + (payload.state || "Unavailable"));
-            }
-            wrap.querySelector(".hint")?.replaceChildren(document.createTextNode("Roblox is preparing the avatar…"));
-            await wait(1200);
-        }
-        throw new Error("Roblox is still preparing this avatar. Please try again shortly.");
-    }
-
-    async function loadAvatar() {
-        try {
-            const details = await getCompletedAvatar();
-            const manager = new THREE.LoadingManager();
-            const materialLoader = new THREE.MTLLoader(manager);
-            materialLoader.setCrossOrigin("anonymous");
-            const materials = await loadWith(materialLoader, assetUrl(details.mtl, "mtl"));
-
-            // Roblox textures are separate CDN files. Resolve every MTL texture through
-            // the same-origin proxy so no texture silently falls back to the wrong host.
-            materials.manager.setURLModifier(url => {
-                const cleanUrl = String(url).split(/[?#]/)[0];
-                let hash = cleanUrl.substring(cleanUrl.lastIndexOf("/") + 1);
-                hash = hash.replace(/\.(png|jpe?g|webp)$/i, "");
-                return assetUrl(hash, "texture");
-            });
-            materials.preload();
-            Object.keys(materials.materials).forEach(name => {
-                const material = materials.materials[name];
-                material.transparent = false;
-                material.opacity = 1;
-                material.alphaTest = 0;
-                if (material.map) {
-                    material.map.encoding = THREE.sRGBEncoding;
-                    material.map.needsUpdate = true;
-                }
-                material.needsUpdate = true;
-            });
-
-            const objectLoader = new THREE.OBJLoader();
-            objectLoader.setMaterials(materials);
-            const object = await loadWith(objectLoader, assetUrl(details.obj, "obj"));
-            const min = details.aabb.min, max = details.aabb.max;
-            const center = new THREE.Vector3(
-                (min.x + max.x) / 2,
-                (min.y + max.y) / 2,
-                (min.z + max.z) / 2
-            );
-            object.position.sub(center);
-            object.traverse(node => {
-                if (!node.isMesh) return;
-                const list = Array.isArray(node.material) ? node.material : [node.material];
-                list.forEach(material => {
-                    if (!material) return;
-                    material.side = THREE.DoubleSide;
-                    material.transparent = false;
-                    material.opacity = 1;
-                    material.needsUpdate = true;
-                });
-            });
-            character.add(object);
-
-            const cameraData = details.camera.position;
-            const baseCamera = new THREE.Vector3(
-                cameraData.x - center.x,
-                cameraData.y - center.y,
-                cameraData.z - center.z
-            );
-            camera.fov = Math.max(18, Math.min(55, Number(details.camera.fov) || 32));
-            const zoom = document.getElementById("zoom");
-            function applyZoom(value) {
-                camera.position.copy(baseCamera).multiplyScalar(12 / Number(value));
-                camera.lookAt(0, 0, 0);
-            }
-            applyZoom(zoom.value);
-            zoom.addEventListener("input", event => applyZoom(event.target.value));
-            camera.updateProjectionMatrix();
-        } catch (error) {
-            console.error("RONIX real Roblox avatar failed to load:", error);
-            wrap.innerHTML = '<p class="preview-error"></p>';
-            wrap.querySelector(".preview-error").textContent = error.message || "The real Roblox avatar could not be loaded.";
-        }
-    }
-
-    function resize() {
-        const width = Math.max(1, wrap.clientWidth);
-        const height = Math.max(1, wrap.clientHeight);
-        renderer.setSize(width, height, false);
-        camera.aspect = width / height;
-        camera.updateProjectionMatrix();
-    }
-    window.addEventListener("resize", resize);
-    resize();
-
-    let dragging = false, lastX = 0, lastY = 0, autoRotate = true;
-    const canvas = renderer.domElement;
-    canvas.addEventListener("pointerdown", event => {
-        dragging = true;
-        lastX = event.clientX;
-        lastY = event.clientY;
-        canvas.setPointerCapture(event.pointerId);
-    });
-    canvas.addEventListener("pointermove", event => {
-        if (!dragging) return;
-        character.rotation.y += (event.clientX - lastX) * 0.01;
-        character.rotation.x = Math.max(-0.35, Math.min(0.35, character.rotation.x + (event.clientY - lastY) * 0.005));
-        lastX = event.clientX;
-        lastY = event.clientY;
-    });
-    const stopDrag = () => { dragging = false; };
-    canvas.addEventListener("pointerup", stopDrag);
-    canvas.addEventListener("pointercancel", stopDrag);
-    document.getElementById("rotateToggle").addEventListener("click", function () {
-        autoRotate = !autoRotate;
-        this.textContent = autoRotate ? "Pause Rotation" : "Resume Rotation";
-        this.setAttribute("aria-pressed", String(autoRotate));
-    });
-    function animate() {
-        requestAnimationFrame(animate);
-        if (autoRotate && !dragging) character.rotation.y += 0.004;
-        renderer.render(scene, camera);
-    }
-    animate();
-    loadAvatar();
+(function(){
+const wrap=document.getElementById('wrap');
+if(!window.THREE){wrap.textContent='The 3D viewer could not load. Please refresh.';return;}
+const female=@json(($user->body_type ?? 'man') === 'girl');
+const scene=new THREE.Scene();scene.background=new THREE.Color('#e8ecf2');
+const camera=new THREE.PerspectiveCamera(32,1,.1,100);camera.position.set(0,2.2,8.5);
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));renderer.outputEncoding=THREE.sRGBEncoding;wrap.appendChild(renderer.domElement);
+scene.add(new THREE.AmbientLight(0xffffff,.8));const light=new THREE.DirectionalLight(0xffffff,.75);light.position.set(-4,7,8);scene.add(light);
+const avatar=new THREE.Group();scene.add(avatar);
+const grey=new THREE.MeshStandardMaterial({color:0xb8b8b8,roughness:.9});
+const blue=new THREE.MeshStandardMaterial({color:0x1769aa,roughness:.9});
+const dark=new THREE.MeshStandardMaterial({color:0x222222});
+function part(w,h,d,x,y,z,mat){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);avatar.add(m);return m;}
+// Classic R6 block proportions: grey head and arms, blue torso and legs.
+part(1.05,1.05,1.05,0,2.55,0,grey);
+if(female){
+  // Classic blocky female torso silhouette, retaining the original square R6 style.
+  part(1.22,1.38,.62,0,1.32,0,blue);
+}else{
+  part(1.35,1.45,.62,0,1.32,0,blue);
+}
+part(.48,1.42,.58,-.98,1.34,0,grey);part(.48,1.42,.58,.98,1.34,0,grey);
+part(.62,1.42,.62,-.36,-.12,0,blue);part(.62,1.42,.62,.36,-.12,0,blue);
+// Simple classic face: two eyes and a curved smile on the front of the grey head.
+part(.10,.10,.025,-.22,2.68,.54,dark);part(.10,.10,.025,.22,2.68,.54,dark);
+const smile=new THREE.Mesh(new THREE.TorusGeometry(.19,.025,6,24,Math.PI),dark);smile.rotation.z=Math.PI;smile.position.set(0,2.40,.535);avatar.add(smile);
+avatar.position.y=-.25;
+let autoRotate=true,drag=false,lastX=0,lastY=0;
+const canvas=renderer.domElement;
+canvas.addEventListener('pointerdown',e=>{drag=true;lastX=e.clientX;lastY=e.clientY;canvas.setPointerCapture(e.pointerId)});
+canvas.addEventListener('pointermove',e=>{if(!drag)return;avatar.rotation.y+=(e.clientX-lastX)*.01;avatar.rotation.x=Math.max(-.3,Math.min(.3,avatar.rotation.x+(e.clientY-lastY)*.005));lastX=e.clientX;lastY=e.clientY});
+canvas.addEventListener('pointerup',()=>drag=false);canvas.addEventListener('pointercancel',()=>drag=false);
+document.getElementById('rotateToggle').addEventListener('click',function(){autoRotate=!autoRotate;this.textContent=autoRotate?'Pause Rotation':'Resume Rotation';this.setAttribute('aria-pressed',String(autoRotate))});
+document.getElementById('zoom').addEventListener('input',e=>{camera.position.z=Number(e.target.value)*.72;camera.lookAt(0,1.25,0)});
+function resize(){const w=Math.max(1,wrap.clientWidth),h=Math.max(1,wrap.clientHeight);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();camera.lookAt(0,1.25,0)}
+window.addEventListener('resize',resize);resize();
+function animate(){requestAnimationFrame(animate);if(autoRotate&&!drag)avatar.rotation.y+=.004;renderer.render(scene,camera)}animate();
 })();
 </script>
 </body>
