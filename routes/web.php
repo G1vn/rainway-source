@@ -484,6 +484,33 @@ Route::get('/api/ronix-bacon-assets/{type}/{hash}', function ($type, $hash) {
   ->middleware(['auth', 'verified', 'throttle:120,1'])
   ->name('roblox.bacon-asset');
 
+Route::get('/api/ronix-palhair-texture', function () {
+    try {
+        $asset = Http::timeout(20)->get('https://assetdelivery.roblox.com/v1/asset/', [
+            'id' => '6858317867',
+        ]);
+
+        if (!$asset->successful()) {
+            report(new RuntimeException('Roblox Pal Hair texture returned HTTP ' . $asset->status()));
+            return response('Pal Hair texture could not be loaded.', 502);
+        }
+
+        $bytes = $asset->body();
+        if (substr($bytes, 0, 8) !== "\x89PNG\r\n\x1a\n") {
+            report(new RuntimeException('Roblox returned a non-PNG Pal Hair texture asset.'));
+            return response('Pal Hair texture data was not a PNG image.', 502);
+        }
+
+        return response($bytes, 200, [
+            'Content-Type' => 'image/png',
+            'Cache-Control' => 'public, max-age=86400',
+        ]);
+    } catch (Throwable $exception) {
+        report($exception);
+        return response('Pal Hair texture service is unavailable.', 502);
+    }
+})->middleware(['auth', 'verified', 'throttle:60,1'])->name('ronix.palhair-texture');
+
 Route::get('/avatar3d', function () {
     $user = Auth::user();
     $wornItems = DB::table('owneditems')
