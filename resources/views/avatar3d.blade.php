@@ -109,23 +109,33 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#c5a078;fon
     if(!wearsPalHair)return;
     loader.load('/models/palhair.glb',function(hairGltf){
       const hair=hairGltf.scene;
-      hair.updateMatrixWorld(true);
-      const hairBounds=new THREE.Box3().setFromObject(hair);
-      const hairCenter=hairBounds.getCenter(new THREE.Vector3());
-      const hairSize=hairBounds.getSize(new THREE.Vector3());
       const headCenter=headBounds.getCenter(new THREE.Vector3());
-      const headSize=headBounds.getSize(new THREE.Vector3());
       const anchor=new THREE.Group();
       anchor.name='PalHairAttachment';
 
-      hair.scale.setScalar(baseScale);
-      hair.position.set(-hairCenter.x*baseScale,-hairCenter.y*baseScale,-hairCenter.z*baseScale);
-      // Center the original mesh over the head and sit its lower edge on the crown.
-      anchor.position.set(
+      // Exact HairAttachment position from the user's Pal Hair RBXM:
+      // Handle.CFrame * HairAttachment.CFrame, in the same coordinates
+      // preserved by the original Roblox OBJ export.
+      const palHairAttachment=new THREE.Vector3(
+        -10.3325901031,
+        1.0066155195,
+        -30.8815824989
+      );
+      const headHairAttachment=new THREE.Vector3(
         headCenter.x,
-        headBounds.max.y+(hairSize.y*baseScale*.5)-.015,
+        headBounds.max.y,
         headCenter.z
       );
+
+      // Align the accessory's real HairAttachment to the top-center of the R6 head.
+      // Do not align its bounding-box edge; that leaves the attachment point floating.
+      hair.scale.setScalar(baseScale);
+      hair.position.set(
+        -palHairAttachment.x*baseScale,
+        -palHairAttachment.y*baseScale,
+        -palHairAttachment.z*baseScale
+      );
+      anchor.position.copy(headHairAttachment);
       anchor.add(hair);
       avatar.add(anchor);
       headAccessoryTargets.push(anchor);
