@@ -126,10 +126,9 @@ return [
     |
     */
 
-    'cookie' => env(
-        'SESSION_COOKIE',
-        Str::slug(env('APP_NAME', 'laravel'), '_').'_session'
-    ),
+    // Use a dedicated RONIX cookie name so any older Rainway cookie
+    // cannot collide with the current login session.
+    'cookie' => env('SESSION_COOKIE', 'ronix_session'),
 
     /*
     |--------------------------------------------------------------------------
@@ -168,7 +167,9 @@ return [
     |
     */
 
-    'secure' => env('SESSION_SECURE_COOKIE'),
+    // Render terminates HTTPS at its proxy; trust the forwarded HTTPS
+    // request and mark the browser session cookie secure in production.
+    'secure' => env('SESSION_SECURE_COOKIE', env('APP_ENV') === 'production'),
 
     /*
     |--------------------------------------------------------------------------
