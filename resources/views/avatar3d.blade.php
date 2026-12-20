@@ -6,12 +6,12 @@
     <title>{{ $user->name }} - RONIX Avatar Preview</title>
     <style>
         * { box-sizing: border-box; }
-        html, body { margin: 0; min-height: 100%; font-family: Arial, sans-serif; background: #e9e9e9; color: #444; }
-        .preview-page { max-width: 900px; margin: 24px auto; padding: 16px; }
-        .preview-card { background: #fff; border: 1px solid #d5d5d5; padding: 16px; }
+        html, body { margin: 0; width: 100%; height: 100%; min-height: 0; overflow: hidden; font-family: Arial, sans-serif; background: #fff; color: #444; }
+        .preview-page { width: 100%; height: 100%; max-width: none; margin: 0; padding: 0; overflow: hidden; }
+        .preview-card { width: 100%; height: 100%; background: #fff; border: 0; padding: 0; overflow: hidden; display: flex; flex-direction: column; }
         .preview-title { font-size: 21px; margin: 0 0 12px; }
-        #wrap { width: 100%; height: min(68vh, 560px); min-height: 340px; background: radial-gradient(circle at 50% 35%, #ffffff, #dce5f0); border: 1px solid #d5dce5; border-radius: 8px; overflow: hidden; }
-        .preview-controls { display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:10px; margin:12px 0; }
+        #wrap { width: 100%; flex: 1 1 auto; min-height: 0; background: radial-gradient(circle at 50% 35%, #ffffff, #dce5f0); border: 1px solid #d5dce5; border-radius: 0; overflow: hidden; }
+        .preview-controls { flex: 0 0 auto; display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:10px; margin:8px 0; }
         .preview-controls button { border:0; border-radius:5px; padding:9px 13px; background:#0875ad; color:#fff; cursor:pointer; }
         .preview-controls button[aria-pressed="true"] { background:#24516b; }
         .preview-controls label { display:flex; align-items:center; gap:8px; color:#555; font-size:13px; }
@@ -30,7 +30,7 @@
         .equipped-item strong { font-size: 13px; }
         .equipped-item small { color: #777; margin-top: 3px; }
         .item-placeholder { height: 110px; display: grid; place-items: center; color: #888; }
-        @media(max-width:600px) { .preview-page { margin: 8px auto; padding: 8px; } #wrap { min-height: 300px; } }
+        @media(max-width:600px) { #wrap { min-height: 0; } }
     </style>
 </head>
 <body>
