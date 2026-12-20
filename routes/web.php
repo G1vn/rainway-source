@@ -264,7 +264,7 @@ Route::post('/settings/account', function (\Illuminate\Http\Request $request) {
             'required',
             'string',
             'min:3',
-            'max:32',
+            'max:20',
             'alpha_num',
             function ($attribute, $value, $fail) use ($reserved) {
                 $lower = strtolower((string) $value);
