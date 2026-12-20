@@ -1,86 +1,74 @@
-<x-guest-layout>
-    <x-auth-card>
-        <x-slot name="logo">
-            <a href="/">
-                <x-application-logo class="w-20 h-20 fill-current text-gray-500" />
-            </a>
-        </x-slot>
+<!DOCTYPE html>
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <title>Log In - RONIX</title>
+    <link rel="stylesheet" href="{{ asset('css/ronix-auth.css') }}">
+</head>
+<body>
+    <header class="topbar">
+        <div class="topbar-inner">
+            <a class="brand" href="/" aria-label="RONIX home"><span class="brand-mark">R</span><span>RONIX</span></a>
+            <a class="top-login" href="{{ route('register') }}">Need an account? Sign Up</a>
+        </div>
+    </header>
 
-        <x-auth-session-status
-            class="mb-4"
-            :status="session('status')"
-        />
+    <main class="page">
+        <h1 class="page-title">Welcome Back to RONIX!</h1>
+        <p class="page-subtitle">Log in to continue your RONIX journey.</p>
 
-        <x-auth-validation-errors
-            class="mb-4"
-            :errors="$errors"
-        />
+        <section class="signup-card" aria-labelledby="login-heading">
+            <h2 class="form-title" id="login-heading">Log In</h2>
 
-        @if (session('error'))
-            <div class="alert alert-danger" role="alert">
-                {{ session('error') }}
-            </div>
-        @endif
+            @if (session('status'))
+                <div class="discord-success" role="status">{{ session('status') }}</div>
+            @endif
 
-        <form method="POST" action="{{ route('login') }}">
-            @csrf
+            @if ($errors->any())
+                <div class="errors" role="alert">
+                    @foreach ($errors->all() as $error)
+                        <div>{{ $error }}</div>
+                    @endforeach
+                </div>
+            @endif
 
-            <div>
-                <x-label for="name" :value="__('Username or Email')" />
+            @if (session('error'))
+                <div class="errors" role="alert">{{ session('error') }}</div>
+            @endif
 
-                <x-input
-                    id="name"
-                    class="block mt-1 w-full"
-                    type="text"
-                    name="name"
-                    :value="old('name')"
-                    required
-                    autofocus
-                    autocomplete="username"
-                />
-            </div>
+            <form method="POST" action="{{ route('login') }}">
+                @csrf
 
-            <div class="mt-4">
-                <x-label for="password" :value="__('Password')" />
+                <div class="field">
+                    <label for="name">Username or Email</label>
+                    <input id="name" type="text" name="name" value="{{ old('name') }}" autocomplete="username" required autofocus>
+                </div>
 
-                <x-input
-                    id="password"
-                    class="block mt-1 w-full"
-                    type="password"
-                    name="password"
-                    required
-                    autocomplete="current-password"
-                />
-            </div>
+                <div class="field">
+                    <label for="password">Password</label>
+                    <input id="password" type="password" name="password" autocomplete="current-password" required>
+                </div>
 
-            <div class="block mt-4">
-                <label for="remember_me" class="inline-flex items-center">
-                    <input
-                        id="remember_me"
-                        type="checkbox"
-                        name="remember"
-                        class="rounded border-gray-300"
-                    >
-                    <span class="ml-2 text-sm text-gray-600">
-                        {{ __('Remember me') }}
-                    </span>
-                </label>
-            </div>
+                <div class="remember-row">
+                    <label for="remember_me">
+                        <input id="remember_me" type="checkbox" name="remember">
+                        <span>Remember me</span>
+                    </label>
+                </div>
 
-            <div class="flex items-center justify-end mt-4">
-                @if (Route::has('password.request'))
-                    <a
-                        class="underline text-sm text-gray-600"
-                        href="{{ route('password.request') }}"
-                    >
-                        {{ __('Forgot your password?') }}
-                    </a>
-                @endif
+                <button class="signup-submit" type="submit">Log In</button>
+            </form>
 
-                <x-button class="ml-3">
-                    {{ __('Log in') }}
-                </x-button>
-            </div>
-        </form>
-    </x-auth-card>
-</x-guest-layout>
+            @if (Route::has('password.request'))
+                <p class="login-note"><a href="{{ route('password.request') }}">Forgot your password?</a></p>
+            @endif
+
+            <p class="login-note">New to RONIX? <a href="{{ route('register') }}">Create an account</a></p>
+        </section>
+
+        <p class="footer">RONIX &copy; {{ date('Y') }}</p>
+    </main>
+</body>
+</html>
