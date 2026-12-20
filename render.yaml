@@ -25,6 +25,10 @@ services:
         value: database
       - key: SESSION_LIFETIME
         value: "120"
+      - key: SESSION_COOKIE
+        value: ronix_session
+      - key: SESSION_SECURE_COOKIE
+        value: "true"
       - key: RONIX_ADMIN_KEY
         sync: false
       - key: DISCORD_CLIENT_ID
