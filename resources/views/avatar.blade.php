@@ -120,7 +120,7 @@
                                         $thumbnail = DB::table('shop')->where('itemid', $itemid)->value('thumbnail');
                                         $wearing = DB::table('owneditems')->where('user', $userid)->where('itemid', $itemid)->value('wearing');
                                     ?>
-                                    <div class="card" style="width: 10rem; height: 20rem; position:relative;">
+                                    <div class="card {{ ((int) $wearing === 1) ? 'avatar-item-wearing' : '' }}" style="width: 10rem; height: 20rem; position:relative;">
 
                                     <a href="/item?id={{ $data->itemid }}"> <img class="card-img-top" src="<?php echo $thumbnail; ?>"> </a>
                                     <form class="avatar-item-toggle-form" action="/wearitem" method="POST">
@@ -316,6 +316,7 @@ font-size:7px;
 .py-12:has(> .card)>.card:nth-child(2) .container-fluid .card-title{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0}
 .avatar-scaling{background:#fff;border:1px solid #ccc;border-top:0;padding:14px 14px 12px}
 .avatar-wearing-corner{position:absolute;top:0;right:0;width:0;height:0;border-top:38px solid #00a650;border-left:38px solid transparent;z-index:4;pointer-events:none}
+.avatar-item-wearing{outline:3px solid #00a650;outline-offset:-3px;}
 .avatar-item-toggle-form{position:absolute;top:0;left:0;width:100%;height:112px;margin:0;z-index:6}
 .avatar-item-toggle-hitbox{display:block;width:100%;height:100%;padding:0;border:0;background:transparent;opacity:0;cursor:pointer}
 .avatar-item-toggle-hitbox:focus-visible{opacity:.12;outline:3px solid #0875ad;background:#fff}
