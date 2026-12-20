@@ -43,7 +43,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#c5a078;fon
   const female=@json(($user->body_type ?? 'man') === 'girl');
   const scene=new THREE.Scene();
   const camera=new THREE.PerspectiveCamera(32,1,.1,100);
-  camera.position.set(0,2.4,9.3);
+  camera.position.set(0,2.4,9.8);
   const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
   renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
   renderer.outputEncoding=THREE.sRGBEncoding;
@@ -189,27 +189,47 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#c5a078;fon
       }
     });
 
-    if(bodyMesh&&bodyMesh.geometry&&bodyMesh.geometry.attributes.position){
+    if(bodyMesh&&bodyMesh.geometry&&bodyMesh.geometry.attributes.position&&bodyMesh.geometry.index){
       const geometry=bodyMesh.geometry;
-      geometry.computeBoundingBox();
-      const bodyBounds=geometry.boundingBox;
-      const bodySize=bodyBounds.getSize(new THREE.Vector3());
-      const bodyCenter=bodyBounds.getCenter(new THREE.Vector3());
-      const headBounds=new THREE.Box3();
       const positions=geometry.attributes.position;
-      const headFloor=bodyBounds.min.y+bodySize.y*.76;
-      const halfHeadWidth=bodySize.x*.18;
+      const originalIndex=geometry.index.array;
+      const headTriangleCount=846;
 
-      for(let i=0;i<positions.count;i++){
-        const localPoint=new THREE.Vector3().fromBufferAttribute(positions,i);
-        if(localPoint.y>=headFloor&&Math.abs(localPoint.x-bodyCenter.x)<=halfHeadWidth){
-          headBounds.expandByPoint(localPoint.applyMatrix4(bodyMesh.matrixWorld));
+      // The supplied R6 boy and girl GLB exports preserve the original Head
+      // as the final 846 triangles of the combined rig mesh. Split those
+      // existing triangles into their own material group; no replacement
+      // geometry is created.
+      const headIndexStart=originalIndex.length-headTriangleCount*3;
+      if(headIndexStart>0){
+        const bodyIndices=Array.from(originalIndex.slice(0,headIndexStart));
+        const headIndices=Array.from(originalIndex.slice(headIndexStart));
+        geometry.setIndex(bodyIndices.concat(headIndices));
+        geometry.clearGroups();
+        geometry.addGroup(0,bodyIndices.length,0);
+        geometry.addGroup(bodyIndices.length,headIndices.length,1);
+
+        const originalMaterials=Array.isArray(bodyMesh.material)
+          ? bodyMesh.material
+          : [bodyMesh.material];
+        const greyHeadMaterial=new THREE.MeshLambertMaterial({
+          color:0x9b9b9b,
+          side:THREE.FrontSide
+        });
+        bodyMesh.material=[originalMaterials[0],greyHeadMaterial];
+
+        // Measure the real head triangles after the model's world transform.
+        const headBounds=new THREE.Box3();
+        for(let i=0;i<headIndices.length;i++){
+          const point=new THREE.Vector3()
+            .fromBufferAttribute(positions,headIndices[i])
+            .applyMatrix4(bodyMesh.matrixWorld);
+          headBounds.expandByPoint(point);
         }
-      }
 
-      if(!headBounds.isEmpty()){
-        addClassicFace(headBounds);
-        loadPalHair(headBounds);
+        if(!headBounds.isEmpty()){
+          addClassicFace(headBounds);
+          loadPalHair(headBounds);
+        }
       }
     }
     applyScaling({height:100,width:100,head:100,proportion:0,bodyType:0});
