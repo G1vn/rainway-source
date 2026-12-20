@@ -63,10 +63,12 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#c5a078;fon
   const modelUrl=female?'/models/ronixgirl.glb':'/models/ronixboy.glb';
   const wornItems=@json($wornItems);
   const wearsPalHair=Array.isArray(wornItems)&&wornItems.some(item=>{
-    const name=String(item.itemname||item.name||'').toLowerCase().replace(/[^a-z0-9]/g,'');
-    const assetId=String(item.robloxid||item.asset_id||'');
-    return name.includes('palhair')||name.includes('baconhair')||
-      assetId==='63690008'||assetId.includes('83293901');
+    const names=[item.itemname,item.name,item.catalog_name]
+      .map(value=>String(value||'').toLowerCase().replace(/[^a-z0-9]/g,''));
+    const assetIds=[item.robloxid,item.asset_id,item.catalog_robloxid]
+      .map(value=>String(value||''));
+    return names.some(name=>name.includes('palhair')||name.includes('baconhair'))||
+      assetIds.some(id=>id==='63690008'||id==='83293901'||id.includes('83293901'));
   });
 
   function applyScaling(values){
