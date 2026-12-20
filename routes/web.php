@@ -273,7 +273,7 @@ Route::post('/settings/account', function (\Illuminate\Http\Request $request) {
                     ->exists();
 
                 if ($duplicate) {
-                    $fail('That username is already taken.');
+                    $fail('This name is already in use.');
                 }
 
                 if (in_array($lower, $reserved, true)) {
