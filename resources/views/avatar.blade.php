@@ -136,7 +136,7 @@
                                                 @if ($wearing == 0)
                                                     <button type="submit" class="btn btn-info btn" role="button" style="padding: 10px;">Wear</button>
                                                 @else
-                                                    <button type="submit" class="btn btn-danger btn" role="button" style="padding: 10px;">Remove</button>
+                                                    <button type="submit" class="btn btn-success btn" role="button" style="padding: 10px;">Remove</button>
                                                 @endif
                                             </form>
                                     </div>
@@ -313,6 +313,7 @@ font-size:7px;
 .py-12:has(> .card)>.card:nth-child(2)>.col>.container{background:transparent;padding:0}
 .py-12:has(> .card)>.card:nth-child(2) form[role=search]{margin:0 0 10px;background:#fff;border:1px solid #ccc;padding:8px}
 .py-12:has(> .card)>.card:nth-child(2) form[role=search] .btn{background:#0875ad;border-color:#0875ad}
+.py-12:has(> .card)>.card:nth-child(2) .btn-success{background:#00a650!important;border-color:#00a650!important;color:#fff!important;border-radius:3px}
 .py-12:has(> .card)>.card:nth-child(2) .container-fluid{display:inline-flex!important;vertical-align:top;width:137px!important;padding:0 5px 10px}
 .py-12:has(> .card)>.card:nth-child(2) .container-fluid>.row{width:100%;margin:0}
 .py-12:has(> .card)>.card:nth-child(2) .container-fluid .card{width:100%!important;height:156px!important;border:1px solid #ccc;border-radius:2px;box-shadow:0 1px 3px #0002}
