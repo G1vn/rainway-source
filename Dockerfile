@@ -1,5 +1,8 @@
 FROM php:8.1-apache
 
+# Render's default web-service port. The startup script also reads PORT at runtime.
+EXPOSE 10000
+
 RUN apt-get update && apt-get install -y --no-install-recommends \
         libpq-dev libzip-dev libpng-dev libjpeg-dev unzip git \
     && docker-php-ext-configure gd --with-jpeg \
@@ -23,7 +26,7 @@ RUN mkdir -p bootstrap/cache \
 RUN composer install --no-dev --optimize-autoloader --no-interaction --no-scripts
 
 ENV APACHE_DOCUMENT_ROOT=/var/www/html/public
-RUN sed -ri -e 's!/var/www/html!${APACHE_DOCUMENT_ROOT}!g' \
+RUN sed -ri -e 's!/var/www/html!\${APACHE_DOCUMENT_ROOT}!g' \
         /etc/apache2/sites-available/*.conf /etc/apache2/apache2.conf /etc/apache2/conf-available/*.conf \
     && chown -R www-data:www-data storage bootstrap/cache
 
