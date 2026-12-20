@@ -258,25 +258,7 @@ Route::post('/settings/account', function (\Illuminate\Http\Request $request) {
     ]);
 
     $validated = $request->validate([
-        'name' => [
-            'required',
-            'string',
-            'min:3',
-            'max:20',
-            'alpha_num',
-            function ($attribute, $value, $fail) {
-                $lower = strtolower((string) $value);
-                $duplicate = DB::table('users')
-                    ->whereRaw('LOWER(name) = ?', [$lower])
-                    ->where('id', '<>', Auth::id())
-                    ->exists();
-
-                if ($duplicate) {
-                    $fail('That username is already taken.');
-                }
-
-            },
-        ],
+        'name' => ['required', 'string', 'min:3', 'max:20', 'alpha_num'],,
         'email' => [
             'nullable',
             'string',
