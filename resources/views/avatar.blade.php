@@ -362,7 +362,7 @@ document.addEventListener('DOMContentLoaded',function(){
 
   const recovery=document.createElement('div');
   recovery.className='avatar-recovery';
-  recovery.innerHTML='<div class="avatar-recovery-row"><span>Avatar isn\\'t loading correctly?</span><button class="avatar-refresh-button" type="button">Refresh</button></div>';
+  recovery.innerHTML='<div class="avatar-recovery-row"><span>Avatar isn\'t loading correctly?</span><button class="avatar-refresh-button" type="button">Refresh</button></div>';
   recovery.querySelector('button').addEventListener('click',function(){
     window.location.reload();
   });
