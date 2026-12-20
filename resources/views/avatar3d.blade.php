@@ -63,9 +63,10 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#c5a078;fon
   const modelUrl=female?'/models/ronixgirl.glb':'/models/ronixboy.glb';
   const wornItems=@json($wornItems);
   const wearsPalHair=Array.isArray(wornItems)&&wornItems.some(item=>{
-    const name=String(item.itemname||item.name||'').toLowerCase();
-    const id=Number(item.robloxid||item.asset_id||0);
-    return name.includes('pal hair')||name.includes('bacon hair')||id===63690008||id===83293901;
+    const name=String(item.itemname||item.name||'').toLowerCase().replace(/[^a-z0-9]/g,'');
+    const assetId=String(item.robloxid||item.asset_id||'');
+    return name.includes('palhair')||name.includes('baconhair')||
+      assetId==='63690008'||assetId.includes('83293901');
   });
 
   function applyScaling(values){
