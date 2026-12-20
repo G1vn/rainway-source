@@ -35,7 +35,7 @@
                         src="{{ route('avatar3d') }}"
                         title="Interactive 3D RONIX avatar"
                         loading="eager"
-                        style="display:block;width:100%;height:600px;border:0;background:#e8ecf2;"
+                        style="display:block;width:100%;height:350px;border:0;background:#e8ecf2;"
                         allow="fullscreen">
                     </iframe>
                     <div class="card-body d-flex justify-content-center flex-wrap" style="gap:6px;">
@@ -48,26 +48,26 @@
                 </div>
                 <div class="card" style="width:60rem;">
                     <div class="col d-flex justify-content py-12">
-                    <div class="list-group">
-                    <button style="pointer-events: none;" class="list-group-item list-group-item-action active">
-                        Category
-                    </button>
-                    <a href="/avatar" class="list-group-item list-group-item-action">All</a>
-                    <a href="/avatar?filter=hat" class="list-group-item list-group-item-action">Hats</a>
-                    <a href="/avatar?filter=face" class="list-group-item list-group-item-action">Faces</a>
-
-                    <div class="btn-group">
-                        <a href="/avatar?filter=clothing" type="button" class="list-group-item list-group-item-action btn bg-white">Clothing</a>
-                        <button type="button" class="list-group-item list-group-item-action btn bg-white dropdown-toggle dropdown-toggle-split" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                            <span class="sr-only">Toggle Dropdown</span>
-                        </button>
-                        <div class="dropdown-menu">
-                            <a class="dropdown-item" href="/avatar?filter=shirt">Shirts</a>
-                            <a class="dropdown-item" href="/avatar?filter=t-shirt">T-Shirts</a>
-                            <a class="dropdown-item" href="/avatar?filter=pants">Pants</a>
+                    <nav class="avatar-tabs" aria-label="Avatar categories">
+                        <a class="avatar-tab {{ !request()->has('filter') ? 'active' : '' }}" href="/avatar">Recent</a>
+                        <div class="avatar-tab-menu">
+                            <a class="avatar-tab {{ request('filter') === 'clothing' ? 'active' : '' }}" href="/avatar?filter=clothing">Clothing <span class="avatar-chevron">⌄</span></a>
+                            <div class="avatar-menu">
+                                <a href="/avatar?filter=shirt">Shirts</a>
+                                <a href="/avatar?filter=t-shirt">T-Shirts</a>
+                                <a href="/avatar?filter=pants">Pants</a>
+                            </div>
                         </div>
-                    </div>
-                    </div>
+                        <div class="avatar-tab-menu">
+                            <a class="avatar-tab" href="/avatar?filter=body">Body <span class="avatar-chevron">⌄</span></a>
+                            <div class="avatar-menu">
+                                <a href="/avatar?filter=face">Faces</a>
+                                <a href="/avatar?filter=hat">Hats</a>
+                            </div>
+                        </div>
+                        <a class="avatar-tab" href="/avatar?filter=animations">Animations</a>
+                        <a class="avatar-tab" href="/avatar?filter=outfits">Outfits</a>
+                    </nav>
                     <div class="container">
                     <form action="/avatarsearch" method="GET" role="search">
                         <div class="input-group">
@@ -293,39 +293,45 @@ font-size:7px;
     </div>
 
 <style>
-/* RONIX classic avatar editor layout */
+/* RONIX 2018-style avatar editor */
 .avatar-editor-heading{max-width:1120px;margin:24px auto 14px;padding:0 12px;display:flex;align-items:center;justify-content:space-between;gap:16px}
 .avatar-editor-heading h1{font-size:30px;font-weight:400;color:#222;margin:0}
 .avatar-editor-heading p{margin:0;color:#555;font-size:13px}
-.avatar-editor-heading a{display:inline-block;background:#08b35b;color:#fff;text-decoration:none;padding:10px 15px;border-radius:3px}
+.avatar-editor-heading a{display:inline-block;background:#08b35b;color:#fff;text-decoration:none;padding:7px 12px;border-radius:3px}
 .py-12:has(> .card){max-width:1120px;margin:0 auto!important;padding:0 12px 35px!important;display:grid!important;grid-template-columns:278px minmax(0,1fr);gap:14px;align-items:start}
-.py-12:has(> .card)>.card:first-child{width:100%!important;border:1px solid #ccc;border-radius:0;box-shadow:0 1px 3px #0002;overflow:hidden;background:#fff}
+.py-12:has(> .card)>.card:first-child{width:100%!important;min-width:0!important;border:1px solid #ccc;border-radius:0;box-shadow:0 1px 3px #0002;overflow:hidden;background:#fff}
 .py-12:has(> .card)>.card:first-child>.card-header{display:none}
 .py-12:has(> .card)>.card:first-child iframe{height:350px!important;background:linear-gradient(135deg,#d5b58e,#936c45)!important}
-.py-12:has(> .card)>.card:first-child>.card-img-top{height:350px;object-fit:contain;background:linear-gradient(135deg,#d5b58e,#936c45);padding:12px}
-.py-12:has(> .card)>.card:first-child .card-body{padding:10px;gap:6px;flex-wrap:wrap}
-.py-12:has(> .card)>.card:first-child .card-body .btn{font-size:13px;padding:7px 9px}
-.py-12:has(> .card)>.card:nth-child(2){width:100%!important;border:0;background:transparent;box-shadow:none}
+.py-12:has(> .card)>.card:first-child .card-body{padding:8px;gap:6px;flex-wrap:wrap}
+.py-12:has(> .card)>.card:first-child .card-body .btn{font-size:13px;padding:6px 9px;border-radius:2px}
+.py-12:has(> .card)>.card:first-child .card-body .btn-info,.py-12:has(> .card)>.card:first-child .card-body .btn-primary{background:#0875ad;border-color:#0875ad}
+.py-12:has(> .card)>.card:nth-child(2){width:100%!important;min-width:0;border:0;background:transparent;box-shadow:none}
 .py-12:has(> .card)>.card:nth-child(2)>.col{display:block!important;padding:0!important}
-.py-12:has(> .card)>.card:nth-child(2) .list-group{display:flex;flex-direction:row;overflow-x:auto;background:#fff;border:1px solid #ccc;border-bottom:2px solid #ccc;margin-bottom:12px}
-.py-12:has(> .card)>.card:nth-child(2) .list-group-item{white-space:nowrap;border:0;border-radius:0!important;color:#333;padding:13px 18px;text-align:center}
-.py-12:has(> .card)>.card:nth-child(2) .list-group-item.active{background:#fff;color:#333;border-bottom:4px solid #0875ad;font-weight:600}
-.py-12:has(> .card)>.card:nth-child(2) .list-group .btn-group{display:flex}
+.avatar-tabs{height:42px;display:flex;align-items:stretch;overflow:visible;background:#fff;border:1px solid #ccc;margin:0 0 10px;position:relative;z-index:5}
+.avatar-tab{display:flex;align-items:center;justify-content:center;gap:8px;min-width:0;padding:0 22px;color:#222;text-decoration:none;border:0;border-bottom:4px solid transparent;white-space:nowrap;font-size:15px}
+.avatar-tab:hover{color:#0875ad;text-decoration:none;background:#f8f8f8}
+.avatar-tab.active{border-bottom-color:#0875ad;font-weight:600;color:#222}
+.avatar-tab-menu{position:relative;display:flex}
+.avatar-chevron{font-size:13px;color:#555}
+.avatar-menu{display:none;position:absolute;top:100%;left:0;min-width:145px;background:#fff;border:1px solid #ccc;box-shadow:0 3px 8px #0002;z-index:20}
+.avatar-tab-menu:hover .avatar-menu,.avatar-tab-menu:focus-within .avatar-menu{display:block}
+.avatar-menu a{display:block;padding:9px 13px;color:#333;text-decoration:none;font-size:13px}
+.avatar-menu a:hover{background:#eef5fb;color:#0875ad}
 .py-12:has(> .card)>.card:nth-child(2)>.col>.container{background:transparent;padding:0}
-.py-12:has(> .card)>.card:nth-child(2) form[role=search]{margin:0 0 12px;background:#fff;border:1px solid #ccc;padding:10px}
+.py-12:has(> .card)>.card:nth-child(2) form[role=search]{margin:0 0 10px;background:#fff;border:1px solid #ccc;padding:8px}
 .py-12:has(> .card)>.card:nth-child(2) form[role=search] .btn{background:#0875ad;border-color:#0875ad}
-.py-12:has(> .card)>.card:nth-child(2) .container-fluid{display:inline-flex!important;vertical-align:top;width:150px!important;padding:0 6px 12px}
+.py-12:has(> .card)>.card:nth-child(2) .container-fluid{display:inline-flex!important;vertical-align:top;width:137px!important;padding:0 5px 10px}
 .py-12:has(> .card)>.card:nth-child(2) .container-fluid>.row{width:100%;margin:0}
-.py-12:has(> .card)>.card:nth-child(2) .container-fluid .card{width:100%!important;height:190px!important;border:1px solid #ccc;border-radius:0;box-shadow:0 1px 3px #0002}
-.py-12:has(> .card)>.card:nth-child(2) .container-fluid .card-img-top{height:112px;object-fit:contain;padding:6px}
-.py-12:has(> .card)>.card:nth-child(2) .container-fluid .card-body{padding:8px}
-.py-12:has(> .card)>.card:nth-child(2) .container-fluid .card-title{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.avatar-scaling{background:#fff;border:1px solid #ccc;border-top:0;padding:14px}
+.py-12:has(> .card)>.card:nth-child(2) .container-fluid .card{width:100%!important;height:156px!important;border:1px solid #ccc;border-radius:2px;box-shadow:0 1px 3px #0002}
+.py-12:has(> .card)>.card:nth-child(2) .container-fluid .card-img-top{height:112px;object-fit:contain;padding:5px}
+.py-12:has(> .card)>.card:nth-child(2) .container-fluid .card-body{padding:6px}
+.py-12:has(> .card)>.card:nth-child(2) .container-fluid .card-title{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0}
+.avatar-scaling{background:#fff;border:1px solid #ccc;border-top:0;padding:12px 14px}
 .avatar-scaling h3{font-size:25px;font-weight:400;color:#222;margin:0 0 12px}
 .avatar-scale-row{margin:12px 0}
 .avatar-scale-row label{display:flex;justify-content:space-between;color:#777;font-size:13px;margin-bottom:4px}
 .avatar-scale-row input{width:100%;accent-color:#0875ad}
-@media(max-width:700px){.py-12:has(> .card){grid-template-columns:1fr}.py-12:has(> .card)>.card:first-child{max-width:340px;margin:auto}.avatar-editor-heading{align-items:flex-start;flex-direction:column}}
+@media(max-width:700px){.py-12:has(> .card){grid-template-columns:1fr}.py-12:has(> .card)>.card:first-child{max-width:340px;margin:auto}.avatar-editor-heading{align-items:flex-start;flex-direction:column}.avatar-tabs{overflow-x:auto}.avatar-tab{padding:0 13px}}
 </style>
 
 <script>
