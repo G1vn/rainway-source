@@ -115,7 +115,7 @@
                             @foreach($items as $data)
                             <div class="container-fluid col d-flex justify-content">
                                 <div class="row">
-                                    <div class="card" style="width: 10rem; height: 20rem;">
+                                    <div class="card {{ (int) $wearing === 1 ? "avatar-item-wearing" : "" }}" style="width: 10rem; height: 20rem; position:relative;">
                                     <?php 
                                         $itemid = $data->itemid;
                                         $thumbnail = DB::table('shop')->where('itemid', $itemid)->value('thumbnail'); 
@@ -123,6 +123,7 @@
                                     ?>
 
                                     <a href="/item?id={{ $data->itemid }}"> <img class="card-img-top" src="<?php echo $thumbnail; ?>"> </a>
+                                    @if ((int) $wearing === 1)<span class="avatar-wearing-corner" aria-label="Wearing"></span>@endif
                                     <div class="card-body">
                                         <a href="/item?id={{ $data->itemid }}"> <h5 class="card-title font-weight-bold">{{ $data->itemname }}</h5> </a>
                                         <div class="card-text">
@@ -136,7 +137,7 @@
                                                 @if ($wearing == 0)
                                                     <button type="submit" class="btn btn-info btn" role="button" style="padding: 10px;">Wear</button>
                                                 @else
-                                                    <button type="submit" class="btn btn-success btn" role="button" style="padding: 10px;">Remove</button>
+                                                    <button type="submit" class="btn btn-success btn" role="button" style="padding: 10px;">Wearing</button>
                                                 @endif
                                             </form>
                                     </div>
@@ -321,6 +322,7 @@ font-size:7px;
 .py-12:has(> .card)>.card:nth-child(2) .container-fluid .card-body{padding:6px}
 .py-12:has(> .card)>.card:nth-child(2) .container-fluid .card-title{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0}
 .avatar-scaling{background:#fff;border:1px solid #ccc;border-top:0;padding:14px 14px 12px}
+.avatar-wearing-corner{position:absolute;top:0;right:0;width:0;height:0;border-top:38px solid #00a650;border-left:38px solid transparent;z-index:4;pointer-events:none}
 .avatar-scaling h3{font-size:33px;line-height:1.15;font-weight:400;color:#222;margin:2px 0 14px}
 .avatar-scale-row{margin:17px 0 19px}
 .avatar-scale-row label{display:flex;justify-content:space-between;align-items:center;color:#aaa;font-size:14px;margin-bottom:5px}
