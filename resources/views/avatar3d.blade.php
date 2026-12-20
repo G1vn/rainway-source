@@ -15,7 +15,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#c5a078;fon
 #wrap canvas{display:block;width:100%;height:100%;touch-action:pan-y}
 .rig-switch{position:absolute;top:10px;right:10px;z-index:4;display:flex;gap:0;padding:2px;background:#fff;border-radius:18px;box-shadow:0 1px 2px #0002}
 .rig-switch button{border:0;border-radius:15px;background:transparent;color:#555;font-size:12px;line-height:20px;padding:0 10px;cursor:default}
-.rig-switch button.active{background:#c83b4c;color:#fff}
+.rig-switch button.active{background:#0875ad;color:#fff}
 .preview-action{position:absolute;bottom:10px;z-index:4;width:40px;height:39px;border:0;border-radius:3px;background:#fff;color:#222;display:flex;align-items:center;justify-content:center;text-decoration:none;font-size:16px;box-shadow:0 1px 2px #0002}
 .preview-action.hat{left:10px}
 .preview-action.mode{right:10px;font-size:16px}
