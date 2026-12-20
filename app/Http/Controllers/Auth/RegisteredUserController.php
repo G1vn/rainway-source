@@ -49,6 +49,7 @@ class RegisteredUserController extends Controller
                 'confirmed',
                 Rules\Password::defaults(),
             ],
+            'body_type' => ['required', 'in:man,girl'],
         ];
 
         // Only require the captcha when real keys are configured,
@@ -62,6 +63,10 @@ class RegisteredUserController extends Controller
         $user = User::create([
             'name' => $validated['name'],
             'password' => Hash::make($validated['password']),
+        ]);
+
+        DB::table('users')->where('id', $user->id)->update([
+            'body_type' => $validated['body_type'],
         ]);
 
         $discordId = (string) $request->session()->get('discord_verified_id', '');
