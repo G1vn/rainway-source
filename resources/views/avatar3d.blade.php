@@ -115,10 +115,10 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#c5a078;fon
     avatar.add(model);
     model.updateMatrixWorld(true);
 
-    let headObject=null;
+    let bodyMesh=null;
     model.traverse(object=>{
       if(!object.isMesh)return;
-      if(String(object.name||'').toLowerCase()==='head')headObject=object;
+      if(!bodyMesh || /Rig1Mtl|ronixboy/i.test(object.name||''))bodyMesh=object;
       const objectBounds=new THREE.Box3().setFromObject(object);
       const objectCenter=objectBounds.getCenter(new THREE.Vector3());
       const normalizedTop=center.y+size.y*.24;
@@ -131,9 +131,17 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#c5a078;fon
       }
     });
 
-    if(wearsPalHair&&headObject){
-      const headBounds=new THREE.Box3().setFromObject(headObject);
-      loadPalHair(headBounds);
+    if(wearsPalHair&&bodyMesh&&bodyMesh.geometry&&bodyMesh.geometry.attributes.position){
+      const headBounds=new THREE.Box3();
+      const positions=bodyMesh.geometry.attributes.position;
+      const headThreshold=center.y+size.y*.30;
+      for(let i=0;i<positions.count;i++){
+        const localPoint=new THREE.Vector3().fromBufferAttribute(positions,i);
+        if(localPoint.y>=headThreshold){
+          headBounds.expandByPoint(localPoint.applyMatrix4(bodyMesh.matrixWorld));
+        }
+      }
+      if(!headBounds.isEmpty())loadPalHair(headBounds);
     }
     applyScaling({height:100,width:100,head:100,proportion:0,bodyType:0});
   },undefined,function(){
