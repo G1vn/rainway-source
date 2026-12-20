@@ -47,21 +47,26 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#c5a078;fon
   const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
   renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
   renderer.outputEncoding=THREE.sRGBEncoding;
-  renderer.toneMapping=THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure=1.25;
+  renderer.toneMapping=THREE.NoToneMapping;
   wrap.appendChild(renderer.domElement);
 
-  scene.add(new THREE.HemisphereLight(0xffffff,0x8c6949,1.25));
-  scene.add(new THREE.AmbientLight(0xffffff,.7));
-  const keyLight=new THREE.DirectionalLight(0xffffff,1.35);
+  scene.add(new THREE.HemisphereLight(0xffffff,0x8c6949,1.5));
+  scene.add(new THREE.AmbientLight(0xffffff,1.0));
+  const keyLight=new THREE.DirectionalLight(0xffffff,1.2);
   keyLight.position.set(-4,7,8);scene.add(keyLight);
   const fillLight=new THREE.DirectionalLight(0xffffff,.45);
   fillLight.position.set(5,2,4);scene.add(fillLight);
 
   const avatar=new THREE.Group();scene.add(avatar);
   const loader=new THREE.GLTFLoader();
-  let baseScale=1,headTargets=[];
+  let baseScale=1,headTargets=[],headAccessoryTargets=[];
   const modelUrl=female?'/models/ronixgirl.glb':'/models/ronixboy.glb';
+  const wornItems=@json($wornItems);
+  const wearsPalHair=Array.isArray(wornItems)&&wornItems.some(item=>{
+    const name=String(item.itemname||item.name||'').toLowerCase();
+    const id=Number(item.robloxid||item.asset_id||0);
+    return name.includes('pal hair')||name.includes('bacon hair')||id===63690008||id===83293901;
+  });
 
   function applyScaling(values){
     const height=Number(values.height??100)/100;
@@ -72,6 +77,27 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#c5a078;fon
     avatar.scale.set(width*(1+bodyType*.12),height*(1+proportion*.08),width);
     headTargets.forEach(({object,scale})=>{
       object.scale.set(scale.x*head,scale.y*head,scale.z*head);
+    });
+    headAccessoryTargets.forEach(object=>object.scale.setScalar(head));
+  }
+
+  function loadPalHair(headCenter){
+    if(!wearsPalHair)return;
+    loader.load('/models/palhair.glb',function(hairGltf){
+      const hair=hairGltf.scene;
+      const hairBounds=new THREE.Box3().setFromObject(hair);
+      const hairCenter=hairBounds.getCenter(new THREE.Vector3());
+      const anchor=new THREE.Group();
+      anchor.name='PalHairAttachment';
+      anchor.position.copy(headCenter);
+      hair.scale.setScalar(baseScale);
+      hair.position.set(-hairCenter.x*baseScale,-hairCenter.y*baseScale,-hairCenter.z*baseScale);
+      anchor.add(hair);
+      avatar.add(anchor);
+      headAccessoryTargets.push(anchor);
+      applyScaling({height:100,width:100,head:100,proportion:0,bodyType:0});
+    },undefined,function(){
+      console.warn('The saved Pal Hair model could not be loaded.');
     });
   }
 
@@ -85,17 +111,16 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#c5a078;fon
     model.scale.setScalar(baseScale);
     model.position.set(-center.x*baseScale,-center.y*baseScale,-center.z*baseScale);
     avatar.add(model);
+    model.updateMatrixWorld(true);
 
-    const normalizedBounds=new THREE.Box3().setFromObject(model);
-    const normalizedSize=normalizedBounds.getSize(new THREE.Vector3());
-    const normalizedCenter=normalizedBounds.getCenter(new THREE.Vector3());
-    const headFloor=normalizedCenter.y+normalizedSize.y*.24;
+    let headObject=null;
     model.traverse(object=>{
       if(!object.isMesh)return;
-      const namedHead=/head/i.test(object.name||'');
+      if(String(object.name||'').toLowerCase()==='head')headObject=object;
       const objectBounds=new THREE.Box3().setFromObject(object);
       const objectCenter=objectBounds.getCenter(new THREE.Vector3());
-      if(namedHead||objectCenter.y>=headFloor){
+      const normalizedTop=center.y+size.y*.24;
+      if(/head/i.test(object.name||'')||objectCenter.y>=normalizedTop){
         headTargets.push({object,scale:object.scale.clone()});
       }
       if(object.material){
@@ -103,6 +128,11 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#c5a078;fon
         materials.forEach(material=>{material.needsUpdate=true});
       }
     });
+
+    if(wearsPalHair&&headObject){
+      const headBounds=new THREE.Box3().setFromObject(headObject);
+      loadPalHair(headBounds.getCenter(new THREE.Vector3()));
+    }
     applyScaling({height:100,width:100,head:100,proportion:0,bodyType:0});
   },undefined,function(){
     fail('The original RONIX avatar model could not be loaded. Check the model files and refresh.');
