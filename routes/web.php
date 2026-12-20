@@ -258,7 +258,29 @@ Route::post('/settings/account', function (\Illuminate\Http\Request $request) {
     ]);
 
     $validated = $request->validate([
-        'name' => ['required', 'string', 'min:3', 'max:20', 'alpha_num'],,
+        'name' => [
+            'required',
+            'string',
+            'min:3',
+            'max:20',
+            'alpha_num',
+            function ($attribute, $value, $fail) {
+                $lower = strtolower((string) $value);
+                $reserved = ['admin', 'administrator', 'rainway', 'moderator', 'mod', 'system', 'support', 'staff', 'roblox'];
+                $duplicate = DB::table('users')
+                    ->whereRaw('LOWER(name) = ?', [$lower])
+                    ->where('id', '<>', Auth::id())
+                    ->exists();
+
+                if ($duplicate) {
+                    $fail('That username is already taken.');
+                }
+
+                if (in_array($lower, $reserved, true)) {
+                    $fail('That username is reserved.');
+                }
+            },
+        ],,
         'email' => [
             'nullable',
             'string',
