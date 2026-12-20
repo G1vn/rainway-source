@@ -123,24 +123,17 @@
                                     <div class="card {{ ((int) $wearing === 1) ? 'avatar-item-wearing' : '' }}" style="width: 10rem; height: 20rem; position:relative;">
 
                                     <a href="/item?id={{ $data->itemid }}"> <img class="card-img-top" src="<?php echo $thumbnail; ?>"> </a>
-                                    @if ((int) $wearing === 1)<span class="avatar-wearing-corner" aria-label="Wearing"></span>@endif
+                                    <form class="avatar-item-toggle-form" action="/wearitem" method="POST">
+                                        {{ csrf_field() }}
+                                        <input type="hidden" name="id" value="{{ $data->itemid }}">
+                                        <button type="submit"
+                                            class="avatar-item-toggle-hitbox"
+                                            aria-label="{{ ((int) $wearing === 1) ? 'Remove item from avatar' : 'Wear item' }}"
+                                            title="{{ ((int) $wearing === 1) ? 'Remove item from avatar' : 'Wear item' }}"></button>
+                                    </form>
+                                    @if ((int) $wearing === 1)<span class="avatar-wearing-corner" aria-label="Equipped"></span>@endif
                                     <div class="card-body">
                                         <a href="/item?id={{ $data->itemid }}"> <h5 class="card-title font-weight-bold">{{ $data->itemname }}</h5> </a>
-                                        <div class="card-text">
-                                            <form class="form-group" action="/wearitem" method="POST">
-                                                {{ csrf_field() }}
-                                                <input type="hidden" id="id" name="id" value="{{ $data->itemid }}">
-                                                <input type="hidden" id="robloxid" name="robloxid" value="{{ $data->robloxid }}">
-                                                <input type="hidden" id="filter" name="filter" value="<?php echo $filterset; ?>">
-                                                <input type="hidden" id="filtervalue" name="filtervalue" value="<?php echo $filterquery; ?>">
-
-                                                @if ($wearing == 0)
-                                                    <button type="submit" class="btn btn-info btn" role="button" style="padding: 10px;">Wear</button>
-                                                @else
-                                                    <button type="submit" class="btn btn-success btn" role="button" style="padding: 10px;">Wearing</button>
-                                                @endif
-                                            </form>
-                                    </div>
                                 </div>
                             </div>
                             @endforeach
@@ -323,6 +316,10 @@ font-size:7px;
 .py-12:has(> .card)>.card:nth-child(2) .container-fluid .card-title{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0}
 .avatar-scaling{background:#fff;border:1px solid #ccc;border-top:0;padding:14px 14px 12px}
 .avatar-wearing-corner{position:absolute;top:0;right:0;width:0;height:0;border-top:38px solid #00a650;border-left:38px solid transparent;z-index:4;pointer-events:none}
+.avatar-item-toggle-form{position:absolute;top:0;left:0;width:100%;height:112px;margin:0;z-index:6}
+.avatar-item-toggle-hitbox{display:block;width:100%;height:100%;padding:0;border:0;background:transparent;opacity:0;cursor:pointer}
+.avatar-item-toggle-hitbox:focus-visible{opacity:.12;outline:3px solid #0875ad;background:#fff}
+
 .avatar-scaling h3{font-size:33px;line-height:1.15;font-weight:400;color:#222;margin:2px 0 14px}
 .avatar-scale-row{margin:17px 0 19px}
 .avatar-scale-row label{display:flex;justify-content:space-between;align-items:center;color:#aaa;font-size:14px;margin-bottom:5px}
@@ -336,6 +333,9 @@ font-size:7px;
 .avatar-recovery-row{display:flex;align-items:center;justify-content:space-between;gap:8px;white-space:nowrap}
 .avatar-recovery a{display:inline-block;background:#fff;border:1px solid #bbb;border-radius:3px;color:#333;text-decoration:none;padding:3px 8px;font-size:13px}
 .avatar-recovery a:hover{background:#f3f3f3;text-decoration:none}
+.avatar-refresh-button{display:inline-block;background:#fff;border:1px solid #bbb;border-radius:3px;color:#333;padding:3px 8px;font-size:13px;cursor:pointer}
+.avatar-refresh-button:hover{background:#f3f3f3}
+
 @media(max-width:700px){.py-12:has(> .card){grid-template-columns:minmax(0,1fr)}.py-12:has(> .card)>.card:first-child{max-width:340px;margin:auto}.avatar-editor-heading{align-items:flex-start;flex-direction:column}.avatar-tabs{overflow-x:auto}.avatar-tab{padding:0 13px}.avatar-recovery{max-width:340px;width:100%;margin:0 auto 24px}}
 </style>
 
@@ -362,7 +362,10 @@ document.addEventListener('DOMContentLoaded',function(){
 
   const recovery=document.createElement('div');
   recovery.className='avatar-recovery';
-  recovery.innerHTML='<div class="avatar-recovery-row"><span>Avatar isn\'t updated?</span><a href="{{ route('renderavatar') }}">Refetch</a></div><div class="avatar-recovery-row"><span>Avatar isn\'t loading correctly?</span><a href="{{ route('redraw') }}">Redraw</a></div>';
+  recovery.innerHTML='<div class="avatar-recovery-row"><span>Avatar isn\\'t loading correctly?</span><button class="avatar-refresh-button" type="button">Refresh</button></div>';
+  recovery.querySelector('button').addEventListener('click',function(){
+    window.location.reload();
+  });
   layout.appendChild(recovery);
 
   function syncPreview(){
