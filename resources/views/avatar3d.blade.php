@@ -30,9 +30,6 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#c5a078;fon
     <button type="button" class="active" aria-pressed="true">R6</button>
     <button type="button" disabled aria-pressed="false" title="The R15 model is not available yet">R15</button>
   </div>
-  <a class="preview-action hat" href="/shop" title="Browse avatar items" aria-label="Browse avatar items">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 16.7c.2-1.1 1.1-1.8 2.3-2l2.1-.3 1.1-4.1c.4-1.4 1.7-2.3 3.5-2.3s3.1.9 3.5 2.3l1.1 4.1 2.1.3c1.2.2 2.1.9 2.3 2l.2 1.3H2.8l.2-1.3Zm2.1 3h13.8v1.2H5.1v-1.2Z"/></svg>
-  </a>
   <button class="preview-action mode" id="threeD" type="button" title="Open the full 3D preview">3D</button>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
