@@ -40,31 +40,8 @@
         <div id="wrap" aria-label="Interactive 3D Roblox avatar preview"><p class="hint">Loading the real Roblox avatar…</p></div>
         <div class="preview-controls">
             <button type="button" id="rotateToggle" aria-pressed="true">Pause Rotation</button>
-            <button type="button" id="resetView">Reset View</button>
             <label for="zoom">Zoom <input id="zoom" type="range" min="6" max="18" step="0.2" value="12"></label>
         </div>
-        <section class="equipped">
-            <h2>Equipped Items</h2>
-            @if ($wornItems->isEmpty())
-                <p class="hint">You are not wearing any catalog items yet. Wear items on the Avatar page and return here.</p>
-            @else
-                <div class="equipped-grid">
-                    @foreach ($wornItems as $item)
-                        <article class="equipped-item">
-                            @if (!empty($item->thumbnail))
-                                <img src="{{ $item->thumbnail }}" alt="{{ $item->itemname }}">
-                            @else
-                                <div class="item-placeholder">RONIX</div>
-                            @endif
-                            <strong>{{ $item->itemname }}</strong>
-                            <small>{{ ucfirst($item->type) }}</small>
-                        </article>
-                    @endforeach
-                </div>
-            @endif
-        </section>
-        <p class="hint">This preview loads the actual 3D avatar worn by Roblox profile 12207076713. Drag to rotate.</p>
-        <a class="back" href="{{ route('avatar') }}">Back to Avatar</a>
     </section>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -192,11 +169,6 @@
             }
             applyZoom(zoom.value);
             zoom.addEventListener("input", event => applyZoom(event.target.value));
-            document.getElementById("resetView").addEventListener("click", () => {
-                character.rotation.set(0, 0, 0);
-                zoom.value = 12;
-                applyZoom(12);
-            });
             camera.updateProjectionMatrix();
         } catch (error) {
             console.error("RONIX real Roblox avatar failed to load:", error);
