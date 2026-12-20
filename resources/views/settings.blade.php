@@ -38,8 +38,8 @@
                     <div class="ronix-settings-row">
                         <label for="account_name">Username</label>
                         <div>
-                            <input id="account_name" name="name" type="text" maxlength="32" minlength="3" autocomplete="username" value="{{ old('name', Auth::user()->name) }}" required>
-                            <div class="ronix-settings-help">3–32 letters or numbers. Usernames must be unique.</div>
+                            <input id="account_name" name="name" type="text" maxlength="20" minlength="3" autocomplete="username" value="{{ old('name', Auth::user()->name) }}" required>
+                            <div class="ronix-settings-help">3–20 letters or numbers. Usernames must be unique.</div>
                         </div>
                     </div>
                     <div class="ronix-settings-row">
