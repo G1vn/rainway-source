@@ -14,19 +14,21 @@ body {
     z-index: -2;
     top: 0;
     left: 0;
-    width: calc(100vh * 187 / 276);
-    height: 100vh;
+    width: calc(110vh * 187 / 276);
+    height: 110vh;
+    top: -5vh;
     pointer-events: none;
+    filter: contrast(1.06) saturate(1.05);
     background-image:
         url('https://i.imgur.com/V63bfKL.png'),
         url('https://drive.google.com/uc?export=view&id=1DI3alNdapAd4P7O00m1zMSmm6N_UL7tB');
     background-repeat: no-repeat, no-repeat;
     background-size:
-        calc(100vh * 416 / 276) calc(100vh * 306 / 276),
-        calc(100vh * 416 / 276) calc(100vh * 306 / 276);
+        calc(110vh * 416 / 276) calc(110vh * 306 / 276),
+        calc(110vh * 416 / 276) calc(110vh * 306 / 276);
     background-position:
-        calc(100vh * -54 / 276) calc(100vh * -26 / 276),
-        calc(100vh * -54 / 276) calc(100vh * -26 / 276);
+        calc(110vh * -54 / 276) calc(110vh * -26 / 276),
+        calc(110vh * -54 / 276) calc(110vh * -26 / 276);
 }
 .auth-overlay {
     position: fixed;
@@ -75,21 +77,21 @@ body {
         top: 0;
         left: 50%;
         transform: translateX(-50%);
-        width: calc(46vh * 187 / 276);
-        height: 46vh;
+        width: calc(52vh * 187 / 276);
+        height: 52vh;
         background-size:
-            calc(46vh * 416 / 276) calc(46vh * 306 / 276),
-            calc(46vh * 416 / 276) calc(46vh * 306 / 276);
+            calc(52vh * 416 / 276) calc(52vh * 306 / 276),
+            calc(52vh * 416 / 276) calc(52vh * 306 / 276);
         background-position:
-            calc(46vh * -54 / 276) calc(46vh * -26 / 276),
-            calc(46vh * -54 / 276) calc(46vh * -26 / 276);
+            calc(52vh * -54 / 276) calc(52vh * -26 / 276),
+            calc(52vh * -54 / 276) calc(52vh * -26 / 276);
     }
     .auth-overlay {
         background: linear-gradient(180deg, rgba(8, 14, 26, .02) 0%, rgba(8, 14, 26, .10) 20vh, #080e1a 47vh, #080e1a 100%);
     }
     .page { min-height: unset; padding: 22px 0 38px; align-items: center; }
     .page-title, .page-subtitle { text-align: center; }
-    .page-title { margin-top: 38vh; font-size: 23px; }
+    .page-title { margin-top: 44vh; font-size: 23px; }
     .signup-card { margin: 17px auto 0; padding: 20px 18px 22px; }
     .footer { margin: 16px auto 0; text-align: center; }
 }
