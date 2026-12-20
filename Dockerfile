@@ -26,8 +26,19 @@ RUN mkdir -p bootstrap/cache \
 RUN composer install --no-dev --optimize-autoloader --no-interaction --no-scripts
 
 ENV APACHE_DOCUMENT_ROOT=/var/www/html/public
-RUN sed -ri -e 's!/var/www/html!${APACHE_DOCUMENT_ROOT}!g' \
+RUN sed -ri -e 's!/var/www/html!/var/www/html/public!g' \
         /etc/apache2/sites-available/*.conf /etc/apache2/apache2.conf /etc/apache2/conf-available/*.conf \
+    && printf '%s\\n' \
+        '' \
+        '<Directory /var/www/html/public>' \
+        '    Options FollowSymLinks' \
+        '    AllowOverride All' \
+        '    Require all granted' \
+        '    DirectoryIndex index.php index.html' \
+        '</Directory>' \
+        >> /etc/apache2/apache2.conf \
+    && grep -Fq 'DocumentRoot /var/www/html/public' /etc/apache2/sites-available/000-default.conf \
+    && test -f public/index.php \
     && chown -R www-data:www-data storage bootstrap/cache
 
 COPY docker/start.sh /start.sh
