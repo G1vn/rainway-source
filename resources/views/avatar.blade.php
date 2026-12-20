@@ -115,12 +115,12 @@
                             @foreach($items as $data)
                             <div class="container-fluid col d-flex justify-content">
                                 <div class="row">
-                                    <div class="card {{ (int) $wearing === 1 ? "avatar-item-wearing" : "" }}" style="width: 10rem; height: 20rem; position:relative;">
-                                    <?php 
+                                    <?php
                                         $itemid = $data->itemid;
-                                        $thumbnail = DB::table('shop')->where('itemid', $itemid)->value('thumbnail'); 
+                                        $thumbnail = DB::table('shop')->where('itemid', $itemid)->value('thumbnail');
                                         $wearing = DB::table('owneditems')->where('user', $userid)->where('itemid', $itemid)->value('wearing');
                                     ?>
+                                    <div class="card {{ ((int) $wearing === 1) ? 'avatar-item-wearing' : '' }}" style="width: 10rem; height: 20rem; position:relative;">
 
                                     <a href="/item?id={{ $data->itemid }}"> <img class="card-img-top" src="<?php echo $thumbnail; ?>"> </a>
                                     @if ((int) $wearing === 1)<span class="avatar-wearing-corner" aria-label="Wearing"></span>@endif
