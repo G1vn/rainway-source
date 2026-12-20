@@ -12,7 +12,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#c5a078;fon
 #wrap:before,#wrap:after{content:"";position:absolute;width:3px;height:3px;border-radius:50%;background:#fff4d5;box-shadow:0 0 7px 3px rgba(255,242,207,.5);z-index:2;pointer-events:none}
 #wrap:before{left:14%;top:21%}
 #wrap:after{left:75%;top:15%;width:2px;height:2px}
-#wrap canvas{display:block;width:100%;height:100%;touch-action:pan-y}
+#wrap canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}#wrap canvas:active{cursor:grabbing}#threeD{width:auto;min-width:40px;padding:0 11px;font-size:13px;white-space:nowrap}
 .rig-switch{position:absolute;top:10px;right:10px;z-index:4;display:flex;gap:0;padding:2px;background:#fff;border-radius:18px;box-shadow:0 1px 2px #0002}
 .rig-switch button{border:0;border-radius:15px;background:transparent;color:#555;font-size:12px;line-height:20px;padding:0 10px;cursor:default}
 .rig-switch button.active{background:#0875ad;color:#fff}
@@ -154,6 +154,10 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#c5a078;fon
           const materials=Array.isArray(part.material)?part.material:[part.material];
           materials.forEach(material=>{
             material.map=texture;
+            material.transparent=false;
+            material.opacity=1;
+            material.depthTest=true;
+            material.depthWrite=true;
             material.needsUpdate=true;
           });
         });
@@ -211,9 +215,13 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#c5a078;fon
         const originalMaterials=Array.isArray(bodyMesh.material)
           ? bodyMesh.material
           : [bodyMesh.material];
-        const greyHeadMaterial=new THREE.MeshLambertMaterial({
+        const greyHeadMaterial=new THREE.MeshBasicMaterial({
           color:0x9b9b9b,
-          side:THREE.FrontSide
+          side:THREE.DoubleSide,
+          transparent:false,
+          opacity:1,
+          depthTest:true,
+          depthWrite:true
         });
         bodyMesh.material=[originalMaterials[0],greyHeadMaterial];
 
@@ -251,11 +259,55 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#c5a078;fon
     applyScaling(event.data.values||{});
   });
 
-  document.getElementById('threeD').addEventListener('click',()=>{
-    window.open('/avatar3d','_blank','noopener');
+  const threeDButton=document.getElementById('threeD');
+  let spin3D=false;
+  let dragging=false;
+  let lastPointerX=0;
+  let lastPointerY=0;
+
+  threeDButton.setAttribute('aria-pressed','false');
+  threeDButton.title='Start slow 3D rotation';
+  threeDButton.addEventListener('click',()=>{
+    spin3D=!spin3D;
+    threeDButton.textContent=spin3D?'Stay still':'3D';
+    threeDButton.setAttribute('aria-pressed',String(spin3D));
+    threeDButton.title=spin3D?'Stop automatic rotation':'Start slow 3D rotation';
   });
 
-  function render(){requestAnimationFrame(render);renderer.render(scene,camera);}
+  renderer.domElement.addEventListener('pointerdown',event=>{
+    if(event.pointerType==='mouse'&&event.button!==0)return;
+    dragging=true;
+    lastPointerX=event.clientX;
+    lastPointerY=event.clientY;
+    renderer.domElement.setPointerCapture(event.pointerId);
+  });
+
+  renderer.domElement.addEventListener('pointermove',event=>{
+    if(!dragging)return;
+    const deltaX=event.clientX-lastPointerX;
+    const deltaY=event.clientY-lastPointerY;
+    lastPointerX=event.clientX;
+    lastPointerY=event.clientY;
+    avatar.rotation.y+=deltaX*.008;
+    avatar.rotation.x=Math.max(-.45,Math.min(.45,avatar.rotation.x+deltaY*.006));
+  });
+
+  function endDrag(event){
+    if(!dragging)return;
+    dragging=false;
+    if(renderer.domElement.hasPointerCapture(event.pointerId)){
+      renderer.domElement.releasePointerCapture(event.pointerId);
+    }
+  }
+  renderer.domElement.addEventListener('pointerup',endDrag);
+  renderer.domElement.addEventListener('pointercancel',endDrag);
+  renderer.domElement.addEventListener('lostpointercapture',()=>{dragging=false;});
+
+  function render(){
+    requestAnimationFrame(render);
+    if(spin3D&&!dragging)avatar.rotation.y+=.002;
+    renderer.render(scene,camera);
+  }
   render();
 })();
 </script>
