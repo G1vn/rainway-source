@@ -35,16 +35,9 @@
                         src="{{ route('avatar3d') }}"
                         title="Interactive 3D RONIX avatar"
                         loading="eager"
-                        style="display:block;width:100%;height:350px;border:0;background:#e8ecf2;"
+                        style="display:block;width:100%;height:352px;border:0;background:#c5a078;"
                         allow="fullscreen">
                     </iframe>
-                    <div class="card-body d-flex justify-content-center flex-wrap" style="gap:6px;">
-                        <a style="height:38px;" href="{{ route('redraw') }}" class="btn btn-info">Redraw</a>
-                        <a style="height:38px;" href="{{ route('avatar3d') }}" class="btn btn-primary">Full 3D Preview</a>
-                        <button style="height:38px;" type="button" class="btn btn-secondary" data-bs-toggle="modal" data-bs-target="#bodycolors">
-                            Body Colors
-                        </button>
-                    </div>
                 </div>
                 <div class="card" style="width:60rem;">
                     <div class="col d-flex justify-content py-12">
@@ -301,7 +294,7 @@ font-size:7px;
 .py-12:has(> .card){max-width:1120px;margin:0 auto!important;padding:0 12px 35px!important;display:grid!important;grid-template-columns:278px minmax(0,1fr);gap:14px;align-items:start}
 .py-12:has(> .card)>.card:first-child{width:100%!important;min-width:0!important;border:1px solid #ccc;border-radius:0;box-shadow:0 1px 3px #0002;overflow:hidden;background:#fff}
 .py-12:has(> .card)>.card:first-child>.card-header{display:none}
-.py-12:has(> .card)>.card:first-child iframe{height:350px!important;background:linear-gradient(135deg,#d5b58e,#936c45)!important}
+.py-12:has(> .card)>.card:first-child iframe{height:352px!important;background:#c5a078!important}
 .py-12:has(> .card)>.card:first-child .card-body{padding:8px;gap:6px;flex-wrap:wrap}
 .py-12:has(> .card)>.card:first-child .card-body .btn{font-size:13px;padding:6px 9px;border-radius:2px}
 .py-12:has(> .card)>.card:first-child .card-body .btn-info,.py-12:has(> .card)>.card:first-child .card-body .btn-primary{background:#0875ad;border-color:#0875ad}
@@ -326,25 +319,62 @@ font-size:7px;
 .py-12:has(> .card)>.card:nth-child(2) .container-fluid .card-img-top{height:112px;object-fit:contain;padding:5px}
 .py-12:has(> .card)>.card:nth-child(2) .container-fluid .card-body{padding:6px}
 .py-12:has(> .card)>.card:nth-child(2) .container-fluid .card-title{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0}
-.avatar-scaling{background:#fff;border:1px solid #ccc;border-top:0;padding:12px 14px}
-.avatar-scaling h3{font-size:25px;font-weight:400;color:#222;margin:0 0 12px}
-.avatar-scale-row{margin:12px 0}
-.avatar-scale-row label{display:flex;justify-content:space-between;color:#777;font-size:13px;margin-bottom:4px}
-.avatar-scale-row input{width:100%;accent-color:#0875ad}
-@media(max-width:700px){.py-12:has(> .card){grid-template-columns:1fr}.py-12:has(> .card)>.card:first-child{max-width:340px;margin:auto}.avatar-editor-heading{align-items:flex-start;flex-direction:column}.avatar-tabs{overflow-x:auto}.avatar-tab{padding:0 13px}}
+.avatar-scaling{background:#fff;border:1px solid #ccc;border-top:0;padding:14px 14px 12px}
+.avatar-scaling h3{font-size:33px;line-height:1.15;font-weight:400;color:#222;margin:2px 0 14px}
+.avatar-scale-row{margin:17px 0 19px}
+.avatar-scale-row label{display:flex;justify-content:space-between;align-items:center;color:#aaa;font-size:14px;margin-bottom:5px}
+.avatar-scale-row label span:last-child{color:#222;font-size:13px}
+.avatar-scale-row input{display:block;width:100%;height:16px;margin:0;appearance:none;-webkit-appearance:none;background:transparent;cursor:pointer}
+.avatar-scale-row input::-webkit-slider-runnable-track{height:6px;border-radius:8px;background:#bcbcbc;box-shadow:0 1px 3px #0002}
+.avatar-scale-row input::-moz-range-track{height:6px;border-radius:8px;background:#bcbcbc;box-shadow:0 1px 3px #0002}
+.avatar-scale-row input::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:24px;height:24px;margin-top:-9px;border-radius:50%;background:#fff;border:2px solid #bcbcbc;box-shadow:0 1px 2px #0002}
+.avatar-scale-row input::-moz-range-thumb{width:21px;height:21px;border-radius:50%;background:#fff;border:2px solid #bcbcbc;box-shadow:0 1px 2px #0002}
+.avatar-recovery{grid-column:1;display:grid;gap:12px;margin:0 0 24px;color:#333;font-size:14px}
+.avatar-recovery-row{display:flex;align-items:center;justify-content:space-between;gap:8px;white-space:nowrap}
+.avatar-recovery a{display:inline-block;background:#fff;border:1px solid #bbb;border-radius:3px;color:#333;text-decoration:none;padding:3px 8px;font-size:13px}
+.avatar-recovery a:hover{background:#f3f3f3;text-decoration:none}
+@media(max-width:700px){.py-12:has(> .card){grid-template-columns:minmax(0,1fr)}.py-12:has(> .card)>.card:first-child{max-width:340px;margin:auto}.avatar-editor-heading{align-items:flex-start;flex-direction:column}.avatar-tabs{overflow-x:auto}.avatar-tab{padding:0 13px}.avatar-recovery{max-width:340px;width:100%;margin:0 auto 24px}}
 </style>
 
 <script>
 document.addEventListener('DOMContentLoaded',function(){
-  const preview=document.querySelector('.py-12:has(> .card)>.card:first-child iframe');
-  const card=document.querySelector('.py-12:has(> .card)>.card:first-child');
-  if(!preview||!card)return;
-  const panel=document.createElement('section');panel.className='avatar-scaling';
-  panel.innerHTML='<h3>Scaling</h3>'+[['Height',100,50,150],['Width',100,50,150],['Head',100,50,150],['Proportion',0,0,100],['Body Type',0,0,100]].map(([n,v,min,max],i)=>'<div class="avatar-scale-row"><label><span>'+n+'</span><span data-value="'+i+'">'+v+'%</span></label><input type="range" min="'+min+'" max="'+max+'" value="'+v+'" data-scale="'+i+'"></div>').join('');
+  const layout=document.querySelector('.py-12:has(> .card)');
+  const card=layout&&layout.querySelector(':scope > .card:first-child');
+  const preview=card&&card.querySelector('iframe');
+  if(!preview||!card||!layout)return;
+
+  const definitions=[
+    {key:'height',label:'Height',value:100,min:50,max:150},
+    {key:'width',label:'Width',value:100,min:50,max:150},
+    {key:'head',label:'Head',value:100,min:50,max:150},
+    {key:'proportion',label:'Proportion',value:0,min:0,max:100},
+    {key:'bodyType',label:'Body Type',value:0,min:0,max:100}
+  ];
+  const panel=document.createElement('section');
+  panel.className='avatar-scaling';
+  panel.innerHTML='<h3>Scaling</h3>'+definitions.map((item,i)=>
+    '<div class="avatar-scale-row"><label for="avatar-scale-'+i+'"><span>'+item.label+'</span><span data-value="'+item.key+'">'+item.value+'%</span></label><input id="avatar-scale-'+i+'" type="range" min="'+item.min+'" max="'+item.max+'" value="'+item.value+'" data-scale="'+item.key+'"></div>'
+  ).join('');
   card.appendChild(panel);
-  panel.querySelectorAll('input').forEach(s=>s.addEventListener('input',function(){
-    panel.querySelector('[data-value="'+s.dataset.scale+'"]').textContent=s.value+'%';
-  }));
+
+  const recovery=document.createElement('div');
+  recovery.className='avatar-recovery';
+  recovery.innerHTML='<div class="avatar-recovery-row"><span>Avatar isn\'t updated?</span><a href="{{ route('renderavatar') }}">Refetch</a></div><div class="avatar-recovery-row"><span>Avatar isn\'t loading correctly?</span><a href="{{ route('redraw') }}">Redraw</a></div>';
+  layout.appendChild(recovery);
+
+  function syncPreview(){
+    const values={};
+    panel.querySelectorAll('input[data-scale]').forEach(input=>{
+      const value=Number(input.value);
+      values[input.dataset.scale]=value;
+      const label=panel.querySelector('[data-value="'+input.dataset.scale+'"]');
+      if(label)label.textContent=value+'%';
+    });
+    try{preview.contentWindow.postMessage({type:'ronix-avatar-scale',values},window.location.origin);}catch(e){}
+  }
+  panel.querySelectorAll('input[data-scale]').forEach(input=>input.addEventListener('input',syncPreview));
+  preview.addEventListener('load',syncPreview);
+  syncPreview();
 });
 </script>
 
