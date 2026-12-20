@@ -6,8 +6,10 @@
     <title>{{ $user->name }} - RONIX Avatar Preview</title>
     <style>
         * { box-sizing: border-box; }
-        html, body { margin: 0; width: 100%; height: 100%; min-height: 0; overflow: hidden; font-family: Arial, sans-serif; background: #fff; color: #444; }
-        .preview-page { width: 100%; height: 100%; max-width: none; margin: 0; padding: 0; overflow: hidden; }
+        html, body { margin: 0; width: 100%; height: 100%; min-height: 0; overflow: hidden !important; scrollbar-width: none; -ms-overflow-style: none; font-family: Arial, sans-serif; background: #fff; color: #444; }
+        html::-webkit-scrollbar, body::-webkit-scrollbar { display: none; width: 0; height: 0; }
+        .preview-page { width: 100%; height: 100%; max-width: none; margin: 0; padding: 0; overflow: hidden; scrollbar-width: none; }
+        .preview-page::-webkit-scrollbar { display: none; }
         .preview-card { width: 100%; height: 100%; background: #fff; border: 0; padding: 0; overflow: hidden; display: flex; flex-direction: column; }
         .preview-title { font-size: 21px; margin: 0 0 12px; }
         #wrap { width: 100%; flex: 1 1 auto; min-height: 0; background: radial-gradient(circle at 50% 35%, #ffffff, #dce5f0); border: 1px solid #d5dce5; border-radius: 0; overflow: hidden; }
