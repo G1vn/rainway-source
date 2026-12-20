@@ -522,6 +522,8 @@ Route::get('/avatar3d', function () {
             'owneditems.itemname',
             'owneditems.type',
             'owneditems.robloxid',
+            'shop.name as catalog_name',
+            'shop.robloxid as catalog_robloxid',
             'shop.thumbnail'
         )
         ->get();
@@ -1272,6 +1274,8 @@ Route::get('/avatar3d/{id}', function ($id) {
             'owneditems.itemname',
             'owneditems.type',
             'owneditems.robloxid',
+            'shop.name as catalog_name',
+            'shop.robloxid as catalog_robloxid',
             'shop.thumbnail'
         )
         ->get();
