@@ -280,7 +280,7 @@ Route::post('/settings/account', function (\Illuminate\Http\Request $request) {
                     $fail('That username is reserved.');
                 }
             },
-        ],,
+        ],
         'email' => [
             'nullable',
             'string',
