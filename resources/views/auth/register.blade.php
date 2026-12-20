@@ -8,6 +8,8 @@
     <link rel="stylesheet" href="{{ asset('css/ronix-auth.css') }}">
 </head>
 <body>
+    <div class="poster-art" aria-hidden="true"></div>
+    <div class="auth-overlay" aria-hidden="true"></div>
     <header class="topbar">
         <div class="topbar-inner">
             <a class="brand" href="/" aria-label="RONIX home"><span class="brand-mark">R</span><span>RONIX</span></a>
