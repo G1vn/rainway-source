@@ -120,7 +120,7 @@
                                         $thumbnail = DB::table('shop')->where('itemid', $itemid)->value('thumbnail');
                                         $wearing = DB::table('owneditems')->where('user', $userid)->where('itemid', $itemid)->value('wearing');
                                     ?>
-                                    <div class="card {{ ((int) $wearing === 1) ? 'avatar-item-wearing' : '' }}" style="width: 10rem; height: 20rem; position:relative;">
+                                    <div class="card" style="width: 10rem; height: 20rem; position:relative;">
 
                                     <a href="/item?id={{ $data->itemid }}"> <img class="card-img-top" src="<?php echo $thumbnail; ?>"> </a>
                                     <form class="avatar-item-toggle-form" action="/wearitem" method="POST">
@@ -325,10 +325,10 @@ font-size:7px;
 .avatar-scale-row label{display:flex;justify-content:space-between;align-items:center;color:#aaa;font-size:14px;margin-bottom:5px}
 .avatar-scale-row label span:last-child{color:#222;font-size:13px}
 .avatar-scale-row input{display:block;width:100%;height:16px;margin:0;appearance:none;-webkit-appearance:none;background:transparent;cursor:pointer}
-.avatar-scale-row input::-webkit-slider-runnable-track{height:6px;border-radius:8px;background:#bcbcbc;box-shadow:0 1px 3px #0002}
-.avatar-scale-row input::-moz-range-track{height:6px;border-radius:8px;background:#bcbcbc;box-shadow:0 1px 3px #0002}
-.avatar-scale-row input::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:24px;height:24px;margin-top:-9px;border-radius:50%;background:#fff;border:2px solid #bcbcbc;box-shadow:0 1px 2px #0002}
-.avatar-scale-row input::-moz-range-thumb{width:21px;height:21px;border-radius:50%;background:#fff;border:2px solid #bcbcbc;box-shadow:0 1px 2px #0002}
+.avatar-scale-row input::-webkit-slider-runnable-track{height:6px;border-radius:8px;background:#0875ad;box-shadow:0 1px 3px #0002}
+.avatar-scale-row input::-moz-range-track{height:6px;border-radius:8px;background:#0875ad;box-shadow:0 1px 3px #0002}
+.avatar-scale-row input::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:24px;height:24px;margin-top:-9px;border-radius:50%;background:#0875ad;border:2px solid #06699d;box-shadow:0 1px 2px #0002}
+.avatar-scale-row input::-moz-range-thumb{width:21px;height:21px;border-radius:50%;background:#0875ad;border:2px solid #06699d;box-shadow:0 1px 2px #0002}
 .avatar-recovery{grid-column:1;display:grid;gap:12px;margin:0 0 24px;color:#333;font-size:14px}
 .avatar-recovery-row{display:flex;align-items:center;justify-content:space-between;gap:8px;white-space:nowrap}
 .avatar-recovery a{display:inline-block;background:#fff;border:1px solid #bbb;border-radius:3px;color:#333;text-decoration:none;padding:3px 8px;font-size:13px}
