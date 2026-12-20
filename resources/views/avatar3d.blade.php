@@ -144,7 +144,11 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#c5a078;fon
 
       const hairTextureLoader=new THREE.TextureLoader();
       hairTextureLoader.load('/api/ronix-palhair-texture',function(texture){
+        // GLTF UV coordinates use an unflipped image; TextureLoader defaults to flipY=true.
+        // Keep the Roblox Pal Hair texture aligned with the exact UVs from the uploaded mesh.
+        texture.flipY=false;
         texture.encoding=THREE.sRGBEncoding;
+        texture.needsUpdate=true;
         hair.traverse(part=>{
           if(!part.isMesh)return;
           const materials=Array.isArray(part.material)?part.material:[part.material];
