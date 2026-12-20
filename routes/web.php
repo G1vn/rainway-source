@@ -249,8 +249,6 @@ Route::get('/settings/{section}', function ($section) {
 })->middleware(['auth', 'verified'])->name('settings.section');
 
 Route::post('/settings/account', function (\Illuminate\Http\Request $request) {
-    $reserved = ['admin', 'administrator', 'rainway', 'moderator', 'mod', 'system', 'support', 'staff', 'roblox'];
-
     $email = strtolower(trim((string) $request->input('email', '')));
 
     $request->merge([
@@ -266,7 +264,7 @@ Route::post('/settings/account', function (\Illuminate\Http\Request $request) {
             'min:3',
             'max:20',
             'alpha_num',
-            function ($attribute, $value, $fail) use ($reserved) {
+            function ($attribute, $value, $fail) {
                 $lower = strtolower((string) $value);
                 $duplicate = DB::table('users')
                     ->whereRaw('LOWER(name) = ?', [$lower])
@@ -277,9 +275,6 @@ Route::post('/settings/account', function (\Illuminate\Http\Request $request) {
                     $fail('That username is already taken.');
                 }
 
-                if (in_array($lower, $reserved, true)) {
-                    $fail('That username is reserved.');
-                }
             },
         ],
         'email' => [
