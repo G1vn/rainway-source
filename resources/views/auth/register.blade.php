@@ -50,6 +50,15 @@
                 </div>
 
                 <div class="field">
+                    <label for="body_type">Choose your 2018 Roblox avatar</label>
+                    <select id="body_type" name="body_type" required>
+                        <option value="man" {{ old('body_type', 'man') === 'man' ? 'selected' : '' }}>Male — classic grey-and-blue avatar</option>
+                        <option value="girl" {{ old('body_type') === 'girl' ? 'selected' : '' }}>Female — classic grey-and-blue avatar with the girl torso</option>
+                    </select>
+                    <p class="field-hint">You can customize your avatar later.</p>
+                </div>
+
+                <div class="field">
                     <label for="password">Password</label>
                     <input id="password" type="password" name="password" autocomplete="new-password" required>
                 </div>
