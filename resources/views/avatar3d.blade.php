@@ -43,7 +43,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#c5a078;fon
   const female=@json(($user->body_type ?? 'man') === 'girl');
   const scene=new THREE.Scene();
   const camera=new THREE.PerspectiveCamera(32,1,.1,100);
-  camera.position.set(0,2.15,8.5);
+  camera.position.set(0,2.4,9.3);
   const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
   renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
   renderer.outputEncoding=THREE.sRGBEncoding;
@@ -95,7 +95,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#c5a078;fon
       side:THREE.DoubleSide
     });
     const face=new THREE.Mesh(
-      new THREE.PlaneGeometry(headSize.x*.68,headSize.y*.66),
+      new THREE.PlaneGeometry(headSize.x*.62,headSize.y*.86),
       faceMaterial
     );
     face.name='ClassicFaceDecal';
@@ -206,7 +206,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#c5a078;fon
     renderer.setSize(w,h,false);
     camera.aspect=w/h;
     camera.updateProjectionMatrix();
-    camera.lookAt(0,0,0);
+    camera.lookAt(0,.22,0);
   }
   window.addEventListener('resize',resize);resize();
 
