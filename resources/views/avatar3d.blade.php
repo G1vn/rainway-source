@@ -43,7 +43,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#c5a078;fon
   const female=@json(($user->body_type ?? 'man') === 'girl');
   const scene=new THREE.Scene();
   const camera=new THREE.PerspectiveCamera(32,1,.1,100);
-  camera.position.set(0,2.4,9.8);
+  camera.position.set(0,2.4,-9.8);
   const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
   renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
   renderer.outputEncoding=THREE.sRGBEncoding;
@@ -53,9 +53,9 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#c5a078;fon
   scene.add(new THREE.HemisphereLight(0xffffff,0x8c6949,1.5));
   scene.add(new THREE.AmbientLight(0xffffff,1.0));
   const keyLight=new THREE.DirectionalLight(0xffffff,1.2);
-  keyLight.position.set(-4,7,8);scene.add(keyLight);
+  keyLight.position.set(-4,7,-8);scene.add(keyLight);
   const fillLight=new THREE.DirectionalLight(0xffffff,.45);
-  fillLight.position.set(5,2,4);scene.add(fillLight);
+  fillLight.position.set(5,2,-4);scene.add(fillLight);
 
   const avatar=new THREE.Group();scene.add(avatar);
   const loader=new THREE.GLTFLoader();
@@ -101,7 +101,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#c5a078;fon
       faceMaterial
     );
     face.name='ClassicFaceDecal';
-    face.position.set(headCenter.x,headCenter.y,headBounds.max.z+.008);
+    face.position.set(headCenter.x,headCenter.y,headBounds.min.z-.008);
     face.renderOrder=5;
     avatar.add(face);
     headTargets.push({object:face,scale:face.scale.clone()});
