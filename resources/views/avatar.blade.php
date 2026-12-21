@@ -53,6 +53,7 @@
                             <div class="avatar-menu">
                                 <a href="/avatar?filter=face">Faces</a>
                                 <a href="/avatar?filter=hat">Hats</a>
+                                <a href="/avatar?filter=bundle">Bundles</a>
                             </div>
                         </div>
                         <a class="avatar-tab" href="/avatar?filter=animations">Animations</a>
