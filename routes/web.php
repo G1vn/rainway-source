@@ -1074,9 +1074,9 @@ Route::post('/admin/users/{user}/robux/set', function (\Illuminate\Http\Request 
     return back()->with('admin_notice', 'Set the selected user Robux balance to ' . number_format((int) $validated['balance']) . '.');
 })->middleware(['auth', 'verified'])->name('admin.users.robux.set');
 
-Route::post('/admin/catalog-items', function (\Illuminate\Http\Request $request) {
+Route::post('/admin/catalog-items', function () {
     ronixRequireAdminKey();
-    $validated = $request->validate([
+    $validated = request()->validate([
         // Bundle names and descriptions are read from Roblox; regular assets use the admin-entered name.
         'name' => 'nullable|string|max:60',
         'type' => 'required|in:hat,face,bundle,head,torso,right-leg,left-leg,right-arm,left-arm,shirt,t-shirt,pants',
