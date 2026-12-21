@@ -268,6 +268,13 @@
                             <select id="rw-item-type" name="type" required>
                                 <option value="hat" {{ old('type') === 'hat' ? 'selected' : '' }}>Hat</option>
                                 <option value="face" {{ old('type') === 'face' ? 'selected' : '' }}>Face</option>
+                                <option value="bundle" {{ old('type') === 'bundle' ? 'selected' : '' }}>Bundle</option>
+                                <option value="head" {{ old('type') === 'head' ? 'selected' : '' }}>Heads</option>
+                                <option value="torso" {{ old('type') === 'torso' ? 'selected' : '' }}>Torso</option>
+                                <option value="right-leg" {{ old('type') === 'right-leg' ? 'selected' : '' }}>Right Leg</option>
+                                <option value="left-leg" {{ old('type') === 'left-leg' ? 'selected' : '' }}>Left Leg</option>
+                                <option value="right-arm" {{ old('type') === 'right-arm' ? 'selected' : '' }}>Right Arm</option>
+                                <option value="left-arm" {{ old('type') === 'left-arm' ? 'selected' : '' }}>Left Arm</option>
                                 <option value="shirt" {{ old('type') === 'shirt' ? 'selected' : '' }}>Shirt</option>
                                 <option value="t-shirt" {{ old('type') === 't-shirt' ? 'selected' : '' }}>T-shirt</option>
                                 <option value="pants" {{ old('type') === 'pants' ? 'selected' : '' }}>Pants</option>
@@ -312,7 +319,7 @@
                             <div class="rw-admin-item">
                                 <div>
                                     <strong>{{ $item->name }}</strong>
-                                    <small>{{ ucfirst($item->type) }} · {{ $item->category ?? 'Other' }}@if ($item->limited) · Limited ({{ (int) ($item->copies_remaining ?? 0) }} left) @endif</small>
+                                    <small>{{ ucwords(str_replace('-', ' ', $item->type)) }} · {{ $item->category ?? 'Other' }}@if ($item->limited) · Limited ({{ (int) ($item->copies_remaining ?? 0) }} left) @endif</small>
                                     <form action="{{ route('admin.catalog-items.price') }}" method="POST" style="display:flex;gap:6px;margin-top:7px;align-items:center;">
                                         @csrf
                                         <input type="hidden" name="item_id" value="{{ $item->itemid }}">
