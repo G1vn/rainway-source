@@ -611,13 +611,77 @@ Route::get('/api/ronix/roblox-assets/{assetId}', function ($assetId) {
         if (request()->boolean('inspect')) {
             $headerBytes = substr($assetBytes, 0, 32);
             $headerText = preg_replace('/[^\\x20-\\x7E]/', '.', $headerBytes);
+            $format = 'unknown';
+            $instances = [];
+
+            if (preg_match('/^\\s*<roblox\\b/i', $assetBytes)) {
+                $format = 'roblox_xml_model';
+
+                // Read only safe, useful model metadata. Never return scripts,
+                // arbitrary XML, or the original asset bytes from inspect mode.
+                preg_match_all(
+                    '/<Item\\b(?=[^>]*\\bclass="([^"]+)")[^>]*>/i',
+                    $assetBytes,
+                    $itemMatches,
+                    PREG_OFFSET_CAPTURE
+                );
+
+                $itemCount = count($itemMatches[0]);
+                for ($itemIndex = 0; $itemIndex < $itemCount && $itemIndex < 80; $itemIndex++) {
+                    $itemTag = $itemMatches[0][$itemIndex][0];
+                    $itemTagOffset = $itemMatches[0][$itemIndex][1];
+                    $itemBodyStart = $itemTagOffset + strlen($itemTag);
+                    $nextItemOffset = $itemIndex + 1 < $itemCount
+                        ? $itemMatches[0][$itemIndex + 1][1]
+                        : strlen($assetBytes);
+                    $itemSegment = substr($assetBytes, $itemBodyStart, max(0, $nextItemOffset - $itemBodyStart));
+
+                    if (!preg_match('/<Properties\\b[^>]*>(.*?)<\\/Properties>/s', $itemSegment, $propertyMatches)) {
+                        continue;
+                    }
+
+                    $properties = $propertyMatches[1];
+                    $readProperty = function ($propertyName) use ($properties) {
+                        $pattern = '/<(?:Content|string|token)\\b(?=[^>]*\\bname="' .
+                            preg_quote($propertyName, '/') .
+                            '")[^>]*>(.*?)<\\/(?:Content|string|token)>/s';
+
+                        if (!preg_match($pattern, $properties, $matches)) {
+                            return null;
+                        }
+
+                        $value = trim(html_entity_decode(strip_tags($matches[1]), ENT_QUOTES | ENT_XML1, 'UTF-8'));
+                        return $value !== '' ? mb_substr($value, 0, 240) : null;
+                    };
+
+                    $className = (string) ($itemMatches[1][$itemIndex][0] ?? 'Unknown');
+                    $instance = ['class' => mb_substr($className, 0, 80)];
+                    $instanceName = $readProperty('Name');
+                    $meshId = $readProperty('MeshId') ?: $readProperty('MeshContent');
+                    $textureId = $readProperty('TextureID') ?: $readProperty('TextureId') ?: $readProperty('TextureContent');
+                    $meshType = $readProperty('MeshType');
+
+                    if ($instanceName !== null) $instance['name'] = $instanceName;
+                    if ($meshId !== null) $instance['mesh_id'] = $meshId;
+                    if ($textureId !== null) $instance['texture_id'] = $textureId;
+                    if ($meshType !== null) $instance['mesh_type'] = $meshType;
+
+                    $instances[] = $instance;
+                }
+            } elseif (strncmp($assetBytes, 'version ', 8) === 0 || preg_match('/^version [0-9]/', $headerText)) {
+                $format = 'roblox_filemesh';
+            } elseif (strncmp($assetBytes, 'PK', 2) === 0) {
+                $format = 'zip_archive';
+            }
 
             return response()->json([
                 'asset_id' => (string) $assetId,
+                'format' => $format,
                 'content_type' => (string) $assetResponse->header('Content-Type'),
                 'byte_length' => strlen($assetBytes),
                 'header_hex' => bin2hex($headerBytes),
                 'header_text' => $headerText,
+                'instances' => $instances,
             ])->header('Cache-Control', 'private, no-store');
         }
 
