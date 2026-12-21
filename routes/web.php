@@ -604,7 +604,24 @@ Route::get('/api/ronix/roblox-assets/{assetId}', function ($assetId) {
             return response()->json(['message' => 'The original Roblox asset file could not be downloaded.'], 502);
         }
 
-        return response($assetResponse->body(), 200, [
+        $assetBytes = $assetResponse->body();
+
+        // Return harmless file metadata when diagnosing formats; never return
+        // the downloaded content or any credential in inspection mode.
+        if (request()->boolean('inspect')) {
+            $headerBytes = substr($assetBytes, 0, 32);
+            $headerText = preg_replace('/[^\\x20-\\x7E]/', '.', $headerBytes);
+
+            return response()->json([
+                'asset_id' => (string) $assetId,
+                'content_type' => (string) $assetResponse->header('Content-Type'),
+                'byte_length' => strlen($assetBytes),
+                'header_hex' => bin2hex($headerBytes),
+                'header_text' => $headerText,
+            ])->header('Cache-Control', 'private, no-store');
+        }
+
+        return response($assetBytes, 200, [
             'Content-Type' => 'application/octet-stream',
             'Cache-Control' => 'private, no-store',
             'X-Content-Type-Options' => 'nosniff',
