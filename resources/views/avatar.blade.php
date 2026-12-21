@@ -153,7 +153,7 @@
 .avatar-inventory-grid {
     display: grid;
     grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: 16px;
+    gap: 10px;
     align-items: stretch;
     margin-top: 18px;
 }
@@ -161,13 +161,13 @@
     position: relative;
     width: 100%;
     min-width: 0;
-    height: 14rem;
+    height: 13rem;
     overflow: hidden;
 }
 .avatar-inventory-card .card-img-top {
     display: block;
     width: 100%;
-    height: 150px;
+    height: 125px;
     object-fit: contain;
 }
 .avatar-inventory-card .card-body {
