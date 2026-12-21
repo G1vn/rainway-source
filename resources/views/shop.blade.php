@@ -13,7 +13,9 @@
         if ($filter === 'clothing') {
             $catalogQuery->whereIn('type', ['shirt', 't-shirt', 'pants']);
         } elseif ($filter === 'body-parts') {
-            $catalogQuery->where('type', 'face');
+            $catalogQuery->whereIn('type', ['face', 'head', 'torso', 'right-leg', 'left-leg', 'right-arm', 'left-arm']);
+        } elseif ($filter === 'bundles') {
+            $catalogQuery->where('type', 'bundle');
         } elseif ($filter === 'accessories') {
             $catalogQuery->where('type', 'hat');
         } elseif ($filter === 'collectibles') {
@@ -37,6 +39,7 @@
             'collectibles' => 'Collectibles',
             'clothing' => 'Clothing',
             'body-parts' => 'Body Parts',
+            'bundles' => 'Bundles',
             'accessories' => 'Gear',
         ];
     @endphp
@@ -110,6 +113,7 @@
                     <option value="{{ route('shop') }}?filter=collectibles" {{ $filter === 'collectibles' ? 'selected' : '' }}>Collectibles</option>
                     <option value="{{ route('shop') }}?filter=clothing" {{ $filter === 'clothing' ? 'selected' : '' }}>Clothing</option>
                     <option value="{{ route('shop') }}?filter=body-parts" {{ $filter === 'body-parts' ? 'selected' : '' }}>Body Parts</option>
+                    <option value="{{ route('shop') }}?filter=bundles" {{ $filter === 'bundles' ? 'selected' : '' }}>Bundles</option>
                     <option value="{{ route('shop') }}?filter=accessories" {{ $filter === 'accessories' ? 'selected' : '' }}>Gear</option>
                 </select>
                 <button type="submit" aria-label="Search">⌕</button>
@@ -130,6 +134,7 @@
                 <a class="rx-category-link {{ $filter === 'collectibles' ? 'active' : '' }}" href="{{ route('shop') }}?filter=collectibles">Collectibles</a>
                 <a class="rx-category-link {{ $filter === 'clothing' ? 'active' : '' }}" href="{{ route('shop') }}?filter=clothing">Clothing</a>
                 <a class="rx-category-link {{ $filter === 'body-parts' ? 'active' : '' }}" href="{{ route('shop') }}?filter=body-parts">Body Parts</a>
+                <a class="rx-category-link {{ $filter === 'bundles' ? 'active' : '' }}" href="{{ route('shop') }}?filter=bundles">Bundles</a>
                 <a class="rx-category-link {{ $filter === 'accessories' ? 'active' : '' }}" href="{{ route('shop') }}?filter=accessories">Gear</a>
             </aside>
 
@@ -137,7 +142,9 @@
                 <div class="rx-catalog-sectionline">
                     <span class="rx-catalog-breadcrumb">{{ $filter !== '' ? ucfirst(str_replace(['-'], ' ', $filter)) : 'Featured' }} &gt; All</span>
                 </div>
-                <p class="rx-catalog-results">0 - 0 of 0 Results</p>
+                <p class="rx-catalog-results">
+                    {{ $catalogItems->firstItem() ?? 0 }} - {{ $catalogItems->lastItem() ?? 0 }} of {{ $catalogItems->total() }} Results
+                </p>
                 <div class="rx-catalog-sortline">
                     <select class="rx-catalog-sort" aria-label="Sort items" onchange="window.location.href=this.value">
                         @foreach(['newest' => 'Relevance', 'price-low' => 'Price: Low to High', 'price-high' => 'Price: High to Low'] as $value => $label)
@@ -146,7 +153,38 @@
                     </select>
                 </div>
 
-                <div class="rx-catalog-grid" aria-label="Marketplace items"></div>\n\n            </section>
+                <div class="rx-catalog-grid" aria-label="Marketplace items">
+                    @forelse ($catalogItems as $item)
+                        <a class="rx-catalog-card" href="{{ url('/item') }}?id={{ $item->itemid }}">
+                            @if (!empty($item->limited))
+                                <span class="rx-catalog-badge">Limited</span>
+                            @elseif ($item->type === 'bundle')
+                                <span class="rx-catalog-badge">Bundle</span>
+                            @endif
+                            <div class="rx-catalog-image">
+                                @if (!empty($item->thumbnail))
+                                    <img src="{{ $item->thumbnail }}" alt="{{ $item->name }}" loading="lazy">
+                                @else
+                                    <span class="rx-catalog-empty">Image unavailable</span>
+                                @endif
+                            </div>
+                            <p class="rx-catalog-name">{{ $item->name }}</p>
+                            <p class="rx-catalog-creator">{{ ucwords(str_replace('-', ' ', $item->type)) }}</p>
+                            <p class="rx-catalog-price">R$ {{ number_format((int) $item->price) }}</p>
+                            @if (!empty($item->limited))
+                                <span class="rx-catalog-limited">Limited</span>
+                            @endif
+                        </a>
+                    @empty
+                        <div class="rx-catalog-empty">
+                            <strong>No items found.</strong>
+                            Try another category or search.
+                        </div>
+                    @endforelse
+                </div>
+                <div class="rx-catalog-pagination">{{ $catalogItems->links() }}</div>
+
+            </section>
         </div>
     </main>
 </x-app-layout>
