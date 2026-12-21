@@ -529,7 +529,16 @@ Route::get('/api/ronix/roblox-assets/{assetId}', function ($assetId) {
 
     abort_unless($isWearing, 403, 'You can only request assets currently worn by your account.');
 
-    $apiKey = trim((string) config('services.roblox.asset_delivery_api_key', ''));
+    // Prefer Laravel's cached service config, then fall back to the process
+    // environment in case the hosting platform injects variables after config cache.
+    $apiKeyValue = config('services.roblox.asset_delivery_api_key', '');
+    if (!is_string($apiKeyValue) || trim($apiKeyValue) === '') {
+        $apiKeyValue = getenv('ROBLOX_ASSET_DELIVERY_API_KEY')
+            ?: ($_SERVER['ROBLOX_ASSET_DELIVERY_API_KEY'] ?? '')
+            ?: ($_ENV['ROBLOX_ASSET_DELIVERY_API_KEY'] ?? '');
+    }
+    $apiKey = is_string($apiKeyValue) ? trim($apiKeyValue) : '';
+
     if ($apiKey === '') {
         return response()->json([
             'message' => 'RONIX Roblox asset access is not configured on the server yet.',
