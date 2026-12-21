@@ -374,3 +374,98 @@ a{color:#0788c8;text-decoration:none}a:hover{text-decoration:underline}
 .ronix-settings-dropdown-card form button:focus-visible{background:#edf6fc;color:#0875ad!important;text-decoration:none;outline:none}
 .ronix-settings-dropdown-card form{margin:0}
 .ronix-settings-dropdown-divider{height:1px;margin:3px 0;background:#e5e5e5}
+
+
+/* Responsive icon and typography sizing for tablets and phones. */
+@media (min-width: 521px) and (max-width: 1024px) {
+  .sidebar .side-nav a {
+    min-height: 30px !important;
+    height: 30px !important;
+    gap: 6px !important;
+    padding: 0 7px !important;
+    font-size: clamp(12px, 1.25vw, 13px) !important;
+  }
+  .sidebar .side-nav a svg {
+    flex: 0 0 20px !important;
+    width: 20px !important;
+    height: 20px !important;
+  }
+  .side-user { gap: 7px !important; padding: 9px !important; }
+  .side-user b { font-size: clamp(11px, 1.2vw, 12px) !important; }
+  .side-user small { font-size: 10px !important; }
+  .ronix-upgrade-link { font-size: 11px !important; padding: 8px 5px !important; }
+  .top-nav a, .admin-link { font-size: clamp(10px, 1.1vw, 11px) !important; }
+  .brand-wordmark { font-size: clamp(16px, 1.8vw, 19px) !important; }
+  .search input { font-size: 10px !important; }
+  .currency-balances { gap: 10px !important; }
+  .currency-link { font-size: 11px !important; }
+  .robux-circle { width: 18px !important; height: 18px !important; font-size: 9px !important; }
+  .currency-balances > a[aria-label="Notifications"] { flex-basis: 27px !important; width: 27px !important; height: 29px !important; }
+  .currency-balances > a[aria-label="Notifications"] svg,
+  .ronix-settings-trigger svg { width: 19px !important; height: 19px !important; }
+  .ronix-settings-menu, .ronix-settings-trigger { width: 29px !important; height: 29px !important; flex-basis: 29px !important; }
+  .content h1, .content h2, .content h3 { line-height: 1.2; }
+  .content h1 { font-size: clamp(18px, 2.2vw, 22px) !important; }
+  .content h2 { font-size: clamp(15px, 1.8vw, 18px) !important; }
+  .content h3 { font-size: clamp(13px, 1.5vw, 16px) !important; }
+  .content p, .content li, .content label, .content small,
+  .content th, .content td, .content button, .content input,
+  .content select, .content textarea { font-size: clamp(11px, 1.25vw, 13px); }
+  .content button svg, .content a svg { width: 19px; height: 19px; }
+  .user-badges .verified-badge { width: 15px !important; height: 15px !important; }
+  .user-badges .creator-badge { width: 17px !important; height: 16px !important; }
+}
+
+@media (max-width: 520px) {
+  .sidebar .side-nav a {
+    min-height: 28px !important;
+    height: 28px !important;
+    gap: 4px !important;
+    padding: 0 6px !important;
+    font-size: 10px !important;
+    line-height: 1.1 !important;
+  }
+  .sidebar .side-nav a svg {
+    flex: 0 0 17px !important;
+    width: 17px !important;
+    height: 17px !important;
+    stroke-width: 1.8 !important;
+  }
+  .side-user { gap: 5px !important; padding: 7px !important; }
+  .side-user .bacon-avatar { width: 32px !important; height: 38px !important; }
+  .side-user b { font-size: 9.5px !important; overflow-wrap: anywhere; }
+  .side-user small { font-size: 8.5px !important; }
+  .online-dot { width: 5px !important; height: 5px !important; }
+  .sidebar-bottom { padding: 7px !important; }
+  .ronix-upgrade-link { font-size: 9px !important; padding: 7px 3px !important; }
+  .top-inner { gap: 3px !important; }
+  .brand { margin-right: 6px !important; }
+  .brand-wordmark { font-size: 14px !important; }
+  .top-nav { gap: 5px !important; margin-right: 6px !important; }
+  .top-nav a, .admin-link { font-size: 8px !important; }
+  .search { flex-basis: 70px !important; width: 70px !important; min-width: 58px !important; margin-right: 5px !important; }
+  .search input { font-size: 8px !important; }
+  .search button { font-size: 13px !important; }
+  .currency-balances { gap: 5px !important; }
+  .currency-link { gap: 3px !important; font-size: 8.5px !important; }
+  .robux-circle { width: 15px !important; height: 15px !important; font-size: 7px !important; }
+  .currency-balances > a[aria-label="Notifications"] { flex-basis: 23px !important; width: 23px !important; height: 25px !important; }
+  .currency-balances > a[aria-label="Notifications"] svg,
+  .ronix-settings-trigger svg { width: 16px !important; height: 16px !important; }
+  .currency-balances > a[aria-label="Notifications"] span { min-width: 10px !important; height: 10px !important; font-size: 7px !important; line-height: 10px !important; }
+  .ronix-settings-menu, .ronix-settings-trigger { width: 24px !important; height: 24px !important; flex-basis: 24px !important; }
+  .ronix-settings-dropdown { width: 165px !important; }
+  .ronix-settings-dropdown-card a,
+  .ronix-settings-dropdown-card form button { min-height: 33px !important; font-size: 11px !important; }
+  .content h1, .content h2, .content h3 { line-height: 1.2; overflow-wrap: anywhere; }
+  .content h1 { font-size: 17px !important; }
+  .content h2 { font-size: 14px !important; }
+  .content h3 { font-size: 12px !important; }
+  .content p, .content li, .content label, .content small,
+  .content th, .content td, .content button, .content input,
+  .content select, .content textarea { font-size: 10.5px; }
+  .content button svg, .content a svg { width: 16px; height: 16px; }
+  .user-badges .verified-badge { width: 13px !important; height: 13px !important; }
+  .user-badges .creator-badge { width: 15px !important; height: 14px !important; }
+  div[role="status"][aria-live="polite"] { padding: 8px 10px !important; font-size: 10px !important; }
+}
