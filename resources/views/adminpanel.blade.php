@@ -260,8 +260,9 @@
                     @csrf
                     <div class="rw-admin-form-grid">
                         <div class="rw-admin-field">
-                            <label for="rw-item-name">Item name</label>
-                            <input id="rw-item-name" type="text" name="name" maxlength="60" required value="{{ old('name') }}" placeholder="Example: Crimson Crown">
+                            <label id="rw-item-name-label" for="rw-item-name">Item name</label>
+                            <input id="rw-item-name" type="text" name="name" maxlength="60" value="{{ old('name') }}" placeholder="Example: Crimson Crown">
+                            <span id="rw-item-name-hint" class="rw-admin-field-hint">For bundles, RONIX fills in the official Roblox bundle name.</span>
                         </div>
                         <div class="rw-admin-field">
                             <label for="rw-item-type">Item type</label>
@@ -289,9 +290,9 @@
                             <input id="rw-item-old-price" type="number" name="old_price" min="0" step="1" value="{{ old('old_price') }}" placeholder="300">
                         </div>
                         <div class="rw-admin-field">
-                            <label for="rw-item-asset">Roblox asset ID</label>
+                            <label id="rw-item-asset-label" for="rw-item-asset">Roblox asset ID</label>
                             <input id="rw-item-asset" type="text" name="asset_id" inputmode="numeric" pattern="[0-9]{1,20}" maxlength="20" autocomplete="off" spellcheck="false" required value="{{ old('asset_id') }}" placeholder="Paste Roblox asset ID here">
-                            <span class="rw-admin-field-hint">Paste the official Roblox asset ID here. Large numeric IDs are supported.</span>
+                            <span id="rw-item-asset-hint" class="rw-admin-field-hint">Paste the official Roblox asset ID here. Large numeric IDs are supported.</span>
                         </div>
                         <div class="rw-admin-field">
                             <label for="rw-item-copies">Limited copies</label>
@@ -507,6 +508,47 @@
             <span>Protected by the private admin key</span>
         </footer>
     </div>
+
+    <script>
+        (() => {
+            const typeField = document.getElementById('rw-item-type');
+            const assetField = document.getElementById('rw-item-asset');
+            const nameField = document.getElementById('rw-item-name');
+            const nameLabel = document.getElementById('rw-item-name-label');
+            const nameHint = document.getElementById('rw-item-name-hint');
+            const assetLabel = document.getElementById('rw-item-asset-label');
+            const assetHint = document.getElementById('rw-item-asset-hint');
+            const priceField = document.getElementById('rw-item-price');
+            const oldPriceField = document.getElementById('rw-item-old-price');
+            const limitedField = document.querySelector('input[name="limited"]');
+
+            if (typeField && assetField && nameField && priceField) {
+                const syncBundleFields = () => {
+                    const isBundle = typeField.value === 'bundle';
+                    const isHeadless = isBundle && assetField.value.trim() === '201';
+                    if (nameLabel) nameLabel.textContent = isBundle ? 'Item name (filled from Roblox)' : 'Item name';
+                    if (nameHint) nameHint.textContent = isBundle
+                        ? 'RONIX automatically uses the official name and description returned by Roblox.'
+                        : 'Enter the name shown in the catalog.';
+                    if (assetLabel) assetLabel.textContent = isBundle ? 'Roblox bundle ID' : 'Roblox asset ID';
+                    assetField.placeholder = isBundle ? 'Paste Roblox bundle ID here' : 'Paste Roblox asset ID here';
+                    if (assetHint) assetHint.textContent = isBundle
+                        ? 'Enter the official Roblox bundle ID. Bundle information and thumbnail are fetched from Roblox.'
+                        : 'Paste the official Roblox asset ID here. Large numeric IDs are supported.';
+                    nameField.required = !isBundle;
+                    priceField.readOnly = isHeadless;
+                    if (isHeadless) {
+                        priceField.value = '0';
+                        if (oldPriceField) oldPriceField.value = '';
+                        if (limitedField) limitedField.checked = false;
+                    }
+                };
+                typeField.addEventListener('change', syncBundleFields);
+                assetField.addEventListener('input', syncBundleFields);
+                syncBundleFields();
+            }
+        })();
+    </script>
 
     <script>
         (() => {
