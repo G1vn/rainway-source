@@ -49,8 +49,12 @@
                         
                             <div style="position:relative; left:2px; padding:8px;" class="row sm:items-center">
                                 <p style="font-size: 20; padding:5px;"><a class="font-weight-bold">Price: </a> </p>
-                                @if ($currency === 'robux')<strong style="position:relative;left:5px;color:#0875ad">R$</strong>@else<x-moneyicon style="position:relative; left:5px;"></x-moneyicon>@endif
-                                <p style="position:relative; left:4px;"> <?php echo number_format((int) $price); ?> </p>
+                                @if ((int) $price === 0)
+                                    <strong style="position:relative;left:5px;color:#159c68">Free</strong>
+                                @else
+                                    @if ($currency === 'robux')<strong style="position:relative;left:5px;color:#0875ad">R$</strong>@else<x-moneyicon style="position:relative; left:5px;"></x-moneyicon>@endif
+                                    <p style="position:relative; left:4px;"> <?php echo number_format((int) $price); ?> </p>
+                                @endif
                                 @if (!empty($oldPrice))<small style="text-decoration:line-through;color:#888;margin-left:8px">Was {{ number_format((int) $oldPrice) }}</small>@endif
                                 @if ($limited)<span class="badge badge-danger ml-2">Limited</span>@endif
                             </div>
@@ -63,7 +67,7 @@
                                 <input type="hidden" id="itemid" name="itemid" value="{{ $itemid }}">
 
                                 <button type="submit" class="btn btn-success">
-                                    Buy
+                                    {{ (int) $price === 0 ? 'Get Free' : 'Buy' }}
                                 </button>
                             </form>
                             @elseif ($balance < $price)
