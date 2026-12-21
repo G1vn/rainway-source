@@ -216,7 +216,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#c5a078;fon
           ? bodyMesh.material
           : [bodyMesh.material];
         const greyHeadMaterial=new THREE.MeshBasicMaterial({
-          color:0x9b9b9b,
+          color:0x808080,
           side:THREE.DoubleSide,
           transparent:false,
           opacity:1,
