@@ -283,8 +283,8 @@
                         </div>
                         <div class="rw-admin-field">
                             <label for="rw-item-asset">Roblox asset ID</label>
-                            <input id="rw-item-asset" type="number" name="asset_id" min="1" step="1" required value="{{ old('asset_id') }}" placeholder="123456789">
-                            <span class="rw-admin-field-hint">Enter the official Roblox asset ID. The avatar renderer uses this ID when the item is equipped.</span>
+                            <input id="rw-item-asset" type="text" name="asset_id" inputmode="numeric" pattern="[0-9]{1,20}" maxlength="20" autocomplete="off" spellcheck="false" required value="{{ old('asset_id') }}" placeholder="Paste Roblox asset ID here">
+                            <span class="rw-admin-field-hint">Paste the official Roblox asset ID here. Large numeric IDs are supported.</span>
                         </div>
                         <div class="rw-admin-field">
                             <label for="rw-item-copies">Limited copies</label>
