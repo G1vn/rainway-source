@@ -511,6 +511,89 @@ Route::get('/api/ronix-palhair-texture', function () {
     }
 })->middleware(['auth', 'verified', 'throttle:60,1'])->name('ronix.palhair-texture');
 
+/*
+ * Retrieve the original Roblox asset bytes for an item the signed-in user
+ * currently wears. The Open Cloud key remains server-side; clients never see it.
+ * This endpoint retrieves source bytes only. The avatar viewer must still decode
+ * the Roblox model/mesh format before it can render the asset.
+ */
+Route::get('/api/ronix/roblox-assets/{assetId}', function ($assetId) {
+    abort_unless(preg_match('/^[1-9][0-9]{0,19}$/', (string) $assetId), 404);
+
+    $isWearing = DB::table('owneditems')
+        ->where('user', Auth::id())
+        ->where('robloxid', (string) $assetId)
+        ->where('wearing', 1)
+        ->where('type', '!=', 'bundle')
+        ->exists();
+
+    abort_unless($isWearing, 403, 'You can only request assets currently worn by your account.');
+
+    $apiKey = trim((string) config('services.roblox.asset_delivery_api_key', ''));
+    if ($apiKey === '') {
+        return response()->json([
+            'message' => 'RONIX Roblox asset access is not configured on the server yet.',
+        ], 503);
+    }
+
+    try {
+        $locationResponse = Http::withHeaders([
+            'x-api-key' => $apiKey,
+        ])->acceptJson()->timeout(20)->get(
+            'https://apis.roblox.com/asset-delivery-api/v1/assetId/' . rawurlencode((string) $assetId)
+        );
+
+        if (!$locationResponse->successful()) {
+            if ($locationResponse->status() === 404) {
+                return response()->json(['message' => 'Roblox could not find that asset.'], 404);
+            }
+
+            report(new RuntimeException(
+                'Roblox Asset Delivery returned HTTP ' . $locationResponse->status() . ' for asset ' . $assetId
+            ));
+
+            return response()->json([
+                'message' => in_array($locationResponse->status(), [401, 403], true)
+                    ? 'The configured Roblox key is not authorized to retrieve this asset.'
+                    : 'Roblox could not provide the original asset file right now.',
+            ], 502);
+        }
+
+        $downloadUrl = data_get($locationResponse->json(), 'location');
+        $downloadHost = is_string($downloadUrl) ? parse_url($downloadUrl, PHP_URL_HOST) : null;
+        $downloadScheme = is_string($downloadUrl) ? parse_url($downloadUrl, PHP_URL_SCHEME) : null;
+
+        // Only follow Roblox's HTTPS CDN URLs; never allow a caller-controlled URL.
+        if (
+            !is_string($downloadUrl) ||
+            $downloadScheme !== 'https' ||
+            !is_string($downloadHost) ||
+            !preg_match('/(^|\\.)rbxcdn\\.com$/i', $downloadHost)
+        ) {
+            report(new RuntimeException('Roblox Asset Delivery returned an unexpected asset URL.'));
+            return response()->json(['message' => 'Roblox returned an invalid asset download location.'], 502);
+        }
+
+        $assetResponse = Http::timeout(30)->get($downloadUrl);
+        if (!$assetResponse->successful()) {
+            report(new RuntimeException(
+                'Roblox CDN returned HTTP ' . $assetResponse->status() . ' for asset ' . $assetId
+            ));
+            return response()->json(['message' => 'The original Roblox asset file could not be downloaded.'], 502);
+        }
+
+        return response($assetResponse->body(), 200, [
+            'Content-Type' => 'application/octet-stream',
+            'Cache-Control' => 'private, no-store',
+            'X-Content-Type-Options' => 'nosniff',
+            'X-Ronix-Roblox-Asset-Id' => (string) $assetId,
+        ]);
+    } catch (Throwable $exception) {
+        report($exception);
+        return response()->json(['message' => 'RONIX could not reach Roblox Asset Delivery.'], 502);
+    }
+})->whereNumber('assetId')->middleware(['auth', 'verified', 'throttle:30,1'])->name('roblox.item-asset');
+
 Route::get('/avatar3d', function () {
     $user = Auth::user();
     $wornItems = DB::table('owneditems')
