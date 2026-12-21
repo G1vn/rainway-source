@@ -21,11 +21,14 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#c5a078;fon
 .preview-action.mode{right:10px;font-size:16px}
 .preview-action svg{width:21px;height:21px;fill:#222}
 #viewer-error{position:absolute;z-index:5;left:10px;right:10px;top:48%;transform:translateY(-50%);padding:10px;background:#fff;color:#333;text-align:center;font-size:12px}
+ #asset-status{display:none;position:absolute;left:10px;bottom:56px;z-index:5;max-width:calc(100% - 70px);padding:6px 9px;border-radius:4px;background:rgba(255,255,255,.94);color:#344054;font-size:10px;line-height:1.4;box-shadow:0 1px 3px #0002;pointer-events:none}
+ #asset-status[data-state="error"]{color:#9b1c1c}
 </style>
 </head>
 <body>
 <div class="preview-card">
   <div id="wrap" aria-label="RONIX classic avatar preview"></div>
+  <div id="asset-status" aria-live="polite"></div>
   <div class="rig-switch" aria-label="Avatar rig">
     <button type="button" class="active" aria-pressed="true">R6</button>
     <button type="button" disabled aria-pressed="false" title="The R15 model is not available yet">R15</button>
@@ -37,6 +40,13 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#c5a078;fon
 <script>
 (function(){
   const wrap=document.getElementById('wrap');
+  const assetStatus=document.getElementById('asset-status');
+  const setAssetStatus=(message,isError=false)=>{
+    if(!assetStatus)return;
+    assetStatus.textContent=message;
+    assetStatus.dataset.state=isError?'error':'ok';
+    assetStatus.style.display='block';
+  };
   const fail=(message)=>{const box=document.createElement('div');box.id='viewer-error';box.textContent=message;wrap.appendChild(box);};
   if(!window.THREE||!THREE.GLTFLoader){fail('The 3D viewer could not load. Please refresh.');return;}
 
@@ -189,7 +199,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#c5a078;fon
       throw new Error('The original Roblox mesh has an invalid face count.');
     }
 
-    const data=lines.slice(2).join('\\n');
+    const data=lines.slice(2).join('');
     const vectors=[];
     const vectorPattern=/\[([^\]]+)\]/g;
     let match;
@@ -217,7 +227,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#c5a078;fon
       const uv=vectors[vertex*3+2];
       const p=vertex*3,u=vertex*2;
       // FileMesh v1.00 positions are stored at twice their intended size.
-      const positionScale=version==='version 1.00'?.5:1;
+      const positionScale=version==='version 1.00' ? 0.5 : 1.0;
       positions[p]=position[0]*positionScale;
       positions[p+1]=position[1]*positionScale;
       positions[p+2]=position[2]*positionScale;
@@ -303,9 +313,11 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#c5a078;fon
         originalMesh.name='OriginalRobloxFileMesh_'+meshId;
         originalMesh.scale.set(baseScale*meshScale.x,baseScale*meshScale.y,baseScale*meshScale.z);
         handle.add(originalMesh);
+        setAssetStatus('Original Roblox hat loaded.');
       },undefined,function(){
         URL.revokeObjectURL(textureUrl);
         console.warn('RONIX could not decode the original Roblox accessory texture '+textureId+'.');
+        setAssetStatus('Original Roblox hat texture could not be displayed.',true);
       });
 
       const placement=meshInstance.placement_properties||{};
@@ -332,11 +344,13 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#c5a078;fon
       avatar.add(anchor);
       headAccessoryTargets.push(anchor);
     }catch(error){
+      setAssetStatus('Original Roblox hat could not load: '+error.message,true);
       console.warn('RONIX could not load original Roblox hat '+parentId+':',error);
     }
   }
 
   function loadWornRobloxHats(headBounds){
+    if(wearableRobloxHats.length>0)setAssetStatus('Loading original Roblox hat…');
     wearableRobloxHats.slice(0,5).forEach((item,index)=>{
       loadRobloxFileMeshHat(item,headBounds,index);
     });
