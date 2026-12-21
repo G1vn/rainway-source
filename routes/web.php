@@ -726,6 +726,28 @@ Route::get('/api/ronix/roblox-assets/{assetId}', function ($assetId) {
                     if ($textureId !== null) $instance['texture_id'] = $textureId;
                     if ($meshType !== null) $instance['mesh_type'] = $meshType;
 
+                    // Extract only attachment and mesh placement properties needed
+                    // for exact avatar alignment. Do not expose arbitrary model XML.
+                    if (in_array($className, ['Part', 'MeshPart', 'SpecialMesh', 'Attachment'], true)) {
+                        $selectedProperties = [];
+                        foreach (['CFrame', 'Size', 'Scale', 'Offset', 'AttachmentPoint'] as $selectedName) {
+                            $selectedPattern = '/<([A-Za-z0-9_]+)\\b(?=[^>]*\\bname="' .
+                                preg_quote($selectedName, '/') .
+                                '")[^>]*>(.*?)<\\/\\1>/s';
+
+                            if (preg_match($selectedPattern, $properties, $selectedMatch)) {
+                                $selectedValue = trim(preg_replace('/\\s+/', ' ', strip_tags($selectedMatch[2])));
+                                if ($selectedValue !== '') {
+                                    $selectedProperties[$selectedName] = mb_substr($selectedValue, 0, 320);
+                                }
+                            }
+                        }
+
+                        if (!empty($selectedProperties)) {
+                            $instance['placement_properties'] = $selectedProperties;
+                        }
+                    }
+
                     $instances[] = $instance;
                 }
             } elseif (strncmp($assetBytes, 'version ', 8) === 0 || preg_match('/^version [0-9]/', $headerText)) {
