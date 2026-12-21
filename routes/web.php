@@ -540,8 +540,21 @@ Route::get('/api/ronix/roblox-assets/{assetId}', function ($assetId) {
     $apiKey = is_string($apiKeyValue) ? trim($apiKeyValue) : '';
 
     if ($apiKey === '') {
+        // Safe troubleshooting: report only whether each source is populated.
+        // Never include or log the secret itself in an HTTP response.
         return response()->json([
             'message' => 'RONIX Roblox asset access is not configured on the server yet.',
+            'diagnostics' => [
+                'render_runtime_detected' => (getenv('RENDER') ?: '') === 'true',
+                'laravel_config_has_key' => is_string(config('services.roblox.asset_delivery_api_key', null))
+                    && trim((string) config('services.roblox.asset_delivery_api_key', '')) !== '',
+                'getenv_has_key' => is_string(getenv('ROBLOX_ASSET_DELIVERY_API_KEY'))
+                    && trim((string) getenv('ROBLOX_ASSET_DELIVERY_API_KEY')) !== '',
+                'server_has_key' => isset($_SERVER['ROBLOX_ASSET_DELIVERY_API_KEY'])
+                    && trim((string) $_SERVER['ROBLOX_ASSET_DELIVERY_API_KEY']) !== '',
+                'env_has_key' => isset($_ENV['ROBLOX_ASSET_DELIVERY_API_KEY'])
+                    && trim((string) $_ENV['ROBLOX_ASSET_DELIVERY_API_KEY']) !== '',
+            ],
         ], 503);
     }
 
