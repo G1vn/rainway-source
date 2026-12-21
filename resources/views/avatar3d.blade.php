@@ -291,7 +291,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#c5a078;fon
     ctx.fillRect(0,0,96,128);
 
     ctx.save();
-    ctx.globalAlpha=innerLayer?.88:.82;
+    ctx.globalAlpha=innerLayer ? 0.88 : 0.82;
     ctx.beginPath();
     if(innerLayer){
       ctx.moveTo(48,120);
@@ -305,7 +305,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#c5a078;fon
       ctx.bezierCurveTo(91,48,93,92,48,124);
     }
     ctx.closePath();
-    const flameGradient=ctx.createLinearGradient(48,innerLayer?35:8,48,124);
+    const flameGradient=ctx.createLinearGradient(48,innerLayer ? 35 : 8,48,124);
     flameGradient.addColorStop(0,rgba(0));
     flameGradient.addColorStop(.32,rgba(.8));
     flameGradient.addColorStop(1,rgba(1));
@@ -356,17 +356,17 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#c5a078;fon
           color:0xffffff
         });
         const sprite=new THREE.Sprite(material);
-        const phase=(i/count+(inner?.19:0))%1;
-        const width=fireSize*(inner?.12:.25)*(0.82+(i%4)*.08);
-        const height=fireSize*(inner?.43:.78)*(0.86+(i%3)*.1);
+        const phase=(i/count+(inner ? 0.19 : 0))%1;
+        const width=fireSize*(inner ? 0.12 : 0.25)*(0.82+(i%4)*0.08);
+        const height=fireSize*(inner ? 0.43 : 0.78)*(0.86+(i%3)*0.1);
         sprite.scale.set(width,height,1);
         handle.add(sprite);
         particles.push({
           sprite,phase,width,height,
-          duration:inner?1.18:.78,
+          duration:inner ? 1.18 : 0.78,
           drift:(i%2===0?1:-1)*spread*(.5+(i%3)*.18),
           depth:(i%3-1)*spread*.35,
-          maxOpacity:inner?.68:.78
+          maxOpacity:inner ? 0.68 : 0.78
         });
       }
     };
