@@ -520,14 +520,31 @@ Route::get('/api/ronix-palhair-texture', function () {
 Route::get('/api/ronix/roblox-assets/{assetId}', function ($assetId) {
     abort_unless(preg_match('/^[1-9][0-9]{0,19}$/', (string) $assetId), 404);
 
-    $isWearing = DB::table('owneditems')
-        ->where('user', Auth::id())
-        ->where('robloxid', (string) $assetId)
-        ->where('wearing', 1)
-        ->where('type', '!=', 'bundle')
-        ->exists();
+    $parentId = trim((string) request()->query('parent', ''));
+    if ($parentId !== '') {
+        abort_unless(
+            preg_match('/^[1-9][0-9]{0,19}$/', $parentId) && $parentId !== (string) $assetId,
+            404
+        );
 
-    abort_unless($isWearing, 403, 'You can only request assets currently worn by your account.');
+        $isParentWearing = DB::table('owneditems')
+            ->where('user', Auth::id())
+            ->where('robloxid', $parentId)
+            ->where('wearing', 1)
+            ->where('type', '!=', 'bundle')
+            ->exists();
+
+        abort_unless($isParentWearing, 403, 'The parent accessory must be worn by your account.');
+    } else {
+        $isWearing = DB::table('owneditems')
+            ->where('user', Auth::id())
+            ->where('robloxid', (string) $assetId)
+            ->where('wearing', 1)
+            ->where('type', '!=', 'bundle')
+            ->exists();
+
+        abort_unless($isWearing, 403, 'You can only request assets currently worn by your account.');
+    }
 
     // Prefer Laravel's cached service config, then fall back to the process
     // environment in case the hosting platform injects variables after config cache.
@@ -559,6 +576,49 @@ Route::get('/api/ronix/roblox-assets/{assetId}', function ($assetId) {
     }
 
     try {
+        if ($parentId !== '') {
+            // A component ID is allowed only when the currently worn parent
+            // accessory XML explicitly references that exact component ID.
+            $parentLocationResponse = Http::withHeaders([
+                'x-api-key' => $apiKey,
+            ])->acceptJson()->timeout(20)->get(
+                'https://apis.roblox.com/asset-delivery-api/v1/assetId/' . rawurlencode($parentId)
+            );
+
+            if (!$parentLocationResponse->successful()) {
+                report(new RuntimeException(
+                    'Roblox Asset Delivery could not verify parent asset ' . $parentId .
+                    ' (HTTP ' . $parentLocationResponse->status() . ').'
+                ));
+                return response()->json(['message' => 'RONIX could not verify the parent accessory.'], 502);
+            }
+
+            $parentUrl = data_get($parentLocationResponse->json(), 'location');
+            $parentHost = is_string($parentUrl) ? parse_url($parentUrl, PHP_URL_HOST) : null;
+            $parentScheme = is_string($parentUrl) ? parse_url($parentUrl, PHP_URL_SCHEME) : null;
+            if (
+                !is_string($parentUrl) ||
+                $parentScheme !== 'https' ||
+                !is_string($parentHost) ||
+                !preg_match('/(^|\\.)rbxcdn\\.com$/i', $parentHost)
+            ) {
+                return response()->json(['message' => 'Roblox returned an invalid parent asset location.'], 502);
+            }
+
+            $parentDownload = Http::timeout(30)->get($parentUrl);
+            if (!$parentDownload->successful()) {
+                return response()->json(['message' => 'RONIX could not download the parent accessory metadata.'], 502);
+            }
+
+            $componentPattern = '/(?:\\?|&amp;|&)id=' . preg_quote((string) $assetId, '/') . '(?:[^0-9]|$)/i';
+            if (!preg_match('/^\\s*<roblox\\b/i', $parentDownload->body()) ||
+                !preg_match($componentPattern, $parentDownload->body())) {
+                return response()->json([
+                    'message' => 'That asset ID is not referenced by the equipped parent accessory.',
+                ], 403);
+            }
+        }
+
         $locationResponse = Http::withHeaders([
             'x-api-key' => $apiKey,
         ])->acceptJson()->timeout(20)->get(
