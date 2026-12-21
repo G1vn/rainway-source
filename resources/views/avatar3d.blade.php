@@ -305,6 +305,8 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#c5a078;fon
         texture.needsUpdate=true;
         const material=new THREE.MeshStandardMaterial({
           map:texture,
+          transparent:true,
+          alphaTest:0.02,
           metalness:0,
           roughness:1,
           side:THREE.DoubleSide
