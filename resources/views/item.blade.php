@@ -155,6 +155,13 @@
                                         <select value="hat" onchange="showFieldset(value)" required="true" name="type" id="type" class="form-control" placeholder="" aria-label="type" aria-describedby="basic-addon1">
                                             <option value="hat">Hat</option>
                                             <option value="face">Face</option>
+                                            <option value="bundle">Bundle</option>
+                                            <option value="head">Heads</option>
+                                            <option value="torso">Torso</option>
+                                            <option value="right-leg">Right Leg</option>
+                                            <option value="left-leg">Left Leg</option>
+                                            <option value="right-arm">Right Arm</option>
+                                            <option value="left-arm">Left Arm</option>
                                             <option value="shirt">Shirt</option>
                                             <option value="t-shirt">T-Shirt</option>
                                             <option value="pants">Pants</option>
