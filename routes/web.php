@@ -1074,75 +1074,139 @@ Route::post('/admin/users/{user}/robux/set', function (\Illuminate\Http\Request 
     return back()->with('admin_notice', 'Set the selected user Robux balance to ' . number_format((int) $validated['balance']) . '.');
 })->middleware(['auth', 'verified'])->name('admin.users.robux.set');
 
-Route::post('/admin/catalog-items', function (\Illuminate\Http\Request $request) {
+Route::post('/admin/catalog-items', function (\\Illuminate\\Http\\Request $request) {
     ronixRequireAdminKey();
     $validated = $request->validate([
-        'name' => 'required|string|max:60',
+        // Bundle names and descriptions are read from Roblox; regular assets use the admin-entered name.
+        'name' => 'nullable|string|max:60',
         'type' => 'required|in:hat,face,bundle,head,torso,right-leg,left-leg,right-arm,left-arm,shirt,t-shirt,pants',
         'price' => 'required|integer|min:0|max:2147483647',
         'old_price' => 'nullable|integer|min:0|max:2147483647',
         'limited' => 'nullable|boolean',
         'copies' => 'nullable|integer|min:1|max:1000000',
         'description' => 'nullable|string|max:220',
-        // Roblox asset IDs are stored as strings in the catalog table.
-        // Keep them as strings so large IDs are not truncated by PHP integer casts.
         'asset_id' => ['required', 'string', 'max:20', 'regex:/^[0-9]+$/'],
     ]);
+
     $assetId = ltrim(trim((string) $validated['asset_id']), '0');
     if ($assetId === '') {
-        return back()->withErrors(['asset_id' => 'Enter a valid Roblox asset ID.'])->withInput();
+        return back()->withErrors(['asset_id' => 'Enter a valid Roblox asset or bundle ID.'])->withInput();
     }
     if (DB::table('shop')->where('robloxid', (string) $assetId)->exists()) {
-        return back()->withErrors(['asset_id' => 'That Roblox asset ID is already in the catalog.'])->withInput();
+        return back()->withErrors(['asset_id' => 'That Roblox ID is already in the catalog.'])->withInput();
     }
-    // Store the Roblox thumbnail URL, not raw image bytes in the VARCHAR column.
-    $thumbnail = null;
-    try {
-        for ($attempt = 0; $attempt < 3 && !$thumbnail; $attempt++) {
-            $thumbnailLookup = Http::timeout(12)->get('https://thumbnails.roblox.com/v1/assets', [
-                'assetIds' => (string) $assetId,
-                'returnPolicy' => 'PlaceHolder',
-                'size' => '150x150',
-                'format' => 'Png',
-                'isCircular' => 'false',
-            ]);
 
-            if ($thumbnailLookup->successful()) {
-                $candidate = data_get($thumbnailLookup->json(), 'data.0.imageUrl');
-                if (is_string($candidate) && filter_var($candidate, FILTER_VALIDATE_URL)) {
-                    $thumbnail = $candidate;
+    $name = trim((string) ($validated['name'] ?? ''));
+    $description = trim((string) ($validated['description'] ?? ''));
+    $price = (int) $validated['price'];
+    $thumbnail = null;
+
+    if ($validated['type'] === 'bundle') {
+        // Bundle IDs use Roblox's bundle details and bundle thumbnail APIs, not asset endpoints.
+        try {
+            $bundleResponse = Http::timeout(15)->get('https://catalog.roblox.com/v1/bundles/' . rawurlencode($assetId) . '/details');
+            $bundle = $bundleResponse->successful() ? $bundleResponse->json() : null;
+
+            if (!is_array($bundle) || (string) ($bundle['id'] ?? '') !== (string) $assetId) {
+                return back()->withErrors(['asset_id' => 'Roblox did not return a valid bundle for that ID.'])->withInput();
+            }
+
+            $officialName = trim((string) ($bundle['name'] ?? ''));
+            if ($officialName === '') {
+                return back()->withErrors(['asset_id' => 'Roblox returned bundle details without a name.'])->withInput();
+            }
+            $name = $officialName;
+            $officialDescription = trim((string) ($bundle['description'] ?? ''));
+            if ($officialDescription !== '') {
+                $description = $officialDescription;
+            }
+
+            // Headless Horseman (bundle 201) is free in RONIX as requested.
+            // Roblox currently lists the original bundle as off sale; this is a RONIX catalog price only.
+            if ((string) $assetId === '201') {
+                $price = 0;
+            }
+
+            for ($attempt = 0; $attempt < 3 && !$thumbnail; $attempt++) {
+                $thumbnailLookup = Http::timeout(12)->get('https://thumbnails.roblox.com/v1/bundles/thumbnails', [
+                    'bundleIds' => (string) $assetId,
+                    'size' => '150x150',
+                    'format' => 'Png',
+                    'isCircular' => 'false',
+                ]);
+
+                if ($thumbnailLookup->successful()) {
+                    $candidate = data_get($thumbnailLookup->json(), 'data.0.imageUrl');
+                    if (is_string($candidate) && filter_var($candidate, FILTER_VALIDATE_URL)) {
+                        $thumbnail = $candidate;
+                    }
+                }
+                if (!$thumbnail && $attempt < 2) {
+                    usleep(500000);
                 }
             }
-
-            if (!$thumbnail && $attempt < 2) {
-                usleep(500000);
-            }
+        } catch (Throwable $exception) {
+            report($exception);
         }
-    } catch (Throwable $exception) {
-        report($exception);
+    } else {
+        if ($name === '') {
+            return back()->withErrors(['name' => 'Enter a name for this catalog item.'])->withInput();
+        }
+
+        try {
+            for ($attempt = 0; $attempt < 3 && !$thumbnail; $attempt++) {
+                $thumbnailLookup = Http::timeout(12)->get('https://thumbnails.roblox.com/v1/assets', [
+                    'assetIds' => (string) $assetId,
+                    'returnPolicy' => 'PlaceHolder',
+                    'size' => '150x150',
+                    'format' => 'Png',
+                    'isCircular' => 'false',
+                ]);
+
+                if ($thumbnailLookup->successful()) {
+                    $candidate = data_get($thumbnailLookup->json(), 'data.0.imageUrl');
+                    if (is_string($candidate) && filter_var($candidate, FILTER_VALIDATE_URL)) {
+                        $thumbnail = $candidate;
+                    }
+                }
+                if (!$thumbnail && $attempt < 2) {
+                    usleep(500000);
+                }
+            }
+        } catch (Throwable $exception) {
+            report($exception);
+        }
     }
 
     if (!$thumbnail) {
-        return back()->withErrors(['asset_id' => 'Roblox has not returned a thumbnail for this asset yet. Check the asset ID or try again in a moment.'])->withInput();
+        return back()->withErrors([
+            'asset_id' => $validated['type'] === 'bundle'
+                ? 'Roblox returned the bundle details, but its bundle thumbnail is not ready. Try again later.'
+                : 'Roblox has not returned a thumbnail for this asset yet. Check the asset ID or try again in a moment.',
+        ])->withInput();
     }
+
     DB::table('shop')->insert([
-        'name' => trim($validated['name']),
-        'price' => (int) $validated['price'],
+        'name' => $name,
+        'price' => $price,
         'thumbnail' => $thumbnail,
         'type' => $validated['type'],
-        'description' => trim($validated['description'] ?? ''),
+        'description' => $description,
         'creator' => Auth::id(),
         'robloxid' => (string) $assetId,
         'onsale' => 1,
         'category' => null,
-        'old_price' => isset($validated['old_price']) && $validated['old_price'] !== '' ? (int) $validated['old_price'] : null,
-        'limited' => (bool) ($validated['limited'] ?? false),
-        'copies_total' => !empty($validated['limited']) ? (int) ($validated['copies'] ?? 1) : null,
-        'copies_remaining' => !empty($validated['limited']) ? (int) ($validated['copies'] ?? 1) : null,
+        'old_price' => (string) $assetId === '201' ? null : (isset($validated['old_price']) && $validated['old_price'] !== '' ? (int) $validated['old_price'] : null),
+        'limited' => (string) $assetId === '201' ? false : (bool) ($validated['limited'] ?? false),
+        'copies_total' => (string) $assetId === '201' ? null : (!empty($validated['limited']) ? (int) ($validated['copies'] ?? 1) : null),
+        'copies_remaining' => (string) $assetId === '201' ? null : (!empty($validated['limited']) ? (int) ($validated['copies'] ?? 1) : null),
         'currency' => 'robux',
         'published_at' => now(),
     ]);
-    return redirect('/adminpanel')->with('admin_notice', 'Catalog item added and listed for Robux.');
+
+    return redirect('/adminpanel')->with('admin_notice', (string) $assetId === '201'
+        ? 'Headless Horseman was added to the catalog for free.'
+        : 'Catalog item added and listed for Robux.');
 })->middleware(['auth', 'verified'])->name('admin.catalog-items.store');
 
 
