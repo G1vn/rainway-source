@@ -8,9 +8,6 @@
         
     
     <div class="py-12">
-        @if (session('avatar_notice'))
-            <div class="alert alert-success" role="status">{{ session('avatar_notice') }}</div>
-        @endif
         @if (session('avatar_error'))
             <div class="alert alert-danger" role="alert">{{ session('avatar_error') }}</div>
         @endif
@@ -100,29 +97,26 @@
                             $inventoryQuery->where('itemname', 'LIKE', '%' . $searchQuery . '%');
                         }
 
-                        $items = $inventoryQuery->orderBy('itemname')->paginate(3);
+                        $items = $inventoryQuery->orderBy('itemname')->paginate(20);
                         $items->appends(request()->query());
                     ?>
 
-                        @if (!empty($items))
-                        
+                        @if ($items->isNotEmpty())
                         {{-- Pagination --}}
                         <div class="d-flex justify-content-center" style="margin-top:25px;">
                             {!! $items->onEachSide(2)->links() !!}
                         </div>
-                        <div class="container">
-                        <div class="mt-3">
+                        <div class="avatar-inventory-grid">
                             @foreach($items as $data)
-                            <div class="container-fluid col d-flex justify-content">
-                                <div class="row">
-                                    <?php
-                                        $itemid = $data->itemid;
-                                        $thumbnail = DB::table('shop')->where('itemid', $itemid)->value('thumbnail');
-                                        $wearing = DB::table('owneditems')->where('user', $userid)->where('itemid', $itemid)->value('wearing');
-                                    ?>
-                                    <div class="card {{ ((int) $wearing === 1) ? 'avatar-item-wearing' : '' }}" style="width: 10rem; height: 20rem; position:relative;">
-
-                                    <a href="/item?id={{ $data->itemid }}"> <img class="card-img-top" src="<?php echo $thumbnail; ?>"> </a>
+                                <?php
+                                    $itemid = $data->itemid;
+                                    $thumbnail = DB::table('shop')->where('itemid', $itemid)->value('thumbnail');
+                                    $wearing = DB::table('owneditems')->where('user', $userid)->where('itemid', $itemid)->value('wearing');
+                                ?>
+                                <div class="card avatar-inventory-card {{ ((int) $wearing === 1) ? 'avatar-item-wearing' : '' }}">
+                                    <a href="/item?id={{ $data->itemid }}">
+                                        <img class="card-img-top" src="<?php echo $thumbnail; ?>" alt="{{ $data->itemname }}">
+                                    </a>
                                     <form class="avatar-item-toggle-form" action="/wearitem" method="POST">
                                         {{ csrf_field() }}
                                         <input type="hidden" name="id" value="{{ $data->itemid }}">
@@ -133,12 +127,12 @@
                                     </form>
                                     @if ((int) $wearing === 1)<span class="avatar-wearing-corner" aria-label="Equipped"></span>@endif
                                     <div class="card-body">
-                                        <a href="/item?id={{ $data->itemid }}"> <h5 class="card-title font-weight-bold">{{ $data->itemname }}</h5> </a>
+                                        <a href="/item?id={{ $data->itemid }}">
+                                            <h5 class="card-title font-weight-bold">{{ $data->itemname }}</h5>
+                                        </a>
+                                    </div>
                                 </div>
-                            </div>
                             @endforeach
-                            </div>
-                        </div>
                         </div>
                         @else
                             <div class="py-12">
@@ -156,6 +150,39 @@
             </div>
 
 <style>
+.avatar-inventory-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 16px;
+    align-items: stretch;
+    margin-top: 18px;
+}
+.avatar-inventory-card {
+    position: relative;
+    width: 100%;
+    min-width: 0;
+    height: 19rem;
+    overflow: hidden;
+}
+.avatar-inventory-card .card-img-top {
+    display: block;
+    width: 100%;
+    height: 150px;
+    object-fit: contain;
+}
+.avatar-inventory-card .card-body {
+    min-width: 0;
+    padding: 12px;
+}
+.avatar-inventory-card .card-title {
+    overflow-wrap: anywhere;
+}
+@media (max-width: 1100px) {
+    .avatar-inventory-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (max-width: 760px) {
+    .avatar-inventory-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+}
 .btn-square-sm {
 width: 50px !important;
 max-width: 100% !important;
