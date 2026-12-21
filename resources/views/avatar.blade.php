@@ -161,7 +161,7 @@
     position: relative;
     width: 100%;
     min-width: 0;
-    height: 19rem;
+    height: 14rem;
     overflow: hidden;
 }
 .avatar-inventory-card .card-img-top {
