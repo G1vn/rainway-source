@@ -1227,7 +1227,7 @@ Route::post('/wearitem', function (\Illuminate\Http\Request $request) {
         return redirect()->route('avatar')->with('avatar_error', 'You have reached the wearing limit for this item type.');
     }
 
-    return redirect()->route('avatar')->with('avatar_notice', 'Your equipped items have been updated.');
+    return redirect()->route('avatar');
 })->middleware(['auth', 'verified'])->name('wearitem');
 
 
