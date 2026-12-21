@@ -1084,9 +1084,14 @@ Route::post('/admin/catalog-items', function (\Illuminate\Http\Request $request)
         'limited' => 'nullable|boolean',
         'copies' => 'nullable|integer|min:1|max:1000000',
         'description' => 'nullable|string|max:220',
-        'asset_id' => 'required|integer|min:1|max:2147483647',
+        // Roblox asset IDs are stored as strings in the catalog table.
+        // Keep them as strings so large IDs are not truncated by PHP integer casts.
+        'asset_id' => ['required', 'string', 'max:20', 'regex:/^[0-9]+$/'],
     ]);
-    $assetId = (int) $validated['asset_id'];
+    $assetId = ltrim(trim((string) $validated['asset_id']), '0');
+    if ($assetId === '') {
+        return back()->withErrors(['asset_id' => 'Enter a valid Roblox asset ID.'])->withInput();
+    }
     if (DB::table('shop')->where('robloxid', (string) $assetId)->exists()) {
         return back()->withErrors(['asset_id' => 'That Roblox asset ID is already in the catalog.'])->withInput();
     }
