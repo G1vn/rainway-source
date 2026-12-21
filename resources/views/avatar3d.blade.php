@@ -70,6 +70,8 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#c5a078;fon
   const avatar=new THREE.Group();scene.add(avatar);
   const loader=new THREE.GLTFLoader();
   let baseScale=1,headTargets=[],headAccessoryTargets=[],currentHeadScale=1;
+  const fireSystems=[];
+  const fireClock=new THREE.Clock();
   const modelUrl=female?'/models/ronixgirl.glb':'/models/ronixboy.glb';
   const wornItems=@json($wornItems);
   const wearableRobloxHats=Array.isArray(wornItems)?wornItems.filter(item=>{
@@ -262,6 +264,141 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#c5a078;fon
     return inspect?response.json():response;
   }
 
+  function robloxColorFromPacked(value,fallback){
+    const packed=Number(value);
+    if(!Number.isFinite(packed)||packed<0)return new THREE.Color(fallback);
+    const red=(packed>>>16)&255;
+    const green=(packed>>>8)&255;
+    const blue=packed&255;
+    return new THREE.Color(red/255,green/255,blue/255);
+  }
+
+  function makeFireParticleTexture(color,innerLayer){
+    const canvas=document.createElement('canvas');
+    canvas.width=96;canvas.height=128;
+    const ctx=canvas.getContext('2d');
+    if(!ctx)return null;
+
+    const red=Math.round(color.r*255);
+    const green=Math.round(color.g*255);
+    const blue=Math.round(color.b*255);
+    const rgba=alpha=>'rgba('+red+','+green+','+blue+','+alpha+')';
+
+    const glow=ctx.createRadialGradient(48,94,3,48,80,48);
+    glow.addColorStop(0,rgba(.52));
+    glow.addColorStop(1,rgba(0));
+    ctx.fillStyle=glow;
+    ctx.fillRect(0,0,96,128);
+
+    ctx.save();
+    ctx.globalAlpha=innerLayer?.88:.82;
+    ctx.beginPath();
+    if(innerLayer){
+      ctx.moveTo(48,120);
+      ctx.bezierCurveTo(25,99,33,67,48,41);
+      ctx.bezierCurveTo(49,56,61,65,58,81);
+      ctx.bezierCurveTo(75,66,73,101,48,120);
+    }else{
+      ctx.moveTo(48,124);
+      ctx.bezierCurveTo(10,98,19,56,43,16);
+      ctx.bezierCurveTo(40,43,65,42,65,5);
+      ctx.bezierCurveTo(91,48,93,92,48,124);
+    }
+    ctx.closePath();
+    const flameGradient=ctx.createLinearGradient(48,innerLayer?35:8,48,124);
+    flameGradient.addColorStop(0,rgba(0));
+    flameGradient.addColorStop(.32,rgba(.8));
+    flameGradient.addColorStop(1,rgba(1));
+    ctx.fillStyle=flameGradient;
+    ctx.fill();
+    ctx.restore();
+
+    const texture=new THREE.CanvasTexture(canvas);
+    texture.encoding=THREE.sRGBEncoding;
+    texture.needsUpdate=true;
+    return texture;
+  }
+
+  function addBrowserFireEffect(handle,fireInstance){
+    const properties=fireInstance&&fireInstance.placement_properties
+      ?fireInstance.placement_properties
+      :{};
+    const enabled=String(properties.Enabled??'true').toLowerCase()==='true';
+    if(!enabled)return;
+
+    const outerColor=robloxColorFromPacked(properties.Color,0xec8b46);
+    const innerColor=robloxColorFromPacked(properties.SecondaryColor,0x8b5037);
+    const rawSize=Number(properties.Size??5);
+    const rawHeat=Number(properties.Heat??9);
+    const rawTimeScale=Number(properties.TimeScale??1);
+    const sizeValue=Math.max(2,Math.min(30,Number.isFinite(rawSize)?rawSize:5));
+    const heatValue=Math.max(-25,Math.min(25,Number.isFinite(rawHeat)?rawHeat:9));
+    const timeScale=Math.max(0,Math.min(1,Number.isFinite(rawTimeScale)?rawTimeScale:1));
+    if(timeScale===0)return;
+
+    const outerTexture=makeFireParticleTexture(outerColor,false);
+    const innerTexture=makeFireParticleTexture(innerColor,true);
+    if(!outerTexture||!innerTexture)return;
+
+    const fireSize=sizeValue*baseScale;
+    const riseHeight=fireSize*(.48+Math.max(0,heatValue)/18);
+    const spread=fireSize*.11;
+    const particles=[];
+
+    const addParticles=(count,texture,inner)=>{
+      for(let i=0;i<count;i++){
+        const material=new THREE.SpriteMaterial({
+          map:texture,
+          transparent:true,
+          opacity:0,
+          depthWrite:false,
+          blending:THREE.AdditiveBlending,
+          color:0xffffff
+        });
+        const sprite=new THREE.Sprite(material);
+        const phase=(i/count+(inner?.19:0))%1;
+        const width=fireSize*(inner?.12:.25)*(0.82+(i%4)*.08);
+        const height=fireSize*(inner?.43:.78)*(0.86+(i%3)*.1);
+        sprite.scale.set(width,height,1);
+        handle.add(sprite);
+        particles.push({
+          sprite,phase,width,height,
+          duration:inner?1.18:.78,
+          drift:(i%2===0?1:-1)*spread*(.5+(i%3)*.18),
+          depth:(i%3-1)*spread*.35,
+          maxOpacity:inner?.68:.78
+        });
+      }
+    };
+
+    // The Roblox Fire class has a primary outer emitter and a smaller,
+    // longer-lived inner emitter. This is a browser-side visual equivalent.
+    addParticles(12,outerTexture,false);
+    addParticles(8,innerTexture,true);
+    fireSystems.push({particles,origin:new THREE.Vector3(0,0,0),riseHeight,spread,timeScale});
+  }
+
+  function updateFireSystems(elapsed){
+    fireSystems.forEach(system=>{
+      system.particles.forEach(particle=>{
+        const progress=(elapsed*system.timeScale/particle.duration+particle.phase)%1;
+        const fade=Math.sin(Math.PI*progress);
+        const sway=Math.sin(progress*6.28318+particle.phase*9);
+        particle.sprite.position.set(
+          system.origin.x+sway*system.spread*.42+particle.drift*progress,
+          system.origin.y+progress*system.riseHeight,
+          system.origin.z+particle.depth
+        );
+        particle.sprite.scale.set(
+          particle.width*(1-.24*progress),
+          particle.height*(.5+.5*progress),
+          1
+        );
+        particle.sprite.material.opacity=particle.maxOpacity*fade;
+      });
+    });
+  }
+
   async function loadRobloxFileMeshHat(item,headBounds,index){
     const parentId=String(item.robloxid||item.catalog_robloxid||'');
     if(!/^[1-9][0-9]*$/.test(parentId))return;
@@ -315,7 +452,13 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#c5a078;fon
         originalMesh.name='OriginalRobloxFileMesh_'+meshId;
         originalMesh.scale.set(baseScale*meshScale.x,baseScale*meshScale.y,baseScale*meshScale.z);
         handle.add(originalMesh);
-        setAssetStatus('Original Roblox hat loaded.');
+        const fireInstance=Array.isArray(metadata.instances)
+          ?metadata.instances.find(instance=>instance.class==='Fire')
+          :null;
+        addBrowserFireEffect(handle,fireInstance);
+        setAssetStatus(fireInstance
+          ?'Original Roblox hat + browser-rendered Fire effect loaded.'
+          :'Original Roblox hat loaded.');
       },undefined,function(){
         URL.revokeObjectURL(textureUrl);
         console.warn('RONIX could not decode the original Roblox accessory texture '+textureId+'.');
@@ -494,6 +637,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#c5a078;fon
   function render(){
     requestAnimationFrame(render);
     if(spin3D&&!dragging)avatar.rotation.y+=.002;
+    updateFireSystems(fireClock.getElapsedTime());
     renderer.render(scene,camera);
   }
   render();
