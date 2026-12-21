@@ -736,9 +736,38 @@ Route::get('/api/ronix/roblox-assets/{assetId}', function ($assetId) {
                                 '")[^>]*>(.*?)<\\/\\1>/s';
 
                             if (preg_match($selectedPattern, $properties, $selectedMatch)) {
-                                $selectedValue = trim(preg_replace('/\\s+/', ' ', strip_tags($selectedMatch[2])));
-                                if ($selectedValue !== '') {
-                                    $selectedProperties[$selectedName] = mb_substr($selectedValue, 0, 320);
+                                $selectedInner = $selectedMatch[2];
+                                $components = [];
+                                preg_match_all(
+                                    '/<([A-Za-z0-9_]+)\\b[^>]*>([^<>]*)<\\/\\1>/s',
+                                    $selectedInner,
+                                    $componentMatches,
+                                    PREG_SET_ORDER
+                                );
+
+                                foreach ($componentMatches as $componentMatch) {
+                                    $componentName = (string) $componentMatch[1];
+                                    $componentValue = trim(html_entity_decode(
+                                        strip_tags($componentMatch[2]),
+                                        ENT_QUOTES | ENT_XML1,
+                                        'UTF-8'
+                                    ));
+                                    if ($componentValue !== '' && count($components) < 16) {
+                                        $components[$componentName] = mb_substr($componentValue, 0, 48);
+                                    }
+                                }
+
+                                if (!empty($components)) {
+                                    $selectedProperties[$selectedName] = $components;
+                                } else {
+                                    $selectedValue = trim(html_entity_decode(
+                                        strip_tags($selectedInner),
+                                        ENT_QUOTES | ENT_XML1,
+                                        'UTF-8'
+                                    ));
+                                    if ($selectedValue !== '') {
+                                        $selectedProperties[$selectedName] = mb_substr($selectedValue, 0, 120);
+                                    }
                                 }
                             }
                         }
