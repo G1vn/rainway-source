@@ -758,7 +758,7 @@ Route::post('/createitem', function () {
     $query = DB::table('shop')->where('robloxid', $assetid)->value('name');
     $q = DB::table('shop')->where('name', $name)->value('name');
 
-    $supportedtypes = ['hat', 'face', 'shirt', 't-shirt', 'pants'];
+    $supportedtypes = ['hat', 'face', 'bundle', 'head', 'torso', 'right-leg', 'left-leg', 'right-arm', 'left-arm', 'shirt', 't-shirt', 'pants'];
     $found = in_array($type, $supportedtypes, true);
 
     if (
@@ -852,7 +852,7 @@ Route::post('/edititem', function () {
 
     $thumbnail = ronixRobloxThumbnailUrl($assetid);
 
-    $supportedtypes = ['hat', 'face', 'shirt', 't-shirt', 'pants'];
+    $supportedtypes = ['hat', 'face', 'bundle', 'head', 'torso', 'right-leg', 'left-leg', 'right-arm', 'left-arm', 'shirt', 't-shirt', 'pants'];
     $found = in_array($type, $supportedtypes, true);
 
     if (
@@ -1078,7 +1078,7 @@ Route::post('/admin/catalog-items', function (\Illuminate\Http\Request $request)
     ronixRequireAdminKey();
     $validated = $request->validate([
         'name' => 'required|string|max:60',
-        'type' => 'required|in:hat,face,shirt,t-shirt,pants',
+        'type' => 'required|in:hat,face,bundle,head,torso,right-leg,left-leg,right-arm,left-arm,shirt,t-shirt,pants',
         'price' => 'required|integer|min:0|max:2147483647',
         'old_price' => 'nullable|integer|min:0|max:2147483647',
         'limited' => 'nullable|boolean',
