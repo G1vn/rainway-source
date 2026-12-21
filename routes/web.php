@@ -728,9 +728,9 @@ Route::get('/api/ronix/roblox-assets/{assetId}', function ($assetId) {
 
                     // Extract only attachment and mesh placement properties needed
                     // for exact avatar alignment. Do not expose arbitrary model XML.
-                    if (in_array($className, ['Part', 'MeshPart', 'SpecialMesh', 'Attachment'], true)) {
+                    if (in_array($className, ['Part', 'MeshPart', 'SpecialMesh', 'Attachment', 'Fire'], true)) {
                         $selectedProperties = [];
-                        foreach (['CFrame', 'Size', 'Scale', 'Offset', 'AttachmentPoint'] as $selectedName) {
+                        foreach (['CFrame', 'Size', 'Scale', 'Offset', 'AttachmentPoint', 'Color', 'SecondaryColor', 'Heat', 'Enabled', 'TimeScale'] as $selectedName) {
                             $selectedPattern = '/<([A-Za-z0-9_]+)\\b(?=[^>]*\\bname="' .
                                 preg_quote($selectedName, '/') .
                                 '")[^>]*>(.*?)<\\/\\1>/s';
