@@ -40,6 +40,7 @@ return [
 
     'roblox' => [
         'thumbnails_api_key' => env('ROBLOX_THUMBNAILS_API_KEY'),
+        'asset_delivery_api_key' => env('ROBLOX_ASSET_DELIVERY_API_KEY'),
     ],
 
 ];
