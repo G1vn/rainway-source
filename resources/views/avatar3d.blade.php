@@ -179,8 +179,9 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#c5a078;fon
   }
 
   function parseRobloxFileMeshV100(meshText){
-    const lines=String(meshText||'').replace(/^\\uFEFF/,'').split(/\\r?\\n/);
-    if(!/^version 1\\.0[01]$/.test((lines[0]||'').trim())){
+    const lines=String(meshText||'').replace(/^\uFEFF/,'').split(/\r?\n/);
+    const version=(lines[0]||'').trim();
+    if(!/^version 1\.0[01]$/.test(version)){
       throw new Error('This accessory uses a FileMesh version the viewer does not support yet.');
     }
     const faceCount=Number((lines[1]||'').trim());
@@ -190,7 +191,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#c5a078;fon
 
     const data=lines.slice(2).join('\\n');
     const vectors=[];
-    const vectorPattern=/\\[([^\\]]+)\\]/g;
+    const vectorPattern=/\[([^\]]+)\]/g;
     let match;
     while((match=vectorPattern.exec(data))!==null){
       const values=match[1].split(',').map(value=>Number(value.trim()));
@@ -216,15 +217,16 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#c5a078;fon
       const uv=vectors[vertex*3+2];
       const p=vertex*3,u=vertex*2;
       // FileMesh v1.00 positions are stored at twice their intended size.
-      positions[p]=position[0]*.5;
-      positions[p+1]=position[1]*.5;
-      positions[p+2]=position[2]*.5;
+      const positionScale=version==='version 1.00'?.5:1;
+      positions[p]=position[0]*positionScale;
+      positions[p+1]=position[1]*positionScale;
+      positions[p+2]=position[2]*positionScale;
       normals[p]=normal[0];
       normals[p+1]=normal[1];
       normals[p+2]=normal[2];
       // v1.00 stores its V texture coordinate upside down.
       uvs[u]=uv[0];
-      uvs[u+1]=1-uv[1];
+      uvs[u+1]=version==='version 1.00'?1-uv[1]:uv[1];
     }
 
     const geometry=new THREE.BufferGeometry();
@@ -299,7 +301,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#c5a078;fon
         });
         const originalMesh=new THREE.Mesh(geometry,material);
         originalMesh.name='OriginalRobloxFileMesh_'+meshId;
-        originalMesh.scale.setScalar(baseScale);
+        originalMesh.scale.set(baseScale*meshScale.x,baseScale*meshScale.y,baseScale*meshScale.z);
         handle.add(originalMesh);
       },undefined,function(){
         URL.revokeObjectURL(textureUrl);
