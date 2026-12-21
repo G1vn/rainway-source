@@ -59,9 +59,15 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#c5a078;fon
 
   const avatar=new THREE.Group();scene.add(avatar);
   const loader=new THREE.GLTFLoader();
-  let baseScale=1,headTargets=[],headAccessoryTargets=[];
+  let baseScale=1,headTargets=[],headAccessoryTargets=[],currentHeadScale=1;
   const modelUrl=female?'/models/ronixgirl.glb':'/models/ronixboy.glb';
   const wornItems=@json($wornItems);
+  const wearableRobloxHats=Array.isArray(wornItems)?wornItems.filter(item=>{
+    const type=String(item.type||'').toLowerCase();
+    const names=[item.itemname,item.name,item.catalog_name]
+      .map(value=>String(value||'').toLowerCase().replace(/[^a-z0-9]/g,''));
+    return type==='hat'&&!names.some(name=>name.includes('palhair')||name.includes('baconhair'));
+  }):[];
   const wearsPalHair=Array.isArray(wornItems)&&wornItems.some(item=>{
     const names=[item.itemname,item.name,item.catalog_name]
       .map(value=>String(value||'').toLowerCase().replace(/[^a-z0-9]/g,''));
@@ -77,6 +83,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#c5a078;fon
     const head=Number(values.head??100)/100;
     const proportion=Number(values.proportion??0)/100;
     const bodyType=Number(values.bodyType??0)/100;
+    currentHeadScale=head;
     avatar.scale.set(width*(1+bodyType*.12),height*(1+proportion*.08),width);
     headTargets.forEach(({object,scale})=>{
       object.scale.set(scale.x*head,scale.y*head,scale.z*head);
@@ -171,6 +178,168 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#c5a078;fon
     });
   }
 
+  function parseRobloxFileMeshV100(meshText){
+    const lines=String(meshText||'').replace(/^\\uFEFF/,'').split(/\\r?\\n/);
+    if(!/^version 1\\.0[01]$/.test((lines[0]||'').trim())){
+      throw new Error('This accessory uses a FileMesh version the viewer does not support yet.');
+    }
+    const faceCount=Number((lines[1]||'').trim());
+    if(!Number.isInteger(faceCount)||faceCount<1||faceCount>100000){
+      throw new Error('The original Roblox mesh has an invalid face count.');
+    }
+
+    const data=lines.slice(2).join('\\n');
+    const vectors=[];
+    const vectorPattern=/\\[([^\\]]+)\\]/g;
+    let match;
+    while((match=vectorPattern.exec(data))!==null){
+      const values=match[1].split(',').map(value=>Number(value.trim()));
+      if(values.length!==3||!values.every(Number.isFinite)){
+        throw new Error('The original Roblox mesh contains an invalid vertex value.');
+      }
+      vectors.push(values);
+      if(vectors.length>faceCount*9){
+        throw new Error('The original Roblox mesh contains more vertex data than expected.');
+      }
+    }
+    if(vectors.length!==faceCount*9){
+      throw new Error('The original Roblox mesh is incomplete: expected '+(faceCount*9)+' vector triples, received '+vectors.length+'.');
+    }
+
+    const vertexCount=faceCount*3;
+    const positions=new Float32Array(vertexCount*3);
+    const normals=new Float32Array(vertexCount*3);
+    const uvs=new Float32Array(vertexCount*2);
+    for(let vertex=0;vertex<vertexCount;vertex++){
+      const position=vectors[vertex*3];
+      const normal=vectors[vertex*3+1];
+      const uv=vectors[vertex*3+2];
+      const p=vertex*3,u=vertex*2;
+      // FileMesh v1.00 positions are stored at twice their intended size.
+      positions[p]=position[0]*.5;
+      positions[p+1]=position[1]*.5;
+      positions[p+2]=position[2]*.5;
+      normals[p]=normal[0];
+      normals[p+1]=normal[1];
+      normals[p+2]=normal[2];
+      // v1.00 stores its V texture coordinate upside down.
+      uvs[u]=uv[0];
+      uvs[u+1]=1-uv[1];
+    }
+
+    const geometry=new THREE.BufferGeometry();
+    geometry.setAttribute('position',new THREE.BufferAttribute(positions,3));
+    geometry.setAttribute('normal',new THREE.BufferAttribute(normals,3));
+    geometry.setAttribute('uv',new THREE.BufferAttribute(uvs,2));
+    geometry.computeBoundingBox();
+    geometry.computeBoundingSphere();
+    return geometry;
+  }
+
+  async function fetchRobloxAsset(assetId,parentId,inspect){
+    const query=inspect?'?inspect=1':'?parent='+encodeURIComponent(String(parentId));
+    const response=await fetch('/api/ronix/roblox-assets/'+encodeURIComponent(String(assetId))+query,{
+      credentials:'same-origin',
+      cache:'no-store'
+    });
+    if(!response.ok){
+      let detail='HTTP '+response.status;
+      try{const body=await response.json();if(body&&body.message)detail=body.message;}catch(_){}
+      throw new Error(detail);
+    }
+    return inspect?response.json():response;
+  }
+
+  async function loadRobloxFileMeshHat(item,headBounds,index){
+    const parentId=String(item.robloxid||item.catalog_robloxid||'');
+    if(!/^[1-9][0-9]*$/.test(parentId))return;
+
+    try{
+      const metadata=await fetchRobloxAsset(parentId,parentId,true);
+      const meshInstance=Array.isArray(metadata.instances)
+        ?metadata.instances.find(instance=>instance.class==='SpecialMesh'&&instance.mesh_id)
+        :null;
+      if(!meshInstance)throw new Error('Roblox did not provide a FileMesh reference for this hat.');
+
+      const idFromContent=value=>{
+        const found=String(value||'').match(/[?&]id=([0-9]+)/i);
+        return found?found[1]:null;
+      };
+      const meshId=idFromContent(meshInstance.mesh_id);
+      const textureId=idFromContent(meshInstance.texture_id);
+      if(!meshId||!textureId)throw new Error('The original hat is missing its mesh or texture reference.');
+
+      const [meshResponse,textureResponse]=await Promise.all([
+        fetchRobloxAsset(meshId,parentId,false),
+        fetchRobloxAsset(textureId,parentId,false)
+      ]);
+      const [meshText,textureBuffer]=await Promise.all([
+        meshResponse.text(),
+        textureResponse.arrayBuffer()
+      ]);
+      const geometry=parseRobloxFileMeshV100(meshText);
+      const pngBlob=new Blob([textureBuffer],{type:'image/png'});
+      const textureUrl=URL.createObjectURL(pngBlob);
+
+      const anchor=new THREE.Group();
+      anchor.name='RobloxAccessoryAttachment_'+parentId;
+      const handle= new THREE.Group();
+      handle.name='OriginalRobloxHandle_'+parentId;
+
+      const textureLoader=new THREE.TextureLoader();
+      textureLoader.load(textureUrl,function(texture){
+        URL.revokeObjectURL(textureUrl);
+        texture.encoding=THREE.sRGBEncoding;
+        texture.needsUpdate=true;
+        const material=new THREE.MeshStandardMaterial({
+          map:texture,
+          metalness:0,
+          roughness:1,
+          side:THREE.DoubleSide
+        });
+        const originalMesh=new THREE.Mesh(geometry,material);
+        originalMesh.name='OriginalRobloxFileMesh_'+meshId;
+        originalMesh.scale.setScalar(baseScale);
+        handle.add(originalMesh);
+      },undefined,function(){
+        URL.revokeObjectURL(textureUrl);
+        console.warn('RONIX could not decode the original Roblox accessory texture '+textureId+'.');
+      });
+
+      const placement=meshInstance.placement_properties||{};
+      const scale=placement.Scale||{X:'1',Y:'1',Z:'1'};
+      const meshScale=new THREE.Vector3(Number(scale.X??1),Number(scale.Y??1),Number(scale.Z??1));
+      const attachmentInstance=Array.isArray(metadata.instances)
+        ?metadata.instances.find(instance=>instance.class==='Attachment'&&instance.name==='HatAttachment')
+        :null;
+      const attachmentCFrame=attachmentInstance&&attachmentInstance.placement_properties
+        ?attachmentInstance.placement_properties.CFrame||{}
+        :{};
+      const localAttachment=new THREE.Vector3(
+        Number(attachmentCFrame.X??0),
+        Number(attachmentCFrame.Y??-.7),
+        Number(attachmentCFrame.Z??0)
+      ).multiply(meshScale).multiplyScalar(baseScale);
+
+      // Align the real Roblox HatAttachment with the top-center of the avatar head.
+      const headCenter=headBounds.getCenter(new THREE.Vector3());
+      const targetAttachment=new THREE.Vector3(headCenter.x,headBounds.max.y,headCenter.z);
+      anchor.position.copy(targetAttachment).sub(localAttachment);
+      anchor.scale.setScalar(currentHeadScale);
+      anchor.add(handle);
+      avatar.add(anchor);
+      headAccessoryTargets.push(anchor);
+    }catch(error){
+      console.warn('RONIX could not load original Roblox hat '+parentId+':',error);
+    }
+  }
+
+  function loadWornRobloxHats(headBounds){
+    wearableRobloxHats.slice(0,5).forEach((item,index)=>{
+      loadRobloxFileMeshHat(item,headBounds,index);
+    });
+  }
+
   loader.load(modelUrl,function(gltf){
     const model=gltf.scene;
     const bounds=new THREE.Box3().setFromObject(model);
@@ -237,6 +406,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#c5a078;fon
         if(!headBounds.isEmpty()){
           addClassicFace(headBounds);
           loadPalHair(headBounds);
+          loadWornRobloxHats(headBounds);
         }
       }
     }
