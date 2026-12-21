@@ -170,7 +170,7 @@
                             </div>
                             <p class="rx-catalog-name">{{ $item->name }}</p>
                             <p class="rx-catalog-creator">{{ ucwords(str_replace('-', ' ', $item->type)) }}</p>
-                            <p class="rx-catalog-price">R$ {{ number_format((int) $item->price) }}</p>
+                            <p class="rx-catalog-price">{{ (int) $item->price === 0 ? 'Free' : 'R$ ' . number_format((int) $item->price) }}</p>
                             @if (!empty($item->limited))
                                 <span class="rx-catalog-limited">Limited</span>
                             @endif
