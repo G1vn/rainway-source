@@ -17,7 +17,12 @@ class AuthenticatedSessionController extends Controller
      */
     public function create()
     {
-        return view('auth.login');
+        // Never let a browser or intermediary reuse an old login page/CSRF token.
+        return response()
+            ->view('auth.login')
+            ->header('Cache-Control', 'no-store, private, max-age=0, must-revalidate')
+            ->header('Pragma', 'no-cache')
+            ->header('Expires', '0');
     }
 
     /**
